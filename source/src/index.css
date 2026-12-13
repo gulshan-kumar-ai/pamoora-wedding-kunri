@@ -403,13 +403,28 @@
   transform: translateY(14px);
 }
 
+/* The gilded mandala embossed on the covers round the seal, half on each cover (one drawing, kept
+   once here rather than in every language's copy of the card) */
+.gate-mandala {
+  background: url('./components/intro/gate-mandala.svg') center / contain no-repeat;
+  opacity: 0.9;
+}
+
+/* Ivory silk with gold-foil edges: a gilt strip, a fine rule and a row of tiny gold diamonds above
+   and below, and a faint woven damask between */
 .gate-band {
-  border-top: 1.5px solid #c9a24b;
-  border-bottom: 1.5px solid #c9a24b;
+  --band-gilt: linear-gradient(90deg, #8b6b1f, #f4df9c 18%, #b8902f 38%, #f6e4a6 58%, #9c7425 78%, #e3c472);
+  --band-beads: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M6 0.6L8.4 3L6 5.4L3.6 3Z' fill='%23B08A32' opacity='0.75'/%3E%3C/svg%3E");
+  --band-damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 3L25 14L14 25L3 14Z' fill='none' stroke='%23B08A32' stroke-width='0.6' opacity='0.16'/%3E%3Ccircle cx='14' cy='14' r='1.3' fill='%23B08A32' opacity='0.18'/%3E%3C/svg%3E");
   background:
-    linear-gradient(#c9a24b, #c9a24b) 0 4px / 100% 1px no-repeat,
-    linear-gradient(#c9a24b, #c9a24b) 0 calc(100% - 4px) / 100% 1px no-repeat,
-    linear-gradient(180deg, #faf1dc 0%, #f1e3c4 55%, #e8d5ae 100%);
+    var(--band-gilt) 0 0 / 100% 3px no-repeat,
+    var(--band-gilt) 0 100% / 100% 3px no-repeat,
+    linear-gradient(#b8902f, #b8902f) 0 6px / 100% 1px no-repeat,
+    linear-gradient(#b8902f, #b8902f) 0 calc(100% - 6px) / 100% 1px no-repeat,
+    var(--band-beads) center 9px / 12px 6px repeat-x,
+    var(--band-beads) center calc(100% - 9px) / 12px 6px repeat-x,
+    var(--band-damask) center / 28px 28px,
+    linear-gradient(180deg, #fdf6e6 0%, #f6e9cc 50%, #ecd9b1 100%);
   box-shadow:
     0 12px 20px -10px rgba(10, 0, 4, 0.75),
     0 2px 4px rgba(10, 0, 4, 0.35);

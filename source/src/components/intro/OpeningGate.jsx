@@ -112,13 +112,12 @@ const Cover = memo(function Cover({ side }) {
   // the lining is the cover turned over: its outer edge is on its other side
   return (
     <div aria-hidden="true" className={`gate-flap ${left ? 'gate-flap-l' : 'gate-flap-r'}`}>
-      <div className={`gate-face gate-cover ${left ? 'rounded-l-[1.25rem]' : 'rounded-r-[1.25rem]'}`}>
+      <div className={`gate-face gate-cover overflow-hidden ${left ? 'rounded-l-[1.25rem]' : 'rounded-r-[1.25rem]'}`}>
         <span className={frame(left)} />
-        <span className={`gate-arch absolute bottom-[8%] top-[10%] w-[66%] border border-gold/45 ${left ? 'right-0 rounded-tl-[999px] border-r-0' : 'left-0 rounded-tr-[999px] border-l-0'}`}>
-          <span className={`absolute inset-[5px] border border-gold/20 ${left ? 'right-0 rounded-tl-[999px] border-r-0' : 'left-0 rounded-tr-[999px] border-l-0'}`} />
-        </span>
-        <GateCorner className={`absolute top-[15px] h-8 w-8 text-gold/75 sm:h-10 sm:w-10 ${left ? 'left-[15px]' : 'right-[15px] -scale-x-100'}`} />
-        <GateCorner className={`absolute bottom-[15px] h-8 w-8 text-gold/75 sm:h-10 sm:w-10 ${left ? 'left-[15px] -scale-y-100' : 'right-[15px] -scale-100'}`} />
+        {/* its half of the gilded mandala round the seal (.gate-mandala in index.css) */}
+        <span className={`gate-mandala pointer-events-none absolute top-1/2 aspect-square h-[90%] -translate-y-1/2 ${left ? 'right-0 translate-x-1/2' : 'left-0 -translate-x-1/2'}`} />
+        <GateCorner className={`absolute top-[15px] h-10 w-10 text-gold/80 sm:h-14 sm:w-14 ${left ? 'left-[15px]' : 'right-[15px] -scale-x-100'}`} />
+        <GateCorner className={`absolute bottom-[15px] h-10 w-10 text-gold/80 sm:h-14 sm:w-14 ${left ? 'left-[15px] -scale-y-100' : 'right-[15px] -scale-100'}`} />
         <span className="gate-shade" />
       </div>
       <div className={`gate-face gate-lining ${left ? 'rounded-r-[1.25rem]' : 'rounded-l-[1.25rem]'}`}>
@@ -425,8 +424,23 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
                     <span aria-hidden="true" className="gate-glint gate-glint-cover" />
                     <div className="relative flex w-full flex-col items-center">
                       <GateSeal className="gate-seal relative z-10 -mb-[calc(var(--seal)*0.5)] h-[var(--seal)] w-[var(--seal)] drop-shadow-[0_5px_5px_rgba(20,0,6,0.55)]" />
-                      <div className="gate-band w-full px-5 pb-[clamp(0.6rem,1.7svh,1rem)] pt-[calc(var(--seal)*0.5+0.5rem)]">
-                        <p className="font-caps text-[0.68rem] font-semibold uppercase tracking-[0.32em] text-[#86661a] rtl:font-display rtl:text-[1rem] rtl:font-semibold">{t('gateDialog')}</p>
+                      <div className="gate-band w-full px-5 pb-[clamp(1.1rem,2.4svh,1.45rem)] pt-[calc(var(--seal)*0.5+0.5rem)]">
+                        <p className="flex items-center justify-center gap-2.5 font-caps text-[0.74rem] font-semibold uppercase tracking-[0.3em] text-[#7a5814] rtl:font-display rtl:text-[1.05rem] rtl:font-semibold rtl:tracking-normal sm:text-[0.8rem]">
+                          <span aria-hidden="true" className="flex items-center gap-1.5">
+                            <span className="h-px w-6 bg-gradient-to-r from-transparent to-[#a9842e] sm:w-10" />
+                            <span className="h-1.5 w-1.5 rotate-45 bg-[#b08a32]" />
+                          </span>
+                          {t('gateDialog')}
+                          <span aria-hidden="true" className="flex items-center gap-1.5">
+                            <span className="h-1.5 w-1.5 rotate-45 bg-[#b08a32]" />
+                            <span className="h-px w-6 bg-gradient-to-l from-transparent to-[#a9842e] sm:w-10" />
+                          </span>
+                        </p>
+                        {/* Who invites, when the link names no guest. data-gate-family: the doors written into
+                            the page carry it with the "Dear …" lines, and show one or the other */}
+                        {!guest?.to && wedding.finale?.family && (
+                          <p data-gate-family="" className="mt-0.5 font-display text-[clamp(1.05rem,2.6svh,1.4rem)] font-semibold italic leading-snug text-[#5c1222]">{wedding.finale.family}</p>
+                        )}
                         {/* On a personal link. data-gate-guest, data-guest-name: the doors written into the page fill in the name */}
                         {guest && (
                           <div data-gate-guest="" className="contents">
