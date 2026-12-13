@@ -438,8 +438,8 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
                         </p>
                         {/* Who invites, when the link names no guest. data-gate-family: the doors written into
                             the page carry it with the "Dear …" lines, and show one or the other */}
-                        {!guest?.to && wedding.finale?.family && (
-                          <p data-gate-family="" className="mt-0.5 font-display text-[clamp(1.05rem,2.6svh,1.4rem)] font-semibold italic leading-snug text-[#5c1222]">{wedding.finale.family}</p>
+                        {!guest?.to && wedding.gateFamily && (
+                          <p data-gate-family="" className="mt-0.5 font-display text-[clamp(1.05rem,2.6svh,1.4rem)] font-semibold italic leading-snug text-[#5c1222]">{wedding.gateFamily}</p>
                         )}
                         {/* On a personal link. data-gate-guest, data-guest-name: the doors written into the page fill in the name */}
                         {guest && (

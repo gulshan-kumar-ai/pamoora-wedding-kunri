@@ -10,6 +10,8 @@ export const wedding = {
   subtitle: 'A Double Royal Union',
   // The line under it on the opening doors; set to '' to hide
   tagline: 'Two Twin Brothers, Two Beautiful Love Stories',
+  // Under "Wedding Invitation" on the band of the closed card (when the link names no guest); '' to hide
+  gateFamily: 'Pamoora Pariwar',
 
   location: 'Kunri, Sindh, Pakistan',
   // Under the couples on the hero and the invitation card: where the celebrations begin, then one line

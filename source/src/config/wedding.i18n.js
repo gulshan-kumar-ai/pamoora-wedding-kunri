@@ -17,6 +17,7 @@ export const weddingTranslations = {
   ur: {
     subtitle: 'دوہرا شاہی ملن',
     tagline: 'دو جڑواں بھائی، محبت کی دو حسین کہانیاں',
+    gateFamily: 'Pamoora پریوار',
     location: 'کنری، سندھ، پاکستان',
     startLine: 'تقریبات کا آغاز 17 جنوری سے · کنری، سندھ',
     invitation: {
@@ -163,6 +164,7 @@ export const weddingTranslations = {
   sd: {
     subtitle: 'ٻٽو شاهي ميلاپ',
     tagline: 'ٻه جاڙا ڀائر، پيار جون ٻه سهڻيون ڪهاڻيون',
+    gateFamily: 'Pamoora پريوار',
     location: 'ڪنري، سنڌ، پاڪستان',
     startLine: 'تقريبن جي شروعات 17 جنوري کان · ڪنري، سنڌ',
     invitation: {
