@@ -1,8 +1,8 @@
 /**
  * Draws the two link-preview pictures (1200 × 630), the card WhatsApp, Facebook, Telegram and others
  * show under a pasted link, so a guest sees at a glance what the link is:
- *   public/share-card.jpg                 the main card (…/pamoora-wedding/)
- *   public/rk-invite/rk-share-card.jpg    the Radha-Krishna card (…/pamoora-wedding/invitation/)
+ *   public/share-card.jpg                 the main card (…/pamoora-wedding-kunri/)
+ *   public/rk-invite/rk-share-card.jpg    the Radha-Krishna card (…/pamoora-wedding-kunri/invitation/)
  * The names, dates and towns come from src/config/wedding.js, so run it again after changing them:
  *
  *   npm run share-cards      (then npm run release, commit and push)
