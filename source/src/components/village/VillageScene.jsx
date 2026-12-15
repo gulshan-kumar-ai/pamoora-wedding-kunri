@@ -5,6 +5,7 @@ import { OmMedallion } from '../ui/SacredEmblem';
 import { useAmbient } from '../../hooks/useAmbient';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n';
+import { useIntro } from '../../intro';
 
 /* Two pictures of the chowk in public/art/village/ (relative paths, so the card also works from disk) */
 const TOP = { webp: 'art/village/om-chowk-top.webp', fallback: 'art/village/om-chowk-top.png', width: 1240, height: 1122 };
@@ -12,7 +13,7 @@ const FRONT = { webp: 'art/village/om-chowk.webp', fallback: 'art/village/om-cho
 
 /**
  * The 3D chowk (src/village3d/) is built as its own file, art/village/chowk3d.js, and fetched only
- * when the page is near, so three.js stays out of the card itself.
+ * once the page is quiet or near, so three.js stays out of the card itself.
  */
 function loadChowk() {
   if (import.meta.env.DEV) return import('../../village3d/chowk3d.js');
@@ -56,14 +57,16 @@ function View({ image, alt, onError, lazy = true, shadow = true, className = '' 
 }
 
 /**
- * The chowk in 3D, with the page's scroll flying the camera round it. Loads when the page is
- * within two screens, draws only while it is on screen, and reports back (with the reason) if it
- * can't run.
+ * The chowk in 3D, with the page's scroll flying the camera round it. Loads once the page is quiet after
+ * the doors have opened (or within two screens, if sooner), draws only while it is on screen, and reports back (with the
+ * reason) if it can't run.
  * `onFoot` hears how far down the screen the chowk's foot comes in the closing view (0…1).
  */
 function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
   const canvasRef = useRef(null);
   const chowkRef = useRef(null);
+  const startRef = useRef(null);
+  const { opened } = useIntro();
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -72,8 +75,12 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
     let resizer;
     let watcher;
 
-    const start = () =>
-      loadChowk()
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      near.disconnect();
+      return loadChowk()
         .then(({ createChowk }) => {
           if (cancelled) return;
           const lite = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
@@ -94,19 +101,17 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
         .catch((e) => {
           if (!cancelled) onFail(`the 3D could not start: ${e?.message || e}`);
         });
+    };
 
-    const near = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        near.disconnect();
-        start();
-      },
-      { rootMargin: '200% 0px' },
-    );
+    // Built as the page comes within two screens, or sooner, when the page is quiet after the doors
+    // have opened (the effect below)
+    const near = new IntersectionObserver(([e]) => e.isIntersecting && start(), { rootMargin: '200% 0px' });
     near.observe(section);
+    startRef.current = start;
 
     return () => {
       cancelled = true;
+      startRef.current = null;
       near.disconnect();
       resizer?.disconnect();
       watcher?.disconnect();
@@ -116,6 +121,22 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
     // The callbacks are state setters and `p` a motion value: all stable
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Not built behind the doors: the guest taps them while it would be building, and on a phone that
+  // made the doors slow to answer. Once they have opened and the page has settled, it is built when
+  // the page is next quiet, so the building never lands in the middle of a scroll.
+  useEffect(() => {
+    if (!opened) return undefined;
+    let idle = 0;
+    const wait = window.setTimeout(() => {
+      const start = () => startRef.current?.();
+      idle = window.requestIdleCallback ? window.requestIdleCallback(start, { timeout: 6000 }) : window.setTimeout(start, 200);
+    }, 2500);
+    return () => {
+      window.clearTimeout(wait);
+      if (idle) (window.cancelIdleCallback || window.clearTimeout)(idle);
+    };
+  }, [opened]);
 
   useMotionValueEvent(p, 'change', (v) => chowkRef.current?.setTarget(v));
 

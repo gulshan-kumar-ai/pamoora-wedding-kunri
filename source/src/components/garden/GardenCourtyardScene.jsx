@@ -72,7 +72,7 @@ export default function GardenCourtyardScene({ wedding }) {
   const burgundyWash = useTransform(leaveP, [0.08, 0.78], [0, 1]);
 
   return (
-    <section ref={ref} className="relative -mt-[130svh]" aria-label={t('formalInvitation')}>
+    <section ref={ref} data-spills className="relative -mt-[130svh]" aria-label={t('formalInvitation')}>
       {/* Sticky backdrop */}
       <motion.div className="stage pointer-events-none sticky top-0 h-[100svh] w-full overflow-hidden bg-[#5D7C38]" style={{ opacity: stageOpacity }}>
         <ArtLayer image={g.backdrop}>
@@ -85,7 +85,7 @@ export default function GardenCourtyardScene({ wedding }) {
           <BalustradeArt />
         </ArtLayer>
         <ArtLayer image={g.foreground} style={{ y: groundY }}>
-          <GardenForeground />
+          <GardenForeground animate={animate} />
         </ArtLayer>
         <motion.div className="pointer-events-none absolute inset-0" style={{ y: railY }} aria-hidden="true">
           {/* Strut (side to side) and hop are CSS animations on two wrappers, so both run on the GPU */}

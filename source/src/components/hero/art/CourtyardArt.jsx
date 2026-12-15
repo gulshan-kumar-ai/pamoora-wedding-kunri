@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import ArtBoard from '../../layout/ArtBoard';
 import { seeded } from '../../layout/random';
-import { DiyaDefs, DiyaGlyph, useDiyaIds } from './Diya';
+import { DiyaDefs, DiyaGlyph, DiyaPieces, useDiyaIds } from './Diya';
+import { CAN_LIFT } from '../../layout/BoardPiece';
 
 /* Perspective: every receding line heads to this vanishing point. */
 const VP = { x: 720, y: 640 };
@@ -61,6 +62,15 @@ const NICHE_GLOWS = [
   ...Array.from({ length: 11 }, (_, i) => ({ x: 848 + i * 28, i })),
 ].filter(({ i }) => (i * 7) % 10 < 7);
 
+// The brass diyas lining the carpet, two to a row, back to front
+const DIYAS = DIYA_ROWS.flatMap((y, i) => {
+  const s = depth(y) * 0.95;
+  return [
+    { x: along(CARPET_L - 26, y) - 10 * s, y, s, seed: i * 2 },
+    { x: along(CARPET_R + 26, y) + 10 * s, y, s, seed: i * 2 + 1 },
+  ];
+});
+
 /**
  * Placeholder: the palace courtyard. Polished sandstone floor laid in perspective (it catches the
  * palace, its lamps and the diyas), a burgundy ceremonial carpet with antique-gold borders and lotus
@@ -69,6 +79,7 @@ const NICHE_GLOWS = [
  */
 export default function CourtyardArt({ animate = true }) {
   const diya = useDiyaIds();
+  const lifted = animate && CAN_LIFT;
   const petals = useMemo(() => {
     const rand = seeded(11);
     const colours = ['#E8791C', '#F2A71E', '#F6C02E', '#C0392B', '#A3261F', '#E8791C'];
@@ -90,7 +101,12 @@ export default function CourtyardArt({ animate = true }) {
   }, []);
 
   return (
-    <ArtBoard>
+    <ArtBoard
+      over={
+        lifted &&
+        DIYAS.map(({ x, y, s, seed }) => <DiyaPieces key={seed} ids={diya} x={r1(x)} y={r1(y)} scale={r1(s * 100) / 100} seed={seed} />)
+      }
+    >
       <defs>
         <DiyaDefs ids={diya} />
         <linearGradient id="cy-floor" x1="0" y1="0" x2="0" y2="1">
@@ -193,21 +209,16 @@ export default function CourtyardArt({ animate = true }) {
         </g>
       ))}
 
-      {/* Brass diyas lining the carpet, each with its pool of light and its reflection */}
-      {DIYA_ROWS.map((y, i) => {
-        const s = depth(y) * 0.95;
-        return [
-          { x: along(CARPET_L - 26, y) - 10 * s, seed: i * 2 },
-          { x: along(CARPET_R + 26, y) + 10 * s, seed: i * 2 + 1 },
-        ].map(({ x, seed }) => (
-          <g key={seed}>
-            <ellipse cx={r1(x + 6 * s)} cy={r1(y + 4 * s)} rx={r1(70 * s)} ry={r1(16 * s)} fill="url(#cy-pool)" />
-            <ellipse cx={r1(x + 2 * s)} cy={r1(y + 9 * s)} rx={r1(16 * s)} ry={r1(3.4 * s)} fill="#5A3010" opacity="0.28" />
-            <rect x={r1(x + 26 * s)} y={r1(y + 8 * s)} width={r1(6 * s)} height={r1(30 * s)} fill="url(#cy-streak)" opacity="0.7" />
-            <DiyaGlyph ids={diya} x={r1(x)} y={r1(y)} scale={r1(s * 100) / 100} animate={animate} seed={seed} />
-          </g>
-        ));
-      })}
+      {/* Brass diyas lining the carpet, each with its pool of light and its reflection (flickering,
+          the lamps themselves are drawn over the scene: DiyaPieces) */}
+      {DIYAS.map(({ x, y, s, seed }) => (
+        <g key={seed}>
+          <ellipse cx={r1(x + 6 * s)} cy={r1(y + 4 * s)} rx={r1(70 * s)} ry={r1(16 * s)} fill="url(#cy-pool)" />
+          <ellipse cx={r1(x + 2 * s)} cy={r1(y + 9 * s)} rx={r1(16 * s)} ry={r1(3.4 * s)} fill="#5A3010" opacity="0.28" />
+          <rect x={r1(x + 26 * s)} y={r1(y + 8 * s)} width={r1(6 * s)} height={r1(30 * s)} fill="url(#cy-streak)" opacity="0.7" />
+          {!lifted && <DiyaGlyph ids={diya} x={r1(x)} y={r1(y)} scale={r1(s * 100) / 100} animate={false} seed={seed} />}
+        </g>
+      ))}
 
       {/* Soft shadow where the floor meets the plinth, and a warm vignette at the near corners */}
       <rect x="0" y={HORIZON} width="1440" height="5" fill="#6E3420" opacity="0.18" />

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { CAN_LIFT } from '../layout/BoardPiece';
 
 /**
  * Ornate gold mandala pattern etched subtly into the burgundy velvet hall wall behind the arch.
@@ -127,8 +128,30 @@ function MarigoldBloom({ x, y, r, i }) {
   );
 }
 
+/** A vertical marigold strand hanging from y = 6, with an ivory mogra bud bell and crimson tip. */
+function MarigoldStrand({ x, count, idx }) {
+  return (
+    <>
+      <line x1={x} y1="6" x2={x} y2={20 + count * 16 + 18} stroke="#855E15" strokeWidth="0.9" />
+      {Array.from({ length: count }, (_, k) => (
+        <MarigoldBloom key={k} x={x} y={18 + k * 16} r={k === count - 1 ? 7 : 8.5} i={k + idx} />
+      ))}
+      <path d={`M${x - 7} ${22 + count * 16} Q${x} ${8 + count * 16} ${x + 7} ${22 + count * 16} Z`} fill="#FAF0DC" stroke="#D4AF37" strokeWidth="0.9" />
+      <circle cx={x} cy={25 + count * 16} r="3" fill="#9E1B32" />
+    </>
+  );
+}
+
+/* Half the width of a strand's own picture, and its height below the strand's last bloom */
+const STRAND_HALF = 12;
+const strandH = (count) => 40 + count * 16;
+
 /**
  * Festive draped marigold garlands across the top hall plus vertical strands flanking the arch.
+ * With `animate` the strands sway, each drawn as a picture of its own placed over the garlands
+ * exactly where the garlands' picture (xMidYMin slice) would draw it, so that it turns on the GPU
+ * instead of the whole picture being redrawn every frame; browsers without container query units
+ * draw them in the picture, still.
  */
 export function HallMarigolds({ animate = true, compact = false }) {
   const swags = compact
@@ -161,7 +184,9 @@ export function HallMarigolds({ animate = true, compact = false }) {
         [1362, 11],
       ];
 
+  const lifted = animate && CAN_LIFT;
   return (
+    <div className="relative h-full w-full" style={lifted ? { containerType: 'size' } : undefined}>
     <svg viewBox="0 0 1440 310" preserveAspectRatio="xMidYMin slice" className="h-full w-full" aria-hidden="true">
       {/* Subtle corner cords behind the marigold swags (no center bar on compact mobile view) */}
       {!compact && (
@@ -185,22 +210,31 @@ export function HallMarigolds({ animate = true, compact = false }) {
       })}
 
       {/* Vertical marigold strands with ivory mogra buds and gold bell tassels */}
-      {drops.map(([x, count], idx) => (
-        <g
-          key={x}
-          className={animate ? 'amb amb-sway' : undefined}
-          style={animate ? { '--amp': '1.8deg', '--dur': `${3.8 + (idx % 3) * 0.6}s` } : undefined}
-        >
-          <line x1={x} y1="6" x2={x} y2={20 + count * 16 + 18} stroke="#855E15" strokeWidth="0.9" />
-          {Array.from({ length: count }, (_, k) => (
-            <MarigoldBloom key={k} x={x} y={18 + k * 16} r={k === count - 1 ? 7 : 8.5} i={k + idx} />
-          ))}
-          {/* White mogra bud bell & crimson tip */}
-          <path d={`M${x - 7} ${22 + count * 16} Q${x} ${8 + count * 16} ${x + 7} ${22 + count * 16} Z`} fill="#FAF0DC" stroke="#D4AF37" strokeWidth="0.9" />
-          <circle cx={x} cy={25 + count * 16} r="3" fill="#9E1B32" />
-        </g>
-      ))}
+      {!lifted && drops.map(([x, count], idx) => <MarigoldStrand key={x} x={x} count={count} idx={idx} />)}
     </svg>
+    {lifted && (
+      <div className="absolute inset-0 overflow-hidden">
+        {drops.map(([x, count], idx) => (
+          <svg
+            key={x}
+            viewBox={`${x - STRAND_HALF} 0 ${STRAND_HALF * 2} ${strandH(count)}`}
+            className="hall-strand amb amb-sway"
+            style={{
+              '--sx': x - STRAND_HALF - 720,
+              '--sw': STRAND_HALF * 2,
+              '--sh': strandH(count),
+              '--amp': '1.8deg',
+              '--dur': `${3.8 + (idx % 3) * 0.6}s`,
+              transformOrigin: `50% ${((6 / strandH(count)) * 100).toFixed(2)}%`,
+            }}
+            aria-hidden="true"
+          >
+            <MarigoldStrand x={x} count={count} idx={idx} />
+          </svg>
+        ))}
+      </div>
+    )}
+    </div>
   );
 }
 
@@ -212,15 +246,32 @@ export function HangingLantern({ className = '', animate = true, delay = '0s' })
   const glow = `lant-glow-${uid}`;
   const brass = `lant-brass-${uid}`;
 
+  /* The lantern swings from the top of its chain as a whole, and its halo is a picture of its own
+     under it: both move on the GPU, without the lantern being redrawn every frame */
   return (
-    <svg viewBox="0 0 110 210" className={className} aria-hidden="true">
+    <div
+      className={`relative ${className} ${animate ? 'amb amb-sway' : ''}`}
+      style={animate ? { '--amp': '1.6deg', '--dur': '5.2s', '--delay': delay } : undefined}
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 110 210"
+        className={`absolute inset-0 h-full w-full ${animate ? 'amb amb-glow' : ''}`}
+        style={animate ? { '--dur': '3s' } : undefined}
+      >
+        <defs>
+          <radialGradient id={glow} cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0%" stopColor="#FFF7CC" stopOpacity="0.96" />
+            <stop offset="30%" stopColor="#FFBA42" stopOpacity="0.55" />
+            <stop offset="70%" stopColor="#E66C14" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#E66C14" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        {/* Ambient lantern halo */}
+        <circle cx="55" cy="116" r="50" fill={`url(#${glow})`} />
+      </svg>
+    <svg viewBox="0 0 110 210" className="relative block h-auto w-full">
       <defs>
-        <radialGradient id={glow} cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0%" stopColor="#FFF7CC" stopOpacity="0.96" />
-          <stop offset="30%" stopColor="#FFBA42" stopOpacity="0.55" />
-          <stop offset="70%" stopColor="#E66C14" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#E66C14" stopOpacity="0" />
-        </radialGradient>
         <linearGradient id={brass} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#7C5310" />
           <stop offset="45%" stopColor="#F5DC86" />
@@ -228,16 +279,11 @@ export function HangingLantern({ className = '', animate = true, delay = '0s' })
         </linearGradient>
       </defs>
 
-      <g
-        className={animate ? 'amb amb-sway' : undefined}
-        style={animate ? { '--amp': '1.6deg', '--dur': '5.2s', '--delay': delay } : undefined}
-      >
+      <g>
         {/* Suspension chain */}
         <line x1="55" y1="0" x2="55" y2="54" stroke="#D4AF37" strokeWidth="1.6" strokeDasharray="3 2" />
         <circle cx="55" cy="56" r="4.5" fill="none" stroke={`url(#${brass})`} strokeWidth="2" />
 
-        {/* Ambient lantern halo */}
-        <circle cx="55" cy="116" r="50" fill={`url(#${glow})`} className={animate ? 'amb amb-glow' : undefined} style={animate ? { '--dur': '3s' } : undefined} />
 
         {/* Domed filigree cap */}
         <path d="M55 60 C46 69, 34 77, 29 86 L81 86 C76 77, 64 69, 55 60 Z" fill={`url(#${brass})`} stroke="#FFF2B8" strokeWidth="0.7" />
@@ -256,6 +302,7 @@ export function HangingLantern({ className = '', animate = true, delay = '0s' })
         <polygon points="55,157 59,169 55,178 51,169" fill={`url(#${brass})`} />
       </g>
     </svg>
+    </div>
   );
 }
 
@@ -552,15 +599,29 @@ export function BrassPedestalDiya({ className = '', animate = true, seed = 1 }) 
   const flame = `p-diya-fl-${uid}`;
   const dur = 1.15 + seed * 0.12;
 
+  /* The aura and the flame are pictures of their own, under and over the lamp, so that they breathe
+     and flicker on the GPU without the lamp being redrawn every frame. The flame's picture is the box
+     round it (x 65–85, y 44–86), flickering from the middle of its base. */
   return (
-    <svg viewBox="0 0 150 150" className={className} aria-hidden="true">
+    <div className={`relative ${className}`} aria-hidden="true">
+      <svg
+        viewBox="0 0 150 150"
+        className={`absolute inset-0 h-full w-full ${animate ? 'amb amb-glow' : ''}`}
+        style={animate ? { '--dur': `${dur * 2}s` } : undefined}
+      >
+        <defs>
+          <radialGradient id={glow} cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0%" stopColor="#FFF7C8" stopOpacity="0.95" />
+            <stop offset="32%" stopColor="#FFBC47" stopOpacity="0.52" />
+            <stop offset="72%" stopColor="#DE6112" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#DE6112" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        {/* Warm aura */}
+        <circle cx="75" cy="62" r="52" fill={`url(#${glow})`} />
+      </svg>
+    <svg viewBox="0 0 150 150" className="relative block h-auto w-full">
       <defs>
-        <radialGradient id={glow} cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0%" stopColor="#FFF7C8" stopOpacity="0.95" />
-          <stop offset="32%" stopColor="#FFBC47" stopOpacity="0.52" />
-          <stop offset="72%" stopColor="#DE6112" stopOpacity="0.16" />
-          <stop offset="100%" stopColor="#DE6112" stopOpacity="0" />
-        </radialGradient>
         <linearGradient id={brass} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#7C520D" />
           <stop offset="35%" stopColor="#F5DC87" />
@@ -578,16 +639,6 @@ export function BrassPedestalDiya({ className = '', animate = true, seed = 1 }) 
       {/* Reflective floor gold pool */}
       <ellipse cx="75" cy="136" rx="46" ry="8" fill="#E89D32" fillOpacity="0.22" />
       <ellipse cx="75" cy="134" rx="28" ry="4.5" fill="#7B4C0B" fillOpacity="0.65" />
-
-      {/* Warm aura */}
-      <circle
-        cx="75"
-        cy="62"
-        r="52"
-        fill={`url(#${glow})`}
-        className={animate ? 'amb amb-glow' : undefined}
-        style={animate ? { '--dur': `${dur * 2}s` } : undefined}
-      />
 
       {/* Turned brass pedestal base & stem */}
       <path d="M48 134 C56 124, 94 124, 102 134 Z" fill={`url(#${brass})`} />
@@ -607,17 +658,20 @@ export function BrassPedestalDiya({ className = '', animate = true, seed = 1 }) 
       <path d="M60 88 C62 97, 88 97, 90 88 Z" fill={`url(#${brass})`} />
       <ellipse cx="75" cy="88" rx="15" ry="3.2" fill="#633A08" stroke="#FCE59B" strokeWidth="0.9" />
 
-      {/* Flame */}
-      <g transform="translate(75 86)">
-        <path
-          d="M0 0 C-10 -9, -8 -24, 0 -42 C8 -24, 10 -9, 0 0 Z"
-          fill={`url(#${flame})`}
-          className={animate ? 'amb amb-flame' : undefined}
-          style={animate ? { '--dur': `${dur}s` } : undefined}
-        />
-        <path d="M0 -3 C-4 -8, -3 -15, 0 -22 C3 -15, 4 -8, 0 -3 Z" fill="#FFFDF6" />
-      </g>
     </svg>
+      {/* Flame, flickering from its base */}
+      <svg
+        viewBox="65 44 20 42"
+        className={`absolute overflow-visible ${animate ? 'amb amb-flame' : ''}`}
+        style={{ left: '43.333%', top: '29.333%', width: '13.333%', height: '28%', ...(animate && { '--dur': `${dur}s` }) }}
+      >
+        <path d="M0 0 C-10 -9, -8 -24, 0 -42 C8 -24, 10 -9, 0 0 Z" transform="translate(75 86)" fill={`url(#${flame})`} />
+      </svg>
+      {/* Its white heart, still */}
+      <svg viewBox="0 0 150 150" className="absolute inset-0 h-full w-full">
+        <path d="M0 -3 C-4 -8, -3 -15, 0 -22 C3 -15, 4 -8, 0 -3 Z" transform="translate(75 86)" fill="#FFFDF6" />
+      </svg>
+    </div>
   );
 }
 

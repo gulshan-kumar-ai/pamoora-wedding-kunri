@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { BoardPiece } from '../../layout/BoardPiece';
 
 /**
  * Gradient ids for one SVG's diyas. Diyas are drawn in several SVGs on the page, so each SVG
@@ -37,33 +38,78 @@ export function DiyaDefs({ ids }) {
  * Brass diya drawn around its base point (0, 0), ~70 units wide.
  * Place with x/y and scale; `seed` desynchronises the flicker between lamps.
  */
+const timing = (seed) => ({ dur: 1.1 + ((seed * 37) % 10) / 14, delay: ((seed * 53) % 10) / 10 });
+
+/* The diya's three parts, drawn about its base point: its pool of glow, the brass lamp, and the flame
+   (with its white heart) */
+const Glow = ({ ids, ...props }) => <circle cx="27" cy="-34" r="54" fill={`url(#${ids.glow})`} {...props} />;
+const Lamp = ({ ids }) => (
+  <>
+    <ellipse cx="0" cy="9" rx="13" ry="3.5" fill="#8C6A1C" />
+    <path d="M-30 -14 Q-26 6 0 8 Q24 6 36 -19 Q16 -12 0 -12 Q-16 -12 -30 -14 Z" fill={`url(#${ids.brass})`} />
+    <ellipse cx="2" cy="-12.8" rx="24" ry="2.4" fill="#6E4310" opacity="0.85" />
+    <path d="M-30 -14 Q-16 -12 0 -12 Q16 -12 36 -19" fill="none" stroke="#FBEFC2" strokeWidth="1.4" />
+  </>
+);
+const Flame = ({ ids, ...props }) => <path d="M0 0 C-7 -6 -6 -18 0 -32 C6 -18 7 -6 0 0 Z" fill={`url(#${ids.flame})`} {...props} />;
+const FlameHeart = () => <path d="M0 -2 C-3 -5 -2.5 -10 0 -15 C2.5 -10 3 -5 0 -2 Z" fill="#FFFDF2" />;
+
+/**
+ * Brass diya drawn around its base point (0, 0), ~70 units wide.
+ * Place with x/y and scale; `seed` desynchronises the flicker between lamps.
+ */
 export function DiyaGlyph({ ids, x = 0, y = 0, scale = 1, animate = true, seed = 0 }) {
-  const dur = 1.1 + ((seed * 37) % 10) / 14;
-  const delay = ((seed * 53) % 10) / 10;
+  const { dur, delay } = timing(seed);
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <circle
-        cx="27"
-        cy="-34"
-        r="54"
-        fill={`url(#${ids.glow})`}
+      <Glow
+        ids={ids}
         className={animate ? 'amb amb-glow' : undefined}
         style={animate ? { '--dur': `${dur * 2.2}s`, '--delay': `${delay}s` } : undefined}
       />
-      <ellipse cx="0" cy="9" rx="13" ry="3.5" fill="#8C6A1C" />
-      <path d="M-30 -14 Q-26 6 0 8 Q24 6 36 -19 Q16 -12 0 -12 Q-16 -12 -30 -14 Z" fill={`url(#${ids.brass})`} />
-      <ellipse cx="2" cy="-12.8" rx="24" ry="2.4" fill="#6E4310" opacity="0.85" />
-      <path d="M-30 -14 Q-16 -12 0 -12 Q16 -12 36 -19" fill="none" stroke="#FBEFC2" strokeWidth="1.4" />
+      <Lamp ids={ids} />
       <g transform="translate(29 -17)">
-        <path
-          d="M0 0 C-7 -6 -6 -18 0 -32 C6 -18 7 -6 0 0 Z"
-          fill={`url(#${ids.flame})`}
-          className={animate ? 'amb amb-flame' : undefined}
-          style={animate ? { '--dur': `${dur}s`, '--delay': `${delay}s` } : undefined}
-        />
-        <path d="M0 -2 C-3 -5 -2.5 -10 0 -15 C2.5 -10 3 -5 0 -2 Z" fill="#FFFDF2" />
+        <Flame ids={ids} className={animate ? 'amb amb-flame' : undefined} style={animate ? { '--dur': `${dur}s`, '--delay': `${delay}s` } : undefined} />
+        <FlameHeart />
       </g>
     </g>
+  );
+}
+
+/**
+ * A diya of a 1440 × 900 artboard drawn over it instead (for ArtBoard's `over`, where BoardPiece can
+ * place it): its glow and its flame are pictures of their own, which the browser fades and flickers
+ * on the GPU without redrawing the scene, with the lamp between them. Same place, size and timing as
+ * DiyaGlyph; `ids` from the board's <DiyaDefs>.
+ */
+export function DiyaPieces({ ids, x, y, scale, seed = 0 }) {
+  const { dur, delay } = timing(seed);
+  const at = (bx, by, bw, bh) => [x + bx * scale, y + by * scale, bw * scale, bh * scale];
+  const place = `translate(${x} ${y}) scale(${scale})`;
+  return (
+    <>
+      <BoardPiece box={at(-27, -88, 108, 108)} className="amb amb-glow" style={{ '--dur': `${dur * 2.2}s`, '--delay': `${delay}s` }}>
+        <g transform={place}>
+          <Glow ids={ids} />
+        </g>
+      </BoardPiece>
+      <BoardPiece box={at(-32, -22, 70, 34)}>
+        <g transform={place}>
+          <Lamp ids={ids} />
+        </g>
+      </BoardPiece>
+      <BoardPiece
+        box={at(29 - 9, -17 - 34, 18, 36)}
+        origin={[x + 29 * scale, y - 17 * scale]}
+        className="amb amb-flame"
+        style={{ '--dur': `${dur}s`, '--delay': `${delay}s` }}
+      >
+        <g transform={`${place} translate(29 -17)`}>
+          <Flame ids={ids} />
+          <FlameHeart />
+        </g>
+      </BoardPiece>
+    </>
   );
 }
 

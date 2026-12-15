@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import { motion } from 'framer-motion';
 import ArtBoard from '../../layout/ArtBoard';
+import { BoardPiece, CAN_LIFT } from '../../layout/BoardPiece';
 
 /*
  * Palette of the palace at golden hour: warm sandstone, ivory marble, antique-gold trim,
@@ -47,24 +47,45 @@ function cuspedArch(l, r, spring, bottom, lobes = 7, peak = 1.15) {
   return `${d} L${r1(r)} ${r1(bottom)} Z`;
 }
 
-/** Saffron double-pennant dhwaja that ripples in the breeze. */
-function Flag({ x, y, size = 1, animate, delay = 0 }) {
-  const poleH = 46 * size;
+/* The great tower's flag: where its pole stands (on the finial of the tower at 720) and its size */
+const FLAG = { x: 720, size: 1.25 };
+
+/** The saffron double pennant itself, flying from the pole at x whose top is `top`. */
+function Pennant({ x, top, size }) {
   const fw = 38 * size;
   const fh = 30 * size;
-  const top = y - poleH;
+  return (
+    <path
+      d={`M${x} ${top} L${x + fw} ${top + fh * 0.24} L${x + fw * 0.34} ${top + fh * 0.5} L${x + fw * 0.92} ${top + fh * 0.78} L${x} ${top + fh} Z`}
+      fill="url(#pal-flag)"
+    />
+  );
+}
+
+/**
+ * Saffron double-pennant dhwaja on its pole. With `lifted` the pennant is left out here: it is
+ * drawn over the board instead (FlagPiece), where it ripples in the breeze on the GPU.
+ */
+function Flag({ x, y, size = 1, lifted }) {
+  const top = y - 46 * size;
   return (
     <g>
       <line x1={x} y1={y} x2={x} y2={top} stroke="#5E3418" strokeWidth={2 * size} strokeLinecap="round" />
-      <motion.path
-        d={`M${x} ${top} L${x + fw} ${top + fh * 0.24} L${x + fw * 0.34} ${top + fh * 0.5} L${x + fw * 0.92} ${top + fh * 0.78} L${x} ${top + fh} Z`}
-        fill="url(#pal-flag)"
-        style={{ originX: 0, originY: 0.5 }}
-        animate={animate ? { skewY: [0, -7, 3, -4, 0], scaleX: [1, 0.9, 1, 0.94, 1] } : undefined}
-        transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut', delay }}
-      />
+      {!lifted && <Pennant x={x} top={top} size={size} />}
       <circle cx={x} cy={top - 2 * size} r={2.6 * size} fill="url(#pal-gold)" />
     </g>
+  );
+}
+
+/** The pennant as a piece of its own, rippling about the middle of its staff (.amb-flag). */
+function FlagPiece({ x, y, size }) {
+  const top = y - 46 * size;
+  const fw = 38 * size;
+  const fh = 30 * size;
+  return (
+    <BoardPiece box={[x, top, fw, fh]} origin={[x, top + fh / 2]} className="amb amb-flag" style={{ '--dur': '3.8s' }}>
+      <Pennant x={x} top={top} size={size} />
+    </BoardPiece>
   );
 }
 
@@ -126,7 +147,7 @@ function outline(hw) {
  * amalakas, a lattice of small horseshoe arches up its face, warm haze on its upper reaches
  * (it stands far back, against the low sun) and a rim of light round its edge.
  */
-function Shikhara({ cx, baseY, hw, h, flag, animate, flagDelay, greatArch = false }) {
+function Shikhara({ cx, baseY, hw, h, flag, liftFlag, greatArch = false }) {
   const clipId = `pal-sh-${useId().replace(/:/g, '')}`;
   const topY = baseY - h;
   const k = hw / 124;
@@ -209,7 +230,7 @@ function Shikhara({ cx, baseY, hw, h, flag, animate, flagDelay, greatArch = fals
         <path d={d} fill="none" stroke={C.rim} strokeWidth={3.4 * k + 0.8} opacity="0.65" />
       </g>
       <Finial cx={cx} y={topY} hw={hw} />
-      {flag && <Flag x={cx} y={finialTop(topY, hw) + 2} size={flag} animate={animate} delay={flagDelay} />}
+      {flag && <Flag x={cx} y={finialTop(topY, hw) + 2} size={flag} lifted={liftFlag} />}
     </g>
   );
 }
@@ -346,18 +367,22 @@ function Jharokha({ cx, y, w = 50, clip }) {
   );
 }
 
+/* The two lanterns either side of the doorway: where each hangs, and when its light swells */
+const LANTERNS = [
+  { x: 669, y: 544, s: 0.9, delay: 0 },
+  { x: 771, y: 544, s: 0.9, delay: -2.6 },
+];
+
+/** A lantern's warm light round it. */
+function LanternLight({ x, y, s }) {
+  return <circle cx={x} cy={y + 27 * s} r={34 * s} fill="url(#pal-lamp)" />;
+}
+
 /** Brass lantern on a chain, its glass warm, its light breathing slowly. `y` is the hook. */
-function Lantern({ x, y, s = 1, animate, delay = 0 }) {
+function Lantern({ x, y, s = 1, light = true }) {
   return (
     <g>
-      <circle
-        cx={x}
-        cy={y + 27 * s}
-        r={34 * s}
-        fill="url(#pal-lamp)"
-        className={animate ? 'amb amb-glow' : undefined}
-        style={animate ? { '--dur': '5.5s', '--delay': `${delay}s` } : undefined}
-      />
+      {light && <LanternLight x={x} y={y} s={s} />}
       <line x1={x} y1={y} x2={x} y2={y + 14 * s} stroke={C.goldDeep} strokeWidth={1.1 * s} />
       <path d={`M${x - 5 * s} ${y + 18 * s} Q${x} ${y + 11 * s} ${x + 5 * s} ${y + 18 * s} Z`} fill="url(#pal-gold)" />
       <path
@@ -401,12 +426,47 @@ function Niches({ from, to, y, h, w, step, lit = 0.5 }) {
  * Doorway bottom-centre sits at (720, 640) on the plinth; steps descend to the courtyard
  * horizon at y = 700.
  */
+/*
+ * With `animate` on a browser that can (CAN_LIFT), what moves for ever (the flag, the lanterns'
+ * light, the doorway's glow) is drawn as small pieces over the board, so that it moves on the GPU
+ * without redrawing the palace: the doorway's light stays in the board, still, and a copy of it
+ * over the board swells a little brighter and fades; the lanterns are drawn over the board whole.
+ * Otherwise all of it is drawn in the board, still.
+ */
 export default function TempleArt({ animate = true }) {
   const uid = useId().replace(/:/g, '');
   const door = cuspedArch(684, 756, 598, 640, 7, 1.22);
   const doorFrame = cuspedArch(676, 764, 598, 640, 7, 1.22);
+  const lifted = animate && CAN_LIFT;
+  const flagY = finialTop(482 - 310, 124) + 2;
   return (
-    <ArtBoard>
+    <ArtBoard
+      over={
+        lifted && (
+          <>
+            <FlagPiece x={FLAG.x} y={flagY} size={FLAG.size} />
+            <BoardPiece box={[680, 550, 80, 92]} className="amb amb-door" style={{ '--dur': '6s' }}>
+              <path d={door} fill="url(#pal-door-glow)" />
+            </BoardPiece>
+            {LANTERNS.map((l) => (
+              <BoardPiece
+                key={`g${l.x}`}
+                box={[l.x - 34 * l.s, l.y - 7 * l.s, 68 * l.s, 68 * l.s]}
+                className="amb amb-glow"
+                style={{ '--dur': '5.5s', '--delay': `${l.delay}s` }}
+              >
+                <LanternLight x={l.x} y={l.y} s={l.s} />
+              </BoardPiece>
+            ))}
+            {LANTERNS.map((l) => (
+              <BoardPiece key={l.x} box={[l.x - 9 * l.s, l.y - 1, 18 * l.s, 42 * l.s + 2]}>
+                <Lantern x={l.x} y={l.y} s={l.s} light={false} />
+              </BoardPiece>
+            ))}
+          </>
+        )
+      }
+    >
       <defs>
         {/* Sandstone turning round a tower: shaded at both flanks, lit in the middle */}
         <linearGradient id="pal-vol" x1="0" y1="0" x2="1" y2="0">
@@ -540,7 +600,7 @@ export default function TempleArt({ animate = true }) {
       <Shikhara cx={820} baseY={480} hw={62} h={176} />
       <rect x="580" y="470" width="280" height="80" fill="url(#pal-vol)" />
       <rect x="580" y="470" width="280" height="80" fill="url(#pal-ashlar)" />
-      <Shikhara cx={720} baseY={482} hw={124} h={310} flag={1.25} animate={animate} greatArch />
+      <Shikhara cx={FLAG.x} baseY={482} hw={124} h={310} flag={FLAG.size} liftFlag={lifted} greatArch />
 
       {/* ── The entrance hall: stepped roof, chhatris at its corners ── */}
       <TieredRoof cx={720} baseY={552} width={400} />
@@ -596,8 +656,7 @@ export default function TempleArt({ animate = true }) {
       <path
         d={door}
         fill="url(#pal-door-glow)"
-        className={animate ? 'amb amb-breathe' : undefined}
-        style={animate ? { '--dur': '6s' } : undefined}
+        opacity={lifted ? 0.86 : undefined}
       />
       <g clipPath={`url(#${uid}-door)`}>
         {/* A glimpse inside: an inner arch and the lit floor running back */}
@@ -617,8 +676,7 @@ export default function TempleArt({ animate = true }) {
         return <circle key={i} cx={r1(689 + t * 62)} cy={r1(571 + Math.sin(t * Math.PI) * 8)} r="3" fill={i % 2 ? '#F2B01E' : '#E8791C'} stroke="#B3540E" strokeOpacity="0.4" strokeWidth="0.5" />;
       })}
       {/* Lanterns either side of the doorway */}
-      <Lantern x={669} y={544} s={0.9} animate={animate} />
-      <Lantern x={771} y={544} s={0.9} animate={animate} delay={-2.6} />
+      {!lifted && LANTERNS.map((l) => <Lantern key={l.x} x={l.x} y={l.y} s={l.s} />)}
 
       {/* ── Plinth (jagati) with lit niches, and the marble steps catching the doorway's light ── */}
       <rect x="290" y="640" width="860" height="14" fill="url(#pal-wall-dark)" />

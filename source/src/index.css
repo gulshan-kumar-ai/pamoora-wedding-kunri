@@ -880,6 +880,19 @@ html.lenis body {
   }
 }
 
+/* ── Parts of the page far off screen ─────────────────────────────────────
+   Once the page has settled (App.jsx), a part well away from the screen is not laid out, painted or
+   layered at all, keeping the height it last had: every frame (a scroll, a flickering diya) then
+   costs only what is near the screen, where before it cost the whole page. That also clips a part to
+   its own box, so a part whose content moves out of it as the page scrolls (the garden's invitation
+   card) is marked data-spills and left out. */
+main > * {
+  contain-intrinsic-size: auto 100svh;
+}
+.page-settled main > :not([data-spills]) {
+  content-visibility: auto;
+}
+
 /* ── Ambient loops ────────────────────────────────────────────────────────
    Plain CSS rather than Framer Motion loops, which run JavaScript on every frame
    and made phones stutter. The ones on whole elements (petals, peacocks, music
@@ -924,6 +937,111 @@ svg .amb {
   50% {
     transform: rotate(var(--amp, 2deg));
   }
+}
+/* A moving part of a 1440 × 900 artboard, drawn as a picture of its own over it (BoardPiece.jsx):
+   --u is the size of one board unit, as the board's xMidYMax slice draws it */
+.board-piece {
+  --u: max(100cqw / 1440, 100cqh / 900);
+  position: absolute;
+  left: calc(50cqw + var(--bx) * var(--u));
+  top: calc(100cqh - var(--by) * var(--u));
+  width: calc(var(--bw) * var(--u));
+  height: calc(var(--bh) * var(--u));
+  overflow: visible;
+  pointer-events: none;
+}
+/* The hero's sky (SkyArt.jsx): two bands of cloud drifting, by 50 and 40 of the sky's units (in
+   % of their own width), and a few birds gliding across, from 160 units left of the sky to 1640 */
+.sky-drift-high {
+  animation-name: sky-drift-high;
+}
+@keyframes sky-drift-high {
+  50% {
+    transform: translateX(3.31%);
+  }
+}
+.sky-drift-low {
+  animation-name: sky-drift-low;
+}
+@keyframes sky-drift-low {
+  50% {
+    transform: translateX(-2.38%);
+  }
+}
+.sky-birds {
+  animation: sky-birds 60s linear 2s infinite backwards;
+}
+@keyframes sky-birds {
+  from {
+    transform: translateX(-142.86%);
+  }
+  to {
+    transform: translateX(1464.29%);
+  }
+}
+/* The palace's saffron flag rippling in the breeze (TempleArt.jsx) */
+.amb-flag {
+  animation-name: amb-flag;
+}
+@keyframes amb-flag {
+  0%,
+  100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+  25% {
+    transform: skewY(-7deg) scaleX(0.9);
+  }
+  50% {
+    transform: skewY(3deg) scaleX(1);
+  }
+  75% {
+    transform: skewY(-4deg) scaleX(0.94);
+  }
+}
+/* The palace doorway's light swelling a little (TempleArt.jsx: drawn over the still light) */
+.amb-door {
+  animation-name: amb-door;
+}
+@keyframes amb-door {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.16;
+  }
+}
+/* The garden trees' golden lights, twinkling (GardenForeground.jsx) */
+.amb-lights {
+  animation-name: amb-lights;
+}
+@keyframes amb-lights {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+/* A toran's swaying strand, a picture of its own (Toran.jsx): placed as the garland's picture would
+   draw it (viewBox 1440 × 180, xMidYMin slice), so --toran-s is the size of one of its units */
+.toran-strand {
+  --toran-s: max(100cqw / 1440, 100cqh / 180);
+  position: absolute;
+  top: 0;
+  height: calc(180 * var(--toran-s));
+}
+/* A swaying marigold strand of the hall's garlands (RoyalHallDecor.jsx), placed where the garlands'
+   1440 × 310 picture (xMidYMin slice) draws it: --s is one of that picture's units */
+.hall-strand {
+  --s: max(100cqw / 1440, 100cqh / 310);
+  position: absolute;
+  top: 0;
+  left: calc(50cqw + var(--sx) * var(--s));
+  width: calc(var(--sw) * var(--s));
+  height: calc(var(--sh) * var(--s));
+  overflow: visible;
 }
 /* Diya: the glow breathes, the flame flickers from its base */
 .amb-glow {

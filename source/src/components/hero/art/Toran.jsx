@@ -45,21 +45,50 @@ const STRANDS = NODES.map((x, i) => {
 });
 const LEAVES = Array.from({ length: 31 }, (_, i) => ({ x: i * 48, len: 46 + rnd() * 10, tilt: (i % 2 ? 1 : -1) * (4 + rnd() * 5) }));
 
+// A swaying strand is drawn as a picture of its own, turned as a whole (.toran-strand in index.css),
+// which the browser does on the GPU without redrawing a flower. Placing it needs container query
+// units; a browser without them (Safari before 16) keeps the strands still in the garland's picture.
+const SEPARATE_STRANDS = typeof CSS !== 'undefined' && !!CSS.supports?.('width', '1cqw');
+// A strand's half-width and the height of its picture, in the toran's units (its flowers and bell
+// fit inside), and the point it swings from: the top of its brass ring
+const STRAND_HALF = 18;
+const STRAND_PIVOT_Y = 8;
+
+function StrandArt({ id, x, flowers, beads, bell }) {
+  return (
+    <>
+      <circle cx={x} cy="11" r="3" fill={`url(#${id}-s-brass)`} />
+      {flowers.map((f, k) => bloom(`${id}-s`, { ...f, x, key: k }))}
+      {beads.map((y) => (
+        <circle key={y} cx={x} cy={y} r="2.1" fill={`url(#${id}-s-brass)`} stroke="#7A5A12" strokeOpacity="0.5" strokeWidth="0.5" />
+      ))}
+      <BrassBell x={x} y={bell} s={0.95} gold={`${id}-s-brass`} />
+    </>
+  );
+}
+
 /**
  * Festive toran: mango leaves along a twisted crimson-and-gold cord, two tiers of marigold swags,
  * and strands of marigolds with brass bells that sway slowly. viewBox 1440 × 180.
  *
- * Drawn as two pictures, one over the other: the still garland, and the swaying strands. A swaying
- * strand makes the browser redraw the whole picture it is in on every frame, so it is kept apart from
- * the hundreds of flowers that do not move.
+ * The still garland is one picture. A swaying strand inside a picture makes the browser redraw that
+ * whole picture on every frame, so each swaying strand is a small picture of its own that the browser
+ * turns without redrawing it; still strands share one picture over the garland.
  */
 export default function Toran({ className = '', shadow = '', animate = true }) {
   // The toran hangs in several scenes: each copy names its drawings after itself
   const id = `toran-${useId().replace(/:/g, '')}`;
   const svg = { viewBox: '0 0 1440 180', preserveAspectRatio: 'xMidYMin slice' };
+  const separate = animate && SEPARATE_STRANDS;
+  const strandDefs = (
+    <defs>
+      <GoldGradient id={`${id}-s-brass`} />
+      <MarigoldDefs id={`${id}-s`} />
+    </defs>
+  );
 
   return (
-    <div className={`relative ${className}`} aria-hidden="true">
+    <div className={`relative ${className}`} style={separate ? { containerType: 'size' } : undefined} aria-hidden="true">
       {/* `shadow` (a drop-shadow class) falls on the still garland only: on the strands it would be
           worked out afresh for every frame of their sway */}
       <svg {...svg} className={`absolute inset-0 h-full w-full ${shadow}`}>
@@ -95,36 +124,42 @@ export default function Toran({ className = '', shadow = '', animate = true }) {
         <rect x="0" y="7.5" width="1440" height="1.5" fill="#E9CF7A" fillOpacity="0.85" />
       </svg>
 
-      {/* Hanging strands with brass bells */}
-      <svg {...svg} className="absolute inset-0 h-full w-full">
-        <defs>
-          <GoldGradient id={`${id}-s-brass`} />
-          <MarigoldDefs id={`${id}-s`} />
-        </defs>
-        {STRANDS.map(({ x, flowers, beads, bell, dur, delay, amp }) => (
-          <g
-            key={x}
-            className={animate ? 'amb amb-sway' : undefined}
-            style={
-              animate
-                ? {
-                    '--amp': `${amp.toFixed(2)}deg`,
-                    '--dur': `${dur.toFixed(2)}s`,
-                    // On the opening doors, carry on from the doors written into the page (OpeningGate)
-                    '--delay': `calc(${delay.toFixed(2)}s - var(--gate-elapsed, 0s))`,
-                  }
-                : undefined
-            }
-          >
-            <circle cx={x} cy="11" r="3" fill={`url(#${id}-s-brass)`} />
-            {flowers.map((f, k) => bloom(`${id}-s`, { ...f, x, key: k }))}
-            {beads.map((y) => (
-              <circle key={y} cx={x} cy={y} r="2.1" fill={`url(#${id}-s-brass)`} stroke="#7A5A12" strokeOpacity="0.5" strokeWidth="0.5" />
-            ))}
-            <BrassBell x={x} y={bell} s={0.95} gold={`${id}-s-brass`} />
-          </g>
-        ))}
-      </svg>
+      {/* Hanging strands with brass bells: swaying, each a picture of its own (the flowers they share
+          are drawn in a picture with no size, never hidden: a hidden one would paint nothing); still,
+          all in one picture */}
+      {separate ? (
+        <div className="absolute inset-0 overflow-hidden">
+          <svg width="0" height="0" className="absolute">
+            {strandDefs}
+          </svg>
+          {STRANDS.map(({ x, flowers, beads, bell, dur, delay, amp }) => (
+            <svg
+              key={x}
+              viewBox={`${x - STRAND_HALF} 0 ${STRAND_HALF * 2} 180`}
+              className="toran-strand amb amb-sway"
+              style={{
+                left: `calc(50cqw + ${x - STRAND_HALF - 720} * var(--toran-s))`,
+                width: `calc(${STRAND_HALF * 2} * var(--toran-s))`,
+                transformOrigin: `50% ${((STRAND_PIVOT_Y / 180) * 100).toFixed(2)}%`,
+                '--amp': `${amp.toFixed(2)}deg`,
+                '--dur': `${dur.toFixed(2)}s`,
+                '--delay': `${delay.toFixed(2)}s`,
+              }}
+            >
+              <StrandArt id={id} x={x} flowers={flowers} beads={beads} bell={bell} />
+            </svg>
+          ))}
+        </div>
+      ) : (
+        <svg {...svg} className="absolute inset-0 h-full w-full">
+          {strandDefs}
+          {STRANDS.map(({ x, flowers, beads, bell }) => (
+            <g key={x}>
+              <StrandArt id={id} x={x} flowers={flowers} beads={beads} bell={bell} />
+            </g>
+          ))}
+        </svg>
+      )}
     </div>
   );
 }

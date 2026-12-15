@@ -24,6 +24,13 @@ function Feather({ angle, len, ids }) {
   );
 }
 
+// Where the train and the head turn, in % of the picture: the corners of their drawings that the
+// sway was set about (.amb-train: the train's top-left; .amb-look: 30% across the neck's foot)
+const PIVOT = {
+  train: [((40 + 7.98) / 3).toFixed(2), (122.73 / 3).toFixed(2)],
+  look: [((40 + 182 + 37 * 0.3) / 3).toFixed(2), (118 / 3).toFixed(2)],
+};
+
 /**
  * Placeholder: Indian peafowl perched on a rail, facing right, train draped
  * down to the left. viewBox 300 × 300; the perch line is at y = 150.
@@ -31,42 +38,59 @@ function Feather({ angle, len, ids }) {
 export default function Peacock({ className = '', animate = true, flip = false }) {
   const uid = useId().replace(/:/g, '');
   const ids = { barb: `pk-barb-${uid}`, blue: `pk-blue-${uid}` };
+  // The train and the head are pictures of their own, over and under the body's, so the browser turns
+  // them on the GPU without redrawing the bird (each turned about the point its sway was drawn round)
+  const part = 'absolute left-0 top-0 h-auto w-full';
 
   return (
-    <svg viewBox="0 0 300 300" className={className} aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
-      <defs>
-        <linearGradient id={ids.barb} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2C5E2E" />
-          <stop offset="0.7" stopColor="#4E8A3A" />
-          <stop offset="1" stopColor="#8DB35A" />
-        </linearGradient>
-        <linearGradient id={ids.blue} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#2F7FD6" />
-          <stop offset="0.55" stopColor="#1C55A8" />
-          <stop offset="1" stopColor="#0F3470" />
-        </linearGradient>
-      </defs>
-
-      <g transform="translate(40 0)">
-        {/* Train, swaying gently */}
-        <g className={animate ? 'amb amb-train' : undefined} style={{ '--dur': '7s' }}>
-          <g transform="translate(142 132)">
-            {FEATHERS.map(([a, l], i) => (
-              <Feather key={i} angle={a} len={l} ids={ids} />
-            ))}
-          </g>
+    <div className={`relative ${className}`} style={flip ? { transform: 'scaleX(-1)' } : undefined} aria-hidden="true">
+      {/* Train, swaying gently */}
+      <svg
+        viewBox="0 0 300 300"
+        className={`${part} ${animate ? 'amb amb-train' : ''}`}
+        style={{ '--dur': '7s', transformOrigin: `${PIVOT.train[0]}% ${PIVOT.train[1]}%` }}
+      >
+        <g transform="translate(182 132)">
+          {FEATHERS.map(([a, l], i) => (
+            <Feather key={i} angle={a} len={l} ids={ids} />
+          ))}
         </g>
+      </svg>
 
-        {/* Body */}
-        <path d="M134 130 C144 102 182 92 200 110 C212 124 202 148 180 150 C160 152 140 144 134 130 Z" fill={`url(#${ids.blue})`} />
-        {/* Wing with barring */}
-        <path d="M140 126 C152 104 182 102 192 118 C182 134 158 140 140 126 Z" fill="#C49A5E" />
-        {[0, 1, 2, 3].map((i) => (
-          <path key={i} d={`M${150 + i * 9} ${112 + i * 1.5} q4 10 0 20`} stroke="#8A6332" strokeWidth="1.6" fill="none" />
-        ))}
+      {/* The bird: it sets the size (and keeps the place the single picture had in its line) */}
+      <svg viewBox="0 0 300 300" className="relative h-auto w-full">
+        <defs>
+          <linearGradient id={ids.barb} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#2C5E2E" />
+            <stop offset="0.7" stopColor="#4E8A3A" />
+            <stop offset="1" stopColor="#8DB35A" />
+          </linearGradient>
+          <linearGradient id={ids.blue} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#2F7FD6" />
+            <stop offset="0.55" stopColor="#1C55A8" />
+            <stop offset="1" stopColor="#0F3470" />
+          </linearGradient>
+        </defs>
+        <g transform="translate(40 0)">
+          {/* Body */}
+          <path d="M134 130 C144 102 182 92 200 110 C212 124 202 148 180 150 C160 152 140 144 134 130 Z" fill={`url(#${ids.blue})`} />
+          {/* Wing with barring */}
+          <path d="M140 126 C152 104 182 102 192 118 C182 134 158 140 140 126 Z" fill="#C49A5E" />
+          {[0, 1, 2, 3].map((i) => (
+            <path key={i} d={`M${150 + i * 9} ${112 + i * 1.5} q4 10 0 20`} stroke="#8A6332" strokeWidth="1.6" fill="none" />
+          ))}
+          {/* Feet gripping the rail */}
+          <path d="M170 148 L168 153 M164 153 h9 M184 148 L185 153 M180 153 h9" stroke="#7F6E52" strokeWidth="2.6" strokeLinecap="round" />
+        </g>
+      </svg>
 
-        {/* Neck + head, with an occasional look-around */}
-        <g className={animate ? 'amb amb-look' : undefined} style={{ '--dur': '9s' }}>
+      {/* Neck + head, with an occasional look-around */}
+      <svg
+        viewBox="0 0 300 300"
+        className={`${part} ${animate ? 'amb amb-look' : ''}`}
+        style={{ '--dur': '9s', transformOrigin: `${PIVOT.look[0]}% ${PIVOT.look[1]}%` }}
+      >
+        <g transform="translate(40 0)">
           <path d="M182 118 C188 96 180 78 189 60 L204 63 C199 80 206 100 202 118 Z" fill={`url(#${ids.blue})`} />
           <circle cx="197" cy="56" r="10.5" fill="#1E56B0" />
           <path d="M206 53 L219 58 L206 61 Z" fill="#9C8A6A" />
@@ -85,10 +109,7 @@ export default function Peacock({ className = '', animate = true, flip = false }
             );
           })}
         </g>
-
-        {/* Feet gripping the rail */}
-        <path d="M170 148 L168 153 M164 153 h9 M184 148 L185 153 M180 153 h9" stroke="#7F6E52" strokeWidth="2.6" strokeLinecap="round" />
-      </g>
-    </svg>
+      </svg>
+    </div>
   );
 }

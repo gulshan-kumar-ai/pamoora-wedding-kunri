@@ -3,15 +3,19 @@ import Lenis from 'lenis';
 
 let instance = null;
 let locked = false;
+// Starts Lenis's frame loop again (it rests while nothing scrolls)
+let wakeLenis = () => {};
 
 /** Scroll to a y-position (px) using Lenis when active, native scroll otherwise. */
 export function scrollToY(y, duration = 1.0) {
+  wakeLenis();
   if (instance) instance.scrollTo(y, { duration });
   else window.scrollTo({ top: y, behavior: 'smooth' });
 }
 
 /** Jump to a y-position (px) with no animation, even while scrolling is locked. */
 export function jumpToY(y) {
+  wakeLenis();
   if (instance) instance.scrollTo(y, { immediate: true, force: true });
   else window.scrollTo({ top: y, behavior: 'instant' });
 }
@@ -71,15 +75,30 @@ export function useSmoothScroll() {
     instance = lenis;
     if (locked) lenis.stop();
 
-    let frame;
+    // Lenis needs a call on every frame while it eases the page, but only then: a loop that ran for
+    // ever would have the browser prepare a frame 60 times a second for nothing. It wakes on the
+    // wheel (and on scrollToY / jumpToY) and rests once the page has stood still for a few frames.
+    let frame = 0;
+    let still = 0;
     const raf = (time) => {
       lenis.raf(time);
+      still = lenis.isScrolling ? 0 : still + 1;
+      frame = still > 8 ? 0 : requestAnimationFrame(raf);
+    };
+    const wake = () => {
+      still = 0;
+      if (frame) return;
+      lenis.time = 0; // the first frame back counts no time, so the easing carries on from where it is
       frame = requestAnimationFrame(raf);
     };
-    frame = requestAnimationFrame(raf);
+    wakeLenis = wake;
+    window.addEventListener('wheel', wake, { passive: true });
+    wake();
 
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener('wheel', wake);
+      wakeLenis = () => {};
       lenis.destroy();
       instance = null;
     };

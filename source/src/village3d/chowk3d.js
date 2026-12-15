@@ -13,7 +13,7 @@
  *   chowk.resize()          after the canvas changes size
  *   chowk.footline()        how far down the canvas the chowk's foot comes in the closing view, 0…1
  *                           (phones put its caption just under it)
- *   chowk.warm()            draw the first frame now, even off screen (onReady follows)
+ *   chowk.warm()            draw the first frame once the shaders are compiled, even off screen (onReady follows)
  *   chowk.dispose()
  *
  * Nothing in the scene moves but the camera, and a frame is drawn only when the camera has moved.
@@ -296,18 +296,19 @@ function gravelTop(size, count) {
       const x = c + Math.cos(a) * rr * c;
       const y = c + Math.sin(a) * rr * c;
       const s = (white ? 6 + rand() * 5 : 7 + rand() * 6) * scale;
-      g.save();
-      g.translate(x, y);
-      g.rotate(rand() * Math.PI);
+      // Each pebble turned by its own angle, with its glint where the turned pebble has it: the same
+      // picture as turning the canvas for each, without saving and restoring it thousands of times
+      const turn = rand() * Math.PI;
+      const cos = Math.cos(turn);
+      const sin = Math.sin(turn);
       g.beginPath();
-      g.ellipse(0, 0, s, s * (0.6 + rand() * 0.3), 0, 0, Math.PI * 2);
+      g.ellipse(x, y, s, s * (0.6 + rand() * 0.3), turn, 0, Math.PI * 2);
       g.fillStyle = (white ? whites : browns)[Math.floor(rand() * 4)];
       g.fill();
       g.beginPath();
-      g.ellipse(-s * 0.3, -s * 0.25, s * 0.35, s * 0.2, 0, 0, Math.PI * 2);
+      g.ellipse(x - s * 0.3 * cos + s * 0.25 * sin, y - s * 0.3 * sin - s * 0.25 * cos, s * 0.35, s * 0.2, turn, 0, Math.PI * 2);
       g.fillStyle = 'rgba(255,255,255,0.35)';
       g.fill();
-      g.restore();
     }
   });
 }
@@ -564,6 +565,8 @@ function buildChowk(lite) {
 /* ── Stage ────────────────────────────────────────────────────────────────────────────── */
 export function createChowk(canvas, { lite = false, phone = false, onReady, onLost } = {}) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  // Reading back each shader's log makes the page wait for the GPU to finish compiling it
+  renderer.debug.checkShaderErrors = false;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2));
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -699,10 +702,23 @@ export function createChowk(canvas, { lite = false, phone = false, onReady, onLo
   let last = 0;
   let ready = false;
   let gone = false;
+  // The shaders are compiled in the background (where the browser can) before the first frame, so
+  // the page does not stand still while the GPU compiles them; nothing is drawn until then
+  let compiled = false;
+  const compiling = Promise.resolve()
+    .then(() => renderer.compileAsync?.(scene, camera))
+    .catch(() => {})
+    .then(() => {
+      compiled = true;
+      if (!gone) {
+        dirty = true;
+        wake();
+      }
+    });
 
   function frame(t) {
     raf = 0;
-    if (gone || !visible) return;
+    if (gone || !visible || !compiled) return;
     const dt = last ? Math.min(0.1, (t - last) / 1000) : 1 / 60;
     last = t;
     const gap = goal - now;
@@ -751,11 +767,13 @@ export function createChowk(canvas, { lite = false, phone = false, onReady, onLo
     footline,
     /** Draws the first frame at once, off screen too, so the 3D is ready before the page reaches it */
     warm() {
-      if (ready || gone) return;
-      place(now);
-      renderer.render(scene, camera);
-      ready = true;
-      onReady?.();
+      compiling.then(() => {
+        if (ready || gone) return;
+        place(now);
+        renderer.render(scene, camera);
+        ready = true;
+        onReady?.();
+      });
     },
     dispose() {
       gone = true;

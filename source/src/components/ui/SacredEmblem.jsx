@@ -117,7 +117,13 @@ export function RoyalOmMedallion({ className = '', animate = true }) {
   return (
     <span role="img" aria-label="Om" className={`relative inline-block aspect-square ${className}`}>
       {/* Lamp-glow, breathing */}
-      <svg viewBox="0 0 120 120" className="absolute inset-[-28%] h-[156%] w-[156%]" aria-hidden="true">
+      {/* (the breathing is on the picture, not the circle in it, so the GPU does it without redrawing) */}
+      <svg
+        viewBox="0 0 120 120"
+        className={`absolute inset-[-28%] h-[156%] w-[156%] ${animate ? 'amb amb-breathe' : ''}`}
+        style={animate ? { '--dur': '6s' } : undefined}
+        aria-hidden="true"
+      >
         <defs>
           <radialGradient id={glow} cx="0.5" cy="0.5" r="0.5">
             <stop offset="0.3" stopColor="#FFE7B0" stopOpacity="0.85" />
@@ -125,7 +131,7 @@ export function RoyalOmMedallion({ className = '', animate = true }) {
             <stop offset="1" stopColor="#F5C877" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <circle cx="60" cy="60" r="60" fill={`url(#${glow})`} className={animate ? 'amb amb-breathe' : undefined} style={animate ? { '--dur': '6s' } : undefined} />
+        <circle cx="60" cy="60" r="60" fill={`url(#${glow})`} />
       </svg>
 
       {/* Slender gold rays, long and short in turn, turning slowly */}

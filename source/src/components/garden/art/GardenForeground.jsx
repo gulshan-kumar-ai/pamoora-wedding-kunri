@@ -1,11 +1,20 @@
 import { useMemo } from 'react';
 import ArtBoard from '../../layout/ArtBoard';
+import { BoardPiece, CAN_LIFT } from '../../layout/BoardPiece';
 import { seeded } from '../../layout/random';
 
 const BASE = 900;
 const LAWN_TOP = 740;
 const VP = { x: 720, y: 640 };
 const along = (x0, y) => VP.x + ((x0 - VP.x) * (y - VP.y)) / (LAWN_TOP - VP.y);
+
+// The royal trees framing the edges
+const TREES = [
+  { x: 90, h: 470, w: 92 },
+  { x: 250, h: 360, w: 74 },
+  { x: 1350, h: 470, w: 92 },
+  { x: 1190, h: 360, w: 74 },
+];
 
 const FLOWERS = ['#E67E22', '#F4B400', '#A93226', '#F7F1E3', '#D9467A'];
 
@@ -42,13 +51,49 @@ function Shrub({ x, y, r, seed }) {
   );
 }
 
+/** Golden string-light positions scattered across a tree's canopy (RoyalTree's own measures). */
+function treeLights(x, h, w) {
+  const trunkTop = BASE - h * 0.36;
+  const foliageTop = BASE - h;
+  return [
+    [-0.42, 0.78], [0.38, 0.82], [-0.22, 0.60], [0.54, 0.65],
+    [-0.56, 0.48], [0.22, 0.46], [-0.32, 0.32], [0.44, 0.34],
+    [-0.10, 0.18], [0.16, 0.20], [0.62, 0.72], [-0.60, 0.70],
+    [0.00, 0.09], [-0.42, 0.38], [0.30, 0.56], [-0.18, 0.84],
+  ].map(([ox, yFrac]) => ({
+    cx: x + ox * w,
+    cy: trunkTop + (foliageTop - trunkTop) * yFrac,
+  }));
+}
+
+/**
+ * A tree's lights twinkling: in three sets, each a picture of its own over the garden that the
+ * browser fades in and out on the GPU, out of step with the others.
+ */
+function TreeLights({ x, h, w, seed }) {
+  const lights = treeLights(x, h, w);
+  return [0, 1, 2].map((set) => {
+    const mine = lights.filter((_, i) => i % 3 === set);
+    const xs = mine.map((l) => l.cx);
+    const ys = mine.map((l) => l.cy);
+    const box = [Math.min(...xs) - 4, Math.min(...ys) - 4, Math.max(...xs) - Math.min(...xs) + 8, Math.max(...ys) - Math.min(...ys) + 8];
+    return (
+      <BoardPiece key={set} box={box} className="amb amb-lights" style={{ '--dur': `${2.2 + ((set + seed) % 3) * 0.7}s`, '--delay': `${-(set * 0.8 + seed * 0.35)}s` }}>
+        {mine.map((l, i) => (
+          <circle key={i} cx={l.cx} cy={l.cy} r={3.2} fill="#FFD700" />
+        ))}
+      </BoardPiece>
+    );
+  });
+}
+
 /**
  * Royal ceremonial tree — replaces the plain cypress.
  * Features: layered oval canopy in rich jewel greens, ornate gold urn at the
  * base, marigold garland twisting up the trunk, and twinkling golden lights
  * scattered through the foliage.
  */
-function RoyalTree({ x, h, w = 80 }) {
+function RoyalTree({ x, h, w = 80, lifted }) {
   const trunkTop = BASE - h * 0.36;
   const foliageTop = BASE - h;
   const fHeight = trunkTop - foliageTop; // positive: how tall the canopy is
@@ -62,16 +107,7 @@ function RoyalTree({ x, h, w = 80 }) {
     { yFrac: 0.07, rxF: 0.28, ryF: 0.20, fill: '#30B028' },
   ];
 
-  /* Golden string-light positions scattered across the canopy. */
-  const lights = [
-    [-0.42, 0.78], [0.38, 0.82], [-0.22, 0.60], [0.54, 0.65],
-    [-0.56, 0.48], [0.22, 0.46], [-0.32, 0.32], [0.44, 0.34],
-    [-0.10, 0.18], [0.16, 0.20], [0.62, 0.72], [-0.60, 0.70],
-    [0.00, 0.09], [-0.42, 0.38], [0.30, 0.56], [-0.18, 0.84],
-  ].map(([ox, yFrac]) => ({
-    cx: x + ox * w,
-    cy: trunkTop + (foliageTop - trunkTop) * yFrac,
-  }));
+  const lights = treeLights(x, h, w);
 
   /* Marigold garland dot positions along the trunk. */
   const garlandPts = Array.from({ length: 8 }, (_, i) => {
@@ -142,18 +178,8 @@ function RoyalTree({ x, h, w = 80 }) {
         fillOpacity="0.40"
       />
 
-      {/* ── Twinkling golden lights ──────────────────────────────── */}
-      {lights.map((l, i) => (
-        <circle key={i} cx={l.cx} cy={l.cy} r={3.2} fill="#FFD700">
-          <animate
-            attributeName="fillOpacity"
-            values={`${0.45 + (i % 3) * 0.18};1;${0.45 + (i % 3) * 0.18}`}
-            dur={`${2.2 + (i % 5) * 0.6}s`}
-            begin={`${(i % 7) * 0.35}s`}
-            repeatCount="indefinite"
-          />
-        </circle>
-      ))}
+      {/* ── Golden lights: here while still; twinkling, they are pictures of their own (TreeLights) ── */}
+      {!lifted && lights.map((l, i) => <circle key={i} cx={l.cx} cy={l.cy} r={3.2} fill="#FFD700" fillOpacity={0.45 + (i % 3) * 0.18} />)}
 
       {/* ── Marigold garland twisting up the trunk ───────────────── */}
       <path
@@ -169,12 +195,19 @@ function RoyalTree({ x, h, w = 80 }) {
 }
 
 /** Foreground: lawn, sandstone path, lotus channel, flower beds and royal trees. */
-export default function GardenForeground() {
+export default function GardenForeground({ animate = false }) {
+  const lifted = animate && CAN_LIFT;
   const pathPts = (l, r) =>
     `${along(l, LAWN_TOP)},${LAWN_TOP} ${along(r, LAWN_TOP)},${LAWN_TOP} ${along(r, BASE)},${BASE} ${along(l, BASE)},${BASE}`;
 
   return (
-    <ArtBoard overflowVisible>
+    <ArtBoard
+      overflowVisible
+      over={
+        lifted &&
+        TREES.map((t, i) => <TreeLights key={t.x} {...t} seed={i} />)
+      }
+    >
       <defs>
         <linearGradient id="gf-lawn" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#8DAA5B" />
@@ -222,10 +255,9 @@ export default function GardenForeground() {
       <Shrub x={970} y={880} r={96} seed={8} />
 
       {/* ── Royal trees framing the edges (replace plain cypresses) ── */}
-      <RoyalTree x={90}   h={470} w={92} />
-      <RoyalTree x={250}  h={360} w={74} />
-      <RoyalTree x={1350} h={470} w={92} />
-      <RoyalTree x={1190} h={360} w={74} />
+      {TREES.map((t) => (
+        <RoyalTree key={t.x} {...t} lifted={lifted} />
+      ))}
 
       {/* Flowering shrubs at the outer base of the trees */}
       <Shrub x={150}  y={890} r={130} seed={10} />

@@ -5,6 +5,9 @@ import { MarigoldDefs, bloom } from '../../ui/Marigold';
 const r1 = (v) => Math.round(v * 10) / 10;
 const CX = 160;
 const RIM_Y = 292;
+// A hanging strand's picture, in the urn's units: its half-width, top and height, and the point it
+// swings from (the top of its first flower)
+const STRAND = { half: 12, top: RIM_Y + 4, height: 92, pivot: RIM_Y + 7 };
 
 function Rose({ x, y, r }) {
   return (
@@ -68,7 +71,7 @@ function Tuberose({ x, y, h, lean }) {
  * tuberose spikes, with marigold strands hanging from the rim. viewBox 320 × 480.
  * `seed` arranges the flowers, so the two urns are never the same.
  */
-export default function FloralUrn({ className = '', seed = 3, animate = true }) {
+export default function FloralUrn({ className = '', shadow = '', seed = 3, animate = true }) {
   const uid = useId().replace(/:/g, '');
   const id = (name) => `urn-${name}-${uid}`;
 
@@ -124,119 +127,147 @@ export default function FloralUrn({ className = '', seed = 3, animate = true }) 
     return { leaves, droop, flowers, tuberose };
   }, [seed]);
 
+  // The strands' flowers, from the rim down, ending in a gold bead
+  const strandArt = (x, s) => (
+    <>
+      {Array.from({ length: s === 1 ? 4 : 6 }, (_, k) => bloom(id('m'), { x, y: RIM_Y + 14 + k * 12.5, r: 7 - k * 0.25, kind: ['orange', 'gold', 'saffron'][(k + s) % 3], turn: k * 67 + s * 23, key: k }))}
+      <circle cx={x} cy={RIM_Y + 14 + (s === 1 ? 4 : 6) * 12.5 - 3} r="2.6" fill="#E9D290" stroke="#86672A" strokeWidth="0.8" />
+    </>
+  );
+
   return (
-    <svg viewBox="0 0 320 480" className={className} aria-hidden="true">
-      <defs>
-        <MarigoldDefs id={id('m')} />
-        {/* Antique gold, turned: dark flanks, a bright band of reflected light left of centre */}
-        <linearGradient id={id('brass')} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#5E4410" />
-          <stop offset="0.18" stopColor="#A8853D" />
-          <stop offset="0.34" stopColor="#E9D290" />
-          <stop offset="0.44" stopColor="#FFF4CC" />
-          <stop offset="0.56" stopColor="#C9A75E" />
-          <stop offset="0.82" stopColor="#86672A" />
-          <stop offset="1" stopColor="#4A340C" />
-        </linearGradient>
-        <linearGradient id={id('shade')} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2A1804" stopOpacity="0" />
-          <stop offset="1" stopColor="#2A1804" stopOpacity="0.35" />
-        </linearGradient>
-        <linearGradient id={id('shine')} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.7" />
-          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
-        </linearGradient>
-        <radialGradient id={id('contact')} cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#3A1A08" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#3A1A08" stopOpacity="0" />
-        </radialGradient>
-        <clipPath id={id('bowl')}>
-          <path d="M72 302 C76 308 80 312 82 318 C46 342 54 398 114 414 L206 414 C266 398 274 342 238 318 C240 312 244 308 248 302 Z" />
-        </clipPath>
-      </defs>
+    // `shadow` (a drop-shadow class) falls on the urn's picture only: on the swaying strands it would be
+    // worked out afresh for every frame
+    <div className={`relative ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 320 480" className={`h-auto w-full ${shadow}`}>
+        <defs>
+          <MarigoldDefs id={id('m')} />
+          {/* Antique gold, turned: dark flanks, a bright band of reflected light left of centre */}
+          <linearGradient id={id('brass')} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#5E4410" />
+            <stop offset="0.18" stopColor="#A8853D" />
+            <stop offset="0.34" stopColor="#E9D290" />
+            <stop offset="0.44" stopColor="#FFF4CC" />
+            <stop offset="0.56" stopColor="#C9A75E" />
+            <stop offset="0.82" stopColor="#86672A" />
+            <stop offset="1" stopColor="#4A340C" />
+          </linearGradient>
+          <linearGradient id={id('shade')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#2A1804" stopOpacity="0" />
+            <stop offset="1" stopColor="#2A1804" stopOpacity="0.35" />
+          </linearGradient>
+          <linearGradient id={id('shine')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.7" />
+            <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+          <radialGradient id={id('contact')} cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stopColor="#3A1A08" stopOpacity="0.5" />
+            <stop offset="1" stopColor="#3A1A08" stopOpacity="0" />
+          </radialGradient>
+          <clipPath id={id('bowl')}>
+            <path d="M72 302 C76 308 80 312 82 318 C46 342 54 398 114 414 L206 414 C266 398 274 342 238 318 C240 312 244 308 248 302 Z" />
+          </clipPath>
+        </defs>
 
-      {/* Contact shadow on the floor */}
-      <ellipse cx="160" cy="474" rx="104" ry="11" fill={`url(#${id('contact')})`} />
+        {/* Contact shadow on the floor */}
+        <ellipse cx="160" cy="474" rx="104" ry="11" fill={`url(#${id('contact')})`} />
 
-      {/* Foliage (the drooping leaves spill over the rim's sides), then the tuberose rising out of the back */}
-      {art.droop.map((l, i) => (
-        <Leaf key={`d${i}`} {...l} />
-      ))}
-      {art.leaves.map((l, i) => (
-        <Leaf key={i} {...l} />
-      ))}
-      {art.tuberose.map((t, i) => (
-        <Tuberose key={i} {...t} />
-      ))}
+        {/* Foliage (the drooping leaves spill over the rim's sides), then the tuberose rising out of the back */}
+        {art.droop.map((l, i) => (
+          <Leaf key={`d${i}`} {...l} />
+        ))}
+        {art.leaves.map((l, i) => (
+          <Leaf key={i} {...l} />
+        ))}
+        {art.tuberose.map((t, i) => (
+          <Tuberose key={i} {...t} />
+        ))}
 
-      {/* Flowers, back to front; those at the back sit a little in shadow */}
-      {art.flowers.map((f, i) => (
-        <g key={i}>
-          {f.kind === 'rose' ? <Rose x={f.x} y={f.y} r={f.r * 0.78} /> : bloom(id('m'), { x: f.x, y: f.y, r: f.r, kind: f.kind, turn: f.turn })}
-          {f.back && <circle cx={r1(f.x)} cy={r1(f.y)} r={r1(f.r * 0.92)} fill="#4A1A05" opacity="0.16" />}
+        {/* Flowers, back to front; those at the back sit a little in shadow */}
+        {art.flowers.map((f, i) => (
+          <g key={i}>
+            {f.kind === 'rose' ? <Rose x={f.x} y={f.y} r={f.r * 0.78} /> : bloom(id('m'), { x: f.x, y: f.y, r: f.r, kind: f.kind, turn: f.turn })}
+            {f.back && <circle cx={r1(f.x)} cy={r1(f.y)} r={r1(f.r * 0.92)} fill="#4A1A05" opacity="0.16" />}
+          </g>
+        ))}
+
+        {/* Shadow of the flowers on the rim */}
+        <ellipse cx="160" cy="298" rx="88" ry="7" fill="#2A1804" opacity="0.35" />
+
+        {/* The urn: lip, collar, bowl with an embossed band and lotus petals, stem, foot */}
+        <ellipse cx="160" cy={RIM_Y + 2} rx="96" ry="10" fill={`url(#${id('brass')})`} />
+        <path d={`M64 ${RIM_Y + 2} Q160 ${RIM_Y + 20} 256 ${RIM_Y + 2} L248 ${RIM_Y + 11} Q160 ${RIM_Y + 27} 72 ${RIM_Y + 11} Z`} fill={`url(#${id('brass')})`} />
+        <path d={`M66 ${RIM_Y + 3} Q160 ${RIM_Y + 20} 254 ${RIM_Y + 3}`} fill="none" stroke="#FFF1C2" strokeOpacity="0.7" strokeWidth="1.2" />
+        <path d="M72 302 C76 308 80 312 82 318 C46 342 54 398 114 414 L206 414 C266 398 274 342 238 318 C240 312 244 308 248 302 Z" fill={`url(#${id('brass')})`} />
+        <g clipPath={`url(#${id('bowl')})`}>
+          <rect x="50" y="300" width="220" height="120" fill={`url(#${id('shade')})`} />
+          {/* Embossed band with gems */}
+          <path d="M50 334 Q160 352 270 334" fill="none" stroke="#5E4410" strokeOpacity="0.55" strokeWidth="2.4" />
+          <path d="M50 352 Q160 370 270 352" fill="none" stroke="#5E4410" strokeOpacity="0.55" strokeWidth="2.4" />
+          <path d="M50 336 Q160 354 270 336" fill="none" stroke="#FFF1C2" strokeOpacity="0.5" strokeWidth="1" />
+          {Array.from({ length: 11 }, (_, i) => {
+            const x = 65 + i * 19;
+            const y = 343 + 9 * (1 - ((x - 160) / 110) ** 2);
+            return (
+              <g key={i}>
+                <circle cx={x} cy={r1(y)} r="4" fill={i % 2 ? '#1F6B4A' : '#8E3025'} stroke="#E9D290" strokeWidth="1.2" />
+                <circle cx={x - 1.2} cy={r1(y - 1.3)} r="1.1" fill="#FFFFFF" opacity="0.6" />
+              </g>
+            );
+          })}
+          {/* Lotus petals round the lower bowl */}
+          {Array.from({ length: 9 }, (_, i) => {
+            const x = 76 + i * 21;
+            return (
+              <path
+                key={i}
+                d={`M${x - 11} 420 Q${x - 12} 386 ${x} 374 Q${x + 12} 386 ${x + 11} 420`}
+                fill="none"
+                stroke="#5E4410"
+                strokeOpacity="0.45"
+                strokeWidth="1.6"
+              />
+            );
+          })}
         </g>
-      ))}
+        <path d="M90 338 C84 364 96 390 124 403" fill="none" stroke={`url(#${id('shine')})`} strokeWidth="5" strokeLinecap="round" opacity="0.8" />
+        {/* Stem and foot */}
+        <rect x="140" y="414" width="40" height="8" rx="2" fill={`url(#${id('brass')})`} />
+        <path d="M146 422 H174 L170 436 H150 Z" fill={`url(#${id('brass')})`} />
+        <rect x="136" y="434" width="48" height="6" rx="2" fill={`url(#${id('brass')})`} />
+        <path d="M100 470 Q108 442 160 440 Q212 442 220 470 Z" fill={`url(#${id('brass')})`} />
+        <path d="M110 462 Q160 452 210 462" fill="none" stroke="#5E4410" strokeOpacity="0.5" strokeWidth="1.4" />
+        <ellipse cx="160" cy="471" rx="62" ry="6" fill="#4A340C" />
+        <ellipse cx="160" cy="469.5" rx="60" ry="3.5" fill="#C9A75E" opacity="0.6" />
 
-      {/* Shadow of the flowers on the rim */}
-      <ellipse cx="160" cy="298" rx="88" ry="7" fill="#2A1804" opacity="0.35" />
-
-      {/* The urn: lip, collar, bowl with an embossed band and lotus petals, stem, foot */}
-      <ellipse cx="160" cy={RIM_Y + 2} rx="96" ry="10" fill={`url(#${id('brass')})`} />
-      <path d={`M64 ${RIM_Y + 2} Q160 ${RIM_Y + 20} 256 ${RIM_Y + 2} L248 ${RIM_Y + 11} Q160 ${RIM_Y + 27} 72 ${RIM_Y + 11} Z`} fill={`url(#${id('brass')})`} />
-      <path d={`M66 ${RIM_Y + 3} Q160 ${RIM_Y + 20} 254 ${RIM_Y + 3}`} fill="none" stroke="#FFF1C2" strokeOpacity="0.7" strokeWidth="1.2" />
-      <path d="M72 302 C76 308 80 312 82 318 C46 342 54 398 114 414 L206 414 C266 398 274 342 238 318 C240 312 244 308 248 302 Z" fill={`url(#${id('brass')})`} />
-      <g clipPath={`url(#${id('bowl')})`}>
-        <rect x="50" y="300" width="220" height="120" fill={`url(#${id('shade')})`} />
-        {/* Embossed band with gems */}
-        <path d="M50 334 Q160 352 270 334" fill="none" stroke="#5E4410" strokeOpacity="0.55" strokeWidth="2.4" />
-        <path d="M50 352 Q160 370 270 352" fill="none" stroke="#5E4410" strokeOpacity="0.55" strokeWidth="2.4" />
-        <path d="M50 336 Q160 354 270 336" fill="none" stroke="#FFF1C2" strokeOpacity="0.5" strokeWidth="1" />
-        {Array.from({ length: 11 }, (_, i) => {
-          const x = 65 + i * 19;
-          const y = 343 + 9 * (1 - ((x - 160) / 110) ** 2);
-          return (
-            <g key={i}>
-              <circle cx={x} cy={r1(y)} r="4" fill={i % 2 ? '#1F6B4A' : '#8E3025'} stroke="#E9D290" strokeWidth="1.2" />
-              <circle cx={x - 1.2} cy={r1(y - 1.3)} r="1.1" fill="#FFFFFF" opacity="0.6" />
-            </g>
-          );
-        })}
-        {/* Lotus petals round the lower bowl */}
-        {Array.from({ length: 9 }, (_, i) => {
-          const x = 76 + i * 21;
-          return (
-            <path
-              key={i}
-              d={`M${x - 11} 420 Q${x - 12} 386 ${x} 374 Q${x + 12} 386 ${x + 11} 420`}
-              fill="none"
-              stroke="#5E4410"
-              strokeOpacity="0.45"
-              strokeWidth="1.6"
-            />
-          );
-        })}
-      </g>
-      <path d="M90 338 C84 364 96 390 124 403" fill="none" stroke={`url(#${id('shine')})`} strokeWidth="5" strokeLinecap="round" opacity="0.8" />
-      {/* Stem and foot */}
-      <rect x="140" y="414" width="40" height="8" rx="2" fill={`url(#${id('brass')})`} />
-      <path d="M146 422 H174 L170 436 H150 Z" fill={`url(#${id('brass')})`} />
-      <rect x="136" y="434" width="48" height="6" rx="2" fill={`url(#${id('brass')})`} />
-      <path d="M100 470 Q108 442 160 440 Q212 442 220 470 Z" fill={`url(#${id('brass')})`} />
-      <path d="M110 462 Q160 452 210 462" fill="none" stroke="#5E4410" strokeOpacity="0.5" strokeWidth="1.4" />
-      <ellipse cx="160" cy="471" rx="62" ry="6" fill="#4A340C" />
-      <ellipse cx="160" cy="469.5" rx="60" ry="3.5" fill="#C9A75E" opacity="0.6" />
-
-      {/* Marigold strands hanging from the rim, each ending in a gold bead */}
-      {[94, 160, 226].map((x, s) => (
-        <g
-          key={x}
-          className={animate ? 'amb amb-sway' : undefined}
-          style={animate ? { '--amp': '1.6deg', '--dur': `${5 + s * 1.3}s`, '--delay': `${-s * 1.7}s` } : undefined}
-        >
-          {Array.from({ length: s === 1 ? 4 : 6 }, (_, k) => bloom(id('m'), { x, y: RIM_Y + 14 + k * 12.5, r: 7 - k * 0.25, kind: ['orange', 'gold', 'saffron'][(k + s) % 3], turn: k * 67 + s * 23, key: k }))}
-          <circle cx={x} cy={RIM_Y + 14 + (s === 1 ? 4 : 6) * 12.5 - 3} r="2.6" fill="#E9D290" stroke="#86672A" strokeWidth="0.8" />
-        </g>
-      ))}
-    </svg>
+        {/* Marigold strands hanging from the rim: here while still */}
+        {!animate && [94, 160, 226].map((x, s) => <g key={x}>{strandArt(x, s)}</g>)}
+      </svg>
+      {/* Swaying, each strand is a small picture of its own over the urn's (placed in the urn's units:
+          the box below is the urn's picture), which the browser turns without redrawing a flower */}
+      {animate && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[320/480]">
+          {[94, 160, 226].map((x, s) => (
+            <svg
+              key={x}
+              viewBox={`${x - STRAND.half} ${STRAND.top} ${STRAND.half * 2} ${STRAND.height}`}
+              className="amb amb-sway absolute"
+              style={{
+                left: `${(((x - STRAND.half) / 320) * 100).toFixed(3)}%`,
+                top: `${((STRAND.top / 480) * 100).toFixed(3)}%`,
+                width: `${(((STRAND.half * 2) / 320) * 100).toFixed(3)}%`,
+                height: `${((STRAND.height / 480) * 100).toFixed(3)}%`,
+                transformOrigin: `50% ${(((STRAND.pivot - STRAND.top) / STRAND.height) * 100).toFixed(2)}%`,
+                '--amp': '1.6deg',
+                '--dur': `${5 + s * 1.3}s`,
+                '--delay': `${-s * 1.7}s`,
+              }}
+            >
+              {strandArt(x, s)}
+            </svg>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

@@ -1,9 +1,66 @@
-import { motion } from 'framer-motion';
 import ArtBoard from '../../layout/ArtBoard';
+import { BoardPiece, CAN_LIFT } from '../../layout/BoardPiece';
 import { useIsSmallScreen } from '../../../hooks/useMediaQuery';
 
 /* The sun sits low behind the palace's main tower, so the stone is rimmed with light. */
 const SUN = { x: 720, y: 330 };
+
+/** The sun behind the main tower: its sixteen rays, then its halo and its disc */
+function Sun() {
+  return (
+    <>
+      <g opacity="0.16">
+        {Array.from({ length: 16 }, (_, i) => (
+          <path
+            key={i}
+            d={`M${SUN.x - 12} ${SUN.y} L${SUN.x} ${SUN.y - 780} L${SUN.x + 12} ${SUN.y} Z`}
+            fill="url(#ray-grad)"
+            transform={`rotate(${i * 22.5} ${SUN.x} ${SUN.y})`}
+          />
+        ))}
+      </g>
+      <circle cx={SUN.x} cy={SUN.y} r="480" fill="url(#sun-glow)" />
+      <circle cx={SUN.x} cy={SUN.y} r="58" fill="#FFF5DA" opacity="0.85" />
+    </>
+  );
+}
+
+/* Cloud streaks (radial gradients instead of feGaussianBlur so parallax scaling stays GPU-fast), high and low */
+function CloudsHigh() {
+  return (
+    <>
+      <ellipse cx="230" cy="214" rx="270" ry="20" fill="url(#cloud-soft)" opacity="0.8" />
+      <ellipse cx="250" cy="226" rx="220" ry="12" fill="url(#cloud-blush)" />
+      <ellipse cx="1190" cy="186" rx="280" ry="22" fill="url(#cloud-soft)" opacity="0.75" />
+      <ellipse cx="1170" cy="199" rx="230" ry="12" fill="url(#cloud-blush)" />
+    </>
+  );
+}
+function CloudsLow() {
+  return (
+    <>
+      <ellipse cx="110" cy="352" rx="240" ry="16" fill="url(#cloud-soft)" opacity="0.6" />
+      <ellipse cx="1330" cy="372" rx="220" ry="15" fill="url(#cloud-soft)" opacity="0.6" />
+      <ellipse cx="1310" cy="382" rx="170" ry="9" fill="url(#cloud-blush)" opacity="0.8" />
+    </>
+  );
+}
+
+/** A few birds, gliding across the sky (.sky-birds) */
+function Birds() {
+  return (
+    <g stroke="#6B3326" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.4">
+      {[
+        [0, 150, 1],
+        [28, 138, 0.8],
+        [52, 160, 0.7],
+        [-30, 170, 0.6],
+      ].map(([x, y, s], i) => (
+        <path key={i} d={`M${x - 10 * s} ${y} q${5 * s} ${-6 * s} ${10 * s} 0 q${5 * s} ${-6 * s} ${10 * s} 0`} />
+      ))}
+    </g>
+  );
+}
 
 /**
  * Placeholder: golden-hour sky over the palace. A deep apricot zenith warming to a luminous
@@ -12,9 +69,31 @@ const SUN = { x: 720, y: 330 };
  */
 export default function SkyArt({ animate = true }) {
   const small = useIsSmallScreen();
-  const drift = animate && !small;
+  // Moving, the sun's rays turn, the clouds drift and a few birds cross: each a picture of its own over
+  // the sky, which the browser moves on the GPU without redrawing it (the rays turn with the sun and
+  // its halo, whose turning cannot be seen, so that they stay under it)
+  const lifted = animate && !small && CAN_LIFT;
   return (
-    <ArtBoard>
+    <ArtBoard
+      over={
+        lifted && (
+          <>
+            <BoardPiece box={[SUN.x - 800, SUN.y - 800, 1600, 1600]} origin={[SUN.x, SUN.y]} className="amb amb-spin" style={{ '--dur': '300s' }}>
+              <Sun />
+            </BoardPiece>
+            <BoardPiece box={[-40, 190, 1510, 46]} className="amb sky-drift-high" style={{ '--dur': '70s' }}>
+              <CloudsHigh />
+            </BoardPiece>
+            <BoardPiece box={[-130, 334, 1680, 58]} className="amb sky-drift-low" style={{ '--dur': '85s' }}>
+              <CloudsLow />
+            </BoardPiece>
+            <BoardPiece box={[-46, 128, 112, 46]} className="sky-birds">
+              <Birds />
+            </BoardPiece>
+          </>
+        )
+      }
+    >
       <defs>
         <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#D38E5E" />
@@ -53,71 +132,13 @@ export default function SkyArt({ animate = true }) {
 
       <rect width="1440" height="900" fill="url(#sky-grad)" />
 
-      {/* Slow-turning sun rays */}
-      <g opacity="0.16">
-        {animate && (
-          <animateTransform
-            attributeName="transform"
-            type="rotate"
-            from={`0 ${SUN.x} ${SUN.y}`}
-            to={`360 ${SUN.x} ${SUN.y}`}
-            dur="300s"
-            repeatCount="indefinite"
-          />
-        )}
-        {Array.from({ length: 16 }, (_, i) => (
-          <path
-            key={i}
-            d={`M${SUN.x - 12} ${SUN.y} L${SUN.x} ${SUN.y - 780} L${SUN.x + 12} ${SUN.y} Z`}
-            fill="url(#ray-grad)"
-            transform={`rotate(${i * 22.5} ${SUN.x} ${SUN.y})`}
-          />
-        ))}
-      </g>
-
-      {/* Sun + halo */}
-      <circle cx={SUN.x} cy={SUN.y} r="480" fill="url(#sun-glow)" />
-      <circle cx={SUN.x} cy={SUN.y} r="58" fill="#FFF5DA" opacity="0.85" />
-
-      {/* Cloud streaks (radial gradients instead of feGaussianBlur so parallax scaling stays GPU-fast) */}
-      <motion.g animate={drift ? { x: [0, 50, 0] } : undefined} transition={{ duration: 70, repeat: Infinity, ease: 'easeInOut' }}>
-        <ellipse cx="230" cy="214" rx="270" ry="20" fill="url(#cloud-soft)" opacity="0.8" />
-        <ellipse cx="250" cy="226" rx="220" ry="12" fill="url(#cloud-blush)" />
-        <ellipse cx="1190" cy="186" rx="280" ry="22" fill="url(#cloud-soft)" opacity="0.75" />
-        <ellipse cx="1170" cy="199" rx="230" ry="12" fill="url(#cloud-blush)" />
-      </motion.g>
-      <motion.g animate={drift ? { x: [0, -40, 0] } : undefined} transition={{ duration: 85, repeat: Infinity, ease: 'easeInOut' }}>
-        <ellipse cx="110" cy="352" rx="240" ry="16" fill="url(#cloud-soft)" opacity="0.6" />
-        <ellipse cx="1330" cy="372" rx="220" ry="15" fill="url(#cloud-soft)" opacity="0.6" />
-        <ellipse cx="1310" cy="382" rx="170" ry="9" fill="url(#cloud-blush)" opacity="0.8" />
-      </motion.g>
-
-      {/* Birds crossing the sky */}
-      {animate && (
-        <motion.g
-          initial={{ x: -160 }}
-          animate={{ x: 1640 }}
-          transition={{ duration: 60, repeat: Infinity, ease: 'linear', delay: 2 }}
-          stroke="#6B3326"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          fill="none"
-          opacity="0.4"
-        >
-          {[
-            [0, 150, 1],
-            [28, 138, 0.8],
-            [52, 160, 0.7],
-            [-30, 170, 0.6],
-          ].map(([x, y, s], i) => (
-            <motion.path
-              key={i}
-              d={`M${x - 10 * s} ${y} q${5 * s} ${-6 * s} ${10 * s} 0 q${5 * s} ${-6 * s} ${10 * s} 0`}
-              animate={{ y: [0, -4, 0] }}
-              transition={{ duration: 1.6 + i * 0.3, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          ))}
-        </motion.g>
+      {/* The sun, its rays and the clouds: here while still; moving, they are drawn over the sky */}
+      {!lifted && (
+        <>
+          <Sun />
+          <CloudsHigh />
+          <CloudsLow />
+        </>
       )}
 
       <rect width="1440" height="900" fill="url(#sky-vignette)" />

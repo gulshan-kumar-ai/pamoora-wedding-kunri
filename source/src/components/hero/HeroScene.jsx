@@ -203,7 +203,7 @@ export default function HeroScene({ wedding }) {
             imageClassName="h-auto w-full"
             style={{ x: urnLeftX, y: urnY, scale: urnScale, transformOrigin: '0% 100%' }}
           >
-            <FloralUrn className="h-auto w-full md:drop-shadow-[0_18px_30px_rgba(80,30,10,0.35)]" seed={3} animate={animate} />
+            <FloralUrn className="h-auto w-full" shadow="md:drop-shadow-[0_18px_30px_rgba(80,30,10,0.35)]" seed={3} animate={animate} />
             <Diya className="absolute bottom-[2%] right-[-38%] hidden w-[44%] md:block" animate={animateBig} seed={4} />
           </ArtLayer>
           <ArtLayer
@@ -212,7 +212,7 @@ export default function HeroScene({ wedding }) {
             imageClassName={`h-auto w-full ${artwork.urnRight ? '' : '-scale-x-100'}`}
             style={{ x: urnRightX, y: urnY, scale: urnScale, transformOrigin: '100% 100%' }}
           >
-            <FloralUrn className="h-auto w-full -scale-x-100 md:drop-shadow-[0_18px_30px_rgba(80,30,10,0.35)]" seed={8} animate={animate} />
+            <FloralUrn className="h-auto w-full -scale-x-100" shadow="md:drop-shadow-[0_18px_30px_rgba(80,30,10,0.35)]" seed={8} animate={animate} />
             <Diya className="absolute bottom-[2%] left-[-38%] hidden w-[44%] md:block" animate={animateBig} seed={9} />
           </ArtLayer>
         </div>

@@ -60,12 +60,21 @@ function AppContent() {
       startTransition(() => setBuilt(LATER_PARTS));
       return undefined;
     }
-    const id = whenIdle(() => startTransition(() => setBuilt((n) => Math.min(LATER_PARTS, n + 3))));
+    const id = whenIdle(() => startTransition(() => setBuilt((n) => Math.min(LATER_PARTS, n + 1))));
     return () => cancelIdle(id);
   }, [built, opened]);
 
   // The decorations of parts of the page far off-screen rest until the guest scrolls near them
   usePauseOffscreen('main > *', [built]);
+
+  // Once every part is there and has been laid out (so the browser remembers each one's height, and
+  // the menu's jumps land where they should), parts far off screen are left out of the drawing
+  // altogether (index.css, .page-settled): each frame then lays out and layers only what is near
+  useEffect(() => {
+    if (built < LATER_PARTS) return undefined;
+    const id = window.setTimeout(() => document.documentElement.classList.add('page-settled'), 800);
+    return () => window.clearTimeout(id);
+  }, [built]);
 
   // The photos download in the background from the moment the doors are up, and are made ready to show,
   // so each one is already there when the guest scrolls to it, even on slow mobile data, instead of
