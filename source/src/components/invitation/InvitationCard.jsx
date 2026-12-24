@@ -21,21 +21,31 @@ function useFitToScreen(ref, key) {
     const el = ref.current;
     if (!el) return undefined;
     let frame = 0;
+    let busy = false;
     const fit = () => {
       frame = 0;
-      const w = window.innerWidth;
-      const h = document.documentElement.clientHeight;
-      const { avail, minFit } = getCardViewportBounds(w, h);
-      let s = 1;
-      el.style.setProperty('--fit', '1');
-      for (let i = 0; i < 6; i += 1) {
-        const ch = el.offsetHeight;
-        if (ch <= avail || s <= minFit) break;
-        s = Math.max(minFit, s * (avail / ch) * 0.985);
-        el.style.setProperty('--fit', s.toFixed(3));
+      if (busy) return;
+      busy = true;
+      try {
+        const w = window.innerWidth;
+        const h = document.documentElement.clientHeight;
+        const { avail, minFit } = getCardViewportBounds(w, h);
+        const targetH = avail - 4;
+        let s = 1;
+        el.style.setProperty('--fit', '1');
+        for (let i = 0; i < 8; i += 1) {
+          const ch = el.offsetHeight;
+          if (ch <= targetH || s <= minFit) break;
+          s = Math.max(minFit, s * (targetH / ch) * 0.985);
+          el.style.setProperty('--fit', s.toFixed(3));
+        }
+      } finally {
+        busy = false;
       }
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(fit); };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(fit);
+    };
     fit();
     let lastW = window.innerWidth;
     let lastH = document.documentElement.clientHeight;
@@ -43,15 +53,31 @@ function useFitToScreen(ref, key) {
       const w = window.innerWidth;
       const h = document.documentElement.clientHeight;
       if (w === lastW && Math.abs(h - lastH) < 2) return;
-      lastW = w; lastH = h; schedule();
+      lastW = w;
+      lastH = h;
+      schedule();
     };
+    const cssLink = document.querySelector('link[data-full-css]');
+    cssLink?.addEventListener('load', schedule);
     window.addEventListener('resize', onResize);
+    window.visualViewport?.addEventListener('resize', schedule);
     document.fonts?.ready.then(schedule);
     document.fonts?.addEventListener?.('loadingdone', schedule);
+    const ro = 'ResizeObserver' in window
+      ? new ResizeObserver(() => {
+          if (busy) return;
+          const { avail } = getCardViewportBounds(window.innerWidth, document.documentElement.clientHeight);
+          if (el.offsetHeight > avail) schedule();
+        })
+      : null;
+    ro?.observe(el);
     return () => {
       cancelAnimationFrame(frame);
+      cssLink?.removeEventListener('load', schedule);
       window.removeEventListener('resize', onResize);
+      window.visualViewport?.removeEventListener('resize', schedule);
       document.fonts?.removeEventListener?.('loadingdone', schedule);
+      ro?.disconnect();
     };
   }, [ref, key]);
 }

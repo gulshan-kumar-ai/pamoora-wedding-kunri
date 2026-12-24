@@ -18,9 +18,9 @@ export function getCardViewportBounds(w, h) {
 
   const narrow = w < 640;
   // Below 1180px the centred card (up to 680px wide) sits horizontally near the TopBar pills
-  const topClear = narrow ? 56 : w < 1180 ? 66 : 16;
-  // Leave room for QuickNav dock (~74px) plus the bottom golden scroll roller protrusion (~20px)
-  const bottomClear = 94;
+  const topClear = narrow ? 58 : w < 1180 ? 66 : 16;
+  // Leave room for QuickNav dock (~78px) plus bottom golden roller sphere protrusion (~20px)
+  const bottomClear = 98;
 
   return {
     short: false,
