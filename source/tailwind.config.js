@@ -55,7 +55,7 @@ export default {
       },
       fontFamily: {
         // Noto Naskh Arabic draws the Urdu and Sindhi letters; Latin text keeps the first font
-        display: ['"Cormorant Garamond"', '"Noto Naskh Arabic"', '"Playfair Display"', 'Georgia', 'serif'],
+        display: ['"Cormorant Garamond"', '"Cormorant Stand-in"', '"Noto Naskh Arabic"', '"Playfair Display"', 'Georgia', 'serif'],
         sans: ['"Plus Jakarta Sans"', '"Noto Naskh Arabic"', 'Inter', 'system-ui', 'sans-serif'],
         deva: ['"Noto Serif Devanagari"', '"Nirmala UI"', 'serif'],
         // The invitation card: classical capitals for the mantra and dates, a script for the names

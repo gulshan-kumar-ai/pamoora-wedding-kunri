@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useTransform } from 'framer-motion';
 import DiyaFlames from './art/DiyaFlames';
 import PetalShower from './art/PetalShower';
@@ -16,9 +16,14 @@ import { useWalk } from './useWalk';
 const DOOR_Y = 420; // the world hangs from the doorway's centre
 
 /** One piece of the courtyard picture, placed in art units. Its own GPU layer, so it is never redrawn. */
-function CourtyardPiece({ src, x, y, width, height, unit }) {
+function CourtyardPiece({ src, x, y, width, height, unit, onPainted }) {
   return (
     <img
+      // Already there (kept from the doors): no load event comes, so it is asked for here
+      ref={onPainted && ((img) => img?.complete && onPainted())}
+      onLoad={onPainted}
+      onError={onPainted}
+      fetchpriority={onPainted ? 'high' : undefined}
       src={src}
       alt=""
       draggable="false"
@@ -48,6 +53,10 @@ export default function HeroScene({ wedding }) {
   const showWings = useMediaQuery(WINGS_QUERY);
   // With motion reduced the camera stands still and the scene simply fades (sceneOpacity)
   const follow = (fn) => walk((v, cam) => fn(reduceMotion ? 0 : v, cam));
+
+  // On a slow connection the temple waits for its main picture, then fades in whole: never loose pieces
+  const [painted, setPainted] = useState(false);
+  const onPainted = useCallback(() => setPainted(true), []);
 
   // The courtyard: one scale, one height for the doorway
   const world = useTransform(follow((v, cam) => cam.world(v)));
@@ -143,7 +152,7 @@ export default function HeroScene({ wedding }) {
         {/* 1 · The courtyard: temple, stairs, carpet, gardens and diyas in one picture */}
         <motion.div
           data-hero-world=""
-          className="absolute left-0 top-0 z-10 h-0 w-0 will-change-transform"
+          className={`absolute left-0 top-0 z-10 h-0 w-0 transition-opacity duration-700 will-change-transform ${painted ? 'opacity-100' : 'opacity-0'}`}
           style={{ transform: world, transformOrigin: '0 0' }}
         >
           {/* Inside the doorway, from the back: the shrine, its light, the inner arches */}
@@ -178,7 +187,7 @@ export default function HeroScene({ wedding }) {
 
           {showWings && WINGS.map((piece) => <CourtyardPiece key={piece.src} {...piece} unit={unit} />)}
           <CourtyardPiece {...FOOT} unit={unit} />
-          <CourtyardPiece {...CORE} unit={unit} />
+          <CourtyardPiece {...CORE} unit={unit} onPainted={onPainted} />
           <CourtyardPiece {...FRONT} unit={unit} />
           <motion.div style={{ visibility: closeVisibility }}>
             <CourtyardPiece {...DOORWAY} unit={unit} />
@@ -287,6 +296,7 @@ export default function HeroScene({ wedding }) {
                 />
                 {animate && <div aria-hidden="true" className="amb amb-halo hero-ganesha-light left-1/2 top-[44%] h-[128%] w-[150%]" />}
                 <img
+                  fetchpriority="high"
                   src="art/hero/ganesha.webp"
                   alt={t('ganesha')}
                   draggable="false"
@@ -384,6 +394,7 @@ export default function HeroScene({ wedding }) {
                 {animate && <div aria-hidden="true" className="amb amb-halo hero-ganesha-light left-1/2 top-[50%] h-[112%] w-[66%]" />}
 
                 <img
+                  fetchpriority="high"
                   src="art/hero/ganesha.webp"
                   alt={t('ganesha')}
                   draggable="false"

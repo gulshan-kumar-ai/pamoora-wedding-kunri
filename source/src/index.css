@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Until Cormorant Garamond arrives (slow mobile data), a serif already on the phone stands in for it, drawn
+   small enough that the names keep their lines. Latin only: Urdu and Sindhi have their own fonts. */
+@font-face {
+  font-family: 'Cormorant Stand-in';
+  src: local('Georgia'), local('Noto Serif'), local('NotoSerif'), local('Times New Roman');
+  size-adjust: 80%;
+  unicode-range: U+0000-024F, U+2000-206F, U+20A0-20BF, U+2100-214F;
+}
+
 /* ─── One palette for the whole card ───
    sindoor: the main red of buttons, headings and accents
    marigold: the warm accent
@@ -678,13 +687,13 @@ html[dir='rtl'] .leading-relaxed {
    words), with an open line height; elsewhere Urdu stays in Noto Naskh Arabic. Its fonts lack the
    Sindhi letters ڪ and ۽, so Sindhi is never set in it. Latin text (the names) keeps Cormorant. */
 html[dir='rtl']:lang(ur) .nastaliq {
-  font-family: 'Cormorant Garamond', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Stand-in', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', Georgia, serif;
   line-height: 1.9;
 }
 /* Sindhi display type is Amiri, a classical book Naskh that carries every Sindhi letter and sits at
    the same size as Noto Naskh Arabic, so nothing moves; small text stays in Noto Naskh Arabic. */
 html:lang(sd) .font-display {
-  font-family: 'Cormorant Garamond', 'Amiri', 'Noto Naskh Arabic', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Stand-in', 'Amiri', 'Noto Naskh Arabic', Georgia, serif;
 }
 /* Arabic script reads small next to Latin at the same size */
 html[dir='rtl'] .text-xs {
@@ -1883,7 +1892,7 @@ html.tab-hidden .pf {
 }
 .dio-plaque-names {
   margin-top: 2px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Stand-in', Georgia, serif;
   font-size: 26px;
   font-weight: 600;
   line-height: 1.05;
@@ -1896,7 +1905,7 @@ html.tab-hidden .pf {
   background: linear-gradient(90deg, rgba(184, 149, 82, 0), #b89552, rgba(184, 149, 82, 0));
 }
 .dio-plaque-date {
-  font-family: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Stand-in', 'Noto Naskh Arabic', Georgia, serif;
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -1904,7 +1913,7 @@ html.tab-hidden .pf {
 }
 .dio-plaque-caption {
   margin-top: 1px;
-  font-family: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Stand-in', 'Noto Naskh Arabic', Georgia, serif;
   font-size: 17px;
   font-style: italic;
   font-weight: 600;
