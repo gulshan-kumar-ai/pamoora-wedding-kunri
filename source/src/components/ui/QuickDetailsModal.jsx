@@ -85,12 +85,12 @@ function MainEvent({ event, venue, wedding }) {
         )}
         <div className="mx-auto mt-3.5 flex max-w-md flex-wrap gap-2.5">
           {dir && (
-            <a href={dir} target="_blank" rel="noopener noreferrer" aria-label={`${t('directions')}: ${venue.name}`} className={`${PILL} ${RED} flex-1`}>
+            <a href={dir} target="_blank" rel="noopener noreferrer" aria-label={`${t('directions')}: ${venue.name}`} className={`${PILL} ${RED} flex-auto`}>
               <Icon name="route" />
               {t('directions')}
             </a>
           )}
-          <AddToCalendar event={calEvent} calendarName={wedding.subtitle} className={`${PILL} flex-1 border border-crimson/60 bg-white/80 text-crimson`} />
+          <AddToCalendar event={calEvent} calendarName={wedding.subtitle} className={`${PILL} flex-auto border border-crimson/60 bg-white/80 text-crimson`} />
         </div>
       </div>
     </section>

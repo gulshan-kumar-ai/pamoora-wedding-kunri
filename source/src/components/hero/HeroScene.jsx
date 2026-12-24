@@ -20,9 +20,9 @@ function CourtyardPiece({ src, x, y, width, height, unit, onPainted }) {
   return (
     <img
       // Already there (kept from the doors): no load event comes, so it is asked for here
-      ref={onPainted && ((img) => img?.complete && onPainted())}
-      onLoad={onPainted}
-      onError={onPainted}
+      ref={onPainted && ((img) => img?.complete && onPainted(src))}
+      onLoad={onPainted && (() => onPainted(src))}
+      onError={onPainted && (() => onPainted(src))}
       fetchpriority={onPainted ? 'high' : undefined}
       src={src}
       alt=""
@@ -54,9 +54,14 @@ export default function HeroScene({ wedding }) {
   // With motion reduced the camera stands still and the scene simply fades (sceneOpacity)
   const follow = (fn) => walk((v, cam) => fn(reduceMotion ? 0 : v, cam));
 
-  // On a slow connection the temple waits for its main picture, then fades in whole: never loose pieces
+  // On a slow connection the temple waits for its main picture and what stands in its doorway, then
+  // fades in whole, never in loose pieces; the sharper copies for the close view are fetched after it
   const [painted, setPainted] = useState(false);
-  const onPainted = useCallback(() => setPainted(true), []);
+  const arrived = useRef(new Set());
+  const onPainted = useCallback((src) => {
+    arrived.current.add(src);
+    if (arrived.current.size === 3) setPainted(true);
+  }, []);
 
   // The courtyard: one scale, one height for the doorway
   const world = useTransform(follow((v, cam) => cam.world(v)));
@@ -157,7 +162,7 @@ export default function HeroScene({ wedding }) {
         >
           {/* Inside the doorway, from the back: the shrine, its light, the inner arches */}
           <motion.div style={{ visibility: backVisibility }}>
-            <CourtyardPiece {...SHRINE} unit={unit} />
+            <CourtyardPiece {...SHRINE} unit={unit} onPainted={onPainted} />
             <motion.div
               aria-hidden="true"
               className="absolute bg-[radial-gradient(ellipse_closest-side,#FFE6AE_70%,rgba(255,222,150,0.55)_84%,rgba(255,214,130,0)_100%)]"
@@ -168,7 +173,7 @@ export default function HeroScene({ wedding }) {
             className="absolute left-0 top-0 h-0 w-0"
             style={{ scale: archesScale, visibility: archesVisibility, transformOrigin: `0 ${12 * unit}px` }}
           >
-            <CourtyardPiece {...ARCHES} unit={unit} />
+            <CourtyardPiece {...ARCHES} unit={unit} onPainted={onPainted} />
           </motion.div>
           <motion.div
             aria-hidden="true"
@@ -188,9 +193,9 @@ export default function HeroScene({ wedding }) {
           {showWings && WINGS.map((piece) => <CourtyardPiece key={piece.src} {...piece} unit={unit} />)}
           <CourtyardPiece {...FOOT} unit={unit} />
           <CourtyardPiece {...CORE} unit={unit} onPainted={onPainted} />
-          <CourtyardPiece {...FRONT} unit={unit} />
+          {painted && <CourtyardPiece {...FRONT} unit={unit} />}
           <motion.div style={{ visibility: closeVisibility }}>
-            <CourtyardPiece {...DOORWAY} unit={unit} />
+            {painted && <CourtyardPiece {...DOORWAY} unit={unit} />}
           </motion.div>
           <DiyaFlames place={place} animate={animate} />
         </motion.div>

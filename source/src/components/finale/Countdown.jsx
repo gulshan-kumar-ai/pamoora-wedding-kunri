@@ -133,7 +133,7 @@ function Face({ phase, target, couples, milestones = [], timeZone = 'Asia/Karach
     return (
       <div ref={ref} className="mx-auto max-w-lg rounded-2xl border border-gold/30 bg-[rgba(26,8,16,0.6)] px-6 py-3.5 text-center backdrop-blur-[2px]">
         <p className="mt-0.5 font-display text-[clamp(1.45rem,4vw,2.1rem)] font-semibold text-gold-pale">
-          <bdi dir="ltr">{coupleLine}</bdi> — <bdi>{dateLine}</bdi>
+          <bdi dir="ltr" className="block">{coupleLine}</bdi> <bdi className="block text-[0.86em]">{dateLine}</bdi>
         </p>
         {nextMilestone.town && <p className="mt-0.5 font-sans text-[15px] text-ivory">{nextMilestone.town}</p>}
         {diff > 0 && (

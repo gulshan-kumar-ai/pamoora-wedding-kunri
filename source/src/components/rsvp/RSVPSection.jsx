@@ -109,7 +109,7 @@ function PetalBurst() {
 }
 
 const WhatsAppIcon = () => (
-  <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+  <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
     <path
       d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm4.9 12.6c-.2.6-1.2 1.1-1.7 1.2-.4.1-1 .1-1.6-.1a14 14 0 0 1-1.5-.6 11.6 11.6 0 0 1-4.4-3.9c-.3-.5-1-1.4-1-2.7s.7-1.9 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"
       fill="currentColor"
@@ -133,7 +133,7 @@ function Confirmation({ values, delivered, justSent, popupBlocked, contacts, waT
   const [copiedMsg, setCopiedMsg] = useState(false);
   const yes = values.attending === 'yes';
   const full = values.name.trim().replace(/\s+/g, ' ');
-  const name = full.length <= 24 ? full : full.split(' ')[0];
+  const name = `\u2068${full.length <= 24 ? full : full.split(' ')[0]}\u2069`; // kept whole inside Urdu and Sindhi
   const rows = yes
     ? [
         [t('sumWeddings'), weddingNames(values.weddings, wedding, t).join(t('comma'))],
@@ -190,12 +190,12 @@ function Confirmation({ values, delivered, justSent, popupBlocked, contacts, waT
             <p className="font-sans text-[15px] leading-relaxed text-charcoal">{t('waSent')}</p>
           )}
           <p className="mt-3 font-sans text-sm font-semibold text-charcoal">{popupBlocked ? t('submitWa') : t('openWaAgain')}</p>
-          <div className="mt-2 grid gap-2 min-[360px]:grid-cols-2">
-            <WhatsAppLinks contacts={contacts} text={waText} className="!px-2.5" />
+          <div className="mt-2 grid gap-2 min-[380px]:grid-cols-2">
+            <WhatsAppLinks contacts={contacts} text={waText} className="!gap-1.5 !px-2 !text-[14.5px]" />
             <button
               type="button"
               onClick={copyMessage}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 min-[360px]:col-span-2 rounded-full border border-gold/70 bg-ivory px-4 py-2.5 font-sans text-[13px] font-semibold text-crimson transition hover:bg-gold-pale"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 min-[380px]:col-span-2 rounded-full border border-gold/70 bg-ivory px-4 py-2.5 font-sans text-[13px] font-semibold text-crimson transition hover:bg-gold-pale"
             >
               {copiedMsg ? t('rsvpMessageCopied') : t('copyRsvpMessage')}
             </button>
