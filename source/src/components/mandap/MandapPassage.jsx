@@ -36,7 +36,7 @@ function TwinsSignature({ text }) {
   const parts = text.split(' · ');
   if (parts.length < 2) {
     return (
-      <span className="font-sans text-[12px] font-semibold uppercase tracking-[0.22em] text-[#7D521B]">
+      <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#7D521B] sm:text-[11.5px] sm:tracking-[0.2em]">
         {text}
       </span>
     );
@@ -44,10 +44,10 @@ function TwinsSignature({ text }) {
   const [label, ...rest] = parts;
   const names = rest.join(' · ');
   return (
-    <span className="inline-flex flex-col items-center justify-center gap-x-2 gap-y-0.5 font-sans text-[12px] sm:flex-row font-semibold uppercase tracking-[0.22em] text-[#7D521B] rtl:tracking-normal">
+    <span className="inline-flex flex-col items-center justify-center gap-x-2 gap-y-0 font-sans text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#7D521B] rtl:tracking-normal sm:flex-row sm:text-[11.5px] sm:tracking-[0.2em]">
       <span>{label}</span>
       <span aria-hidden="true" className="hidden text-[#B88628] sm:inline">·</span>
-      <bdi dir="ltr" className="tracking-[0.2em]">{names}</bdi>
+      <bdi dir="ltr" className="tracking-[0.14em] sm:tracking-[0.18em]">{names}</bdi>
     </span>
   );
 }
@@ -57,7 +57,7 @@ function TwinsSignature({ text }) {
  */
 function SignatureFlourish() {
   return (
-    <svg viewBox="0 0 120 20" className="mt-2 h-3.5 w-24 text-[#B88628] opacity-75" aria-hidden="true">
+    <svg viewBox="0 0 120 20" className="mt-1 h-3 w-20 text-[#B88628] opacity-75 sm:mt-1.5" aria-hidden="true">
       <g fill="none" stroke="currentColor" strokeLinecap="round">
         <path d="M12 10 Q34 10 46 6 Q53 3 60 10 Q67 17 74 14 Q86 10 108 10" strokeWidth="1.2" />
         <path d="M44 10 Q52 16 60 10 Q68 4 76 10" strokeWidth="1" strokeOpacity="0.65" />
@@ -164,7 +164,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
       aria-label={title}
     >
       <div
-        className="relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#200105] px-3 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-8"
+        className="relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#200105] px-3 pb-5 pt-4 sm:px-6 sm:pb-8 sm:pt-6"
         style={{ perspective: '1400px' }}
       >
         {/* Top atmospheric blend over curtains & pilasters so Phase 2 enters with zero hard horizon seam */}
@@ -285,12 +285,12 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
             touchAction: 'pan-y',
             willChange: 'transform, opacity',
           }}
-          className="relative z-10 w-full max-w-[min(94vw,760px)]"
+          className="relative z-10 w-full max-w-[min(92vw,600px)] sm:max-w-[min(90vw,640px)]"
         >
           {/* Dynamic depth drop shadow behind the monumental arch */}
           <motion.div
             style={{ opacity: panelShadow }}
-            className="pointer-events-none absolute inset-x-0 bottom-[-26px] top-[10%] -z-10 rounded-[2.5rem] bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.68)_0%,rgba(0,0,0,0.28)_55%,rgba(0,0,0,0)_76%)]"
+            className="pointer-events-none absolute inset-x-0 bottom-[-20px] top-[10%] -z-10 rounded-[2.2rem] bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.68)_0%,rgba(0,0,0,0.28)_55%,rgba(0,0,0,0)_76%)]"
             aria-hidden="true"
           />
 
@@ -301,7 +301,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
           <div className="relative -mt-[1px] w-full">
             {/* Soft warm parchment field matching Crown Cap bottom edges cleanly */}
             <div
-              className="relative mx-[1%] px-6 pb-7 pt-1 sm:px-14 sm:pb-10"
+              className="relative mx-[1%] px-5 pb-5 pt-1 sm:px-10 sm:pb-7"
               style={{
                 background:
                   'radial-gradient(ellipse 85% 75% at 50% 35%, #FFFDF7 0%, #F8EDD6 64%, #EBDCBA 100%)',
@@ -319,18 +319,18 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
               {/* Content stack — extends cleanly up into the upper dome crescent without overflow clipping */}
               <div
                 dir={rtl ? 'rtl' : 'ltr'}
-                className="relative z-10 -mt-8 flex flex-col items-center text-center min-[420px]:-mt-11 sm:-mt-16 md:-mt-[5.8rem]"
+                className="relative z-10 -mt-7 flex flex-col items-center text-center min-[420px]:-mt-9 sm:-mt-14 md:-mt-[4.8rem]"
               >
                 {/* Phase 3 Step 1: Royal Elephants + Intro Eyebrow */}
                 <motion.div
                   style={{ opacity: step1Opacity, y: step1Y }}
                   className="flex flex-col items-center"
                 >
-                  <RoyalElephants className="h-9 min-[420px]:h-11 sm:h-14 md:h-[66px]" />
-                  <p className="mt-2 font-sans text-[12px] font-semibold uppercase tracking-[0.24em] text-[#8B5E22] rtl:tracking-normal sm:mt-2.5 sm:tracking-[0.28em]">
+                  <RoyalElephants className="h-7 min-[420px]:h-9 sm:h-11 md:h-[52px]" />
+                  <p className="mt-1.5 font-sans text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#8B5E22] rtl:tracking-normal sm:mt-2 sm:text-[11.5px] sm:tracking-[0.24em]">
                     {eyebrow}
                   </p>
-                  <Ornament className="mt-2 h-2.5 w-36 sm:w-48" />
+                  <Ornament className="mt-1.5 h-2 w-28 sm:w-40" />
                 </motion.div>
 
                 {/* Phase 3 Step 2: Calligraphic Heading */}
@@ -341,7 +341,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
                     scale: step2Scale,
                     ...(rtl ? {} : { fontFamily: '"Great Vibes", "Cormorant Garamond", "Playfair Display", Georgia, serif' }),
                   }}
-                  className="mt-2 text-[clamp(2.25rem,7vw,4.35rem)] font-normal leading-[1.15] text-[#8C0F1C] rtl:font-display rtl:text-[clamp(2rem,6vw,3.4rem)] rtl:font-bold rtl:leading-[1.3] sm:mt-2.5"
+                  className="mt-1.5 text-[clamp(1.85rem,6.2vw,3.4rem)] font-normal leading-[1.12] text-[#8C0F1C] rtl:font-display rtl:text-[clamp(1.75rem,5.4vw,2.9rem)] rtl:font-bold rtl:leading-[1.28] sm:mt-2"
                 >
                   {title}
                 </motion.h2>
@@ -350,14 +350,14 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
                 {story && (
                   <motion.blockquote
                     style={{ opacity: step3Opacity, y: step3Y }}
-                    className="mt-2 w-full max-w-[min(36rem,100%)] px-1 sm:mt-3 sm:px-4"
+                    className="mt-1.5 w-full max-w-[min(30rem,100%)] px-1 sm:mt-2 sm:max-w-[32rem] sm:px-3"
                   >
-                    <div className="mx-auto mb-1.5 flex w-40 items-center justify-center gap-2 sm:w-52" aria-hidden="true">
+                    <div className="mx-auto mb-1 flex w-32 items-center justify-center gap-2 sm:w-44" aria-hidden="true">
                       <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C9A24B]" />
-                      <span className="font-display text-3xl leading-none text-[#B88628]">“</span>
+                      <span className="font-display text-2xl leading-none text-[#B88628] sm:text-[1.65rem]">“</span>
                       <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C9A24B]" />
                     </div>
-                    <p className="font-display text-[clamp(0.98rem,2.3vw,1.34rem)] italic leading-[1.58] text-[#3B2416] rtl:not-italic rtl:leading-[1.75]">
+                    <p className="font-display text-[clamp(0.88rem,2.1vw,1.15rem)] italic leading-[1.48] text-[#3B2416] rtl:not-italic rtl:leading-[1.68] sm:leading-[1.52]">
                       {story}
                     </p>
                   </motion.blockquote>
@@ -367,7 +367,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
                 {storyBy && (
                   <motion.footer
                     style={{ opacity: step4Opacity, y: step4Y }}
-                    className="mt-3 flex flex-col items-center sm:mt-4"
+                    className="mt-2 flex flex-col items-center sm:mt-3"
                   >
                     <TwinsSignature text={storyBy} />
                     <SignatureFlourish />
@@ -382,14 +382,14 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
             {/* Lower-left & lower-right botanical rose & cream gardenia bouquets */}
             <motion.div
               style={{ opacity: floralOpacity, scale: floralScale }}
-              className="pointer-events-none absolute -bottom-2.5 -left-2.5 z-20 w-20 min-[420px]:w-24 sm:-bottom-3.5 sm:-left-4 sm:w-32 md:w-36"
+              className="pointer-events-none absolute -bottom-2 -left-2 z-20 w-16 min-[420px]:w-20 sm:-bottom-3 sm:-left-3 sm:w-28 md:w-32"
               aria-hidden="true"
             >
               <CornerFloralCluster side="left" className="h-auto w-full drop-shadow-[0_6px_12px_rgba(30,6,8,0.45)]" />
             </motion.div>
             <motion.div
               style={{ opacity: floralOpacity, scale: floralScale }}
-              className="pointer-events-none absolute -bottom-2.5 -right-2.5 z-20 w-20 min-[420px]:w-24 sm:-bottom-3.5 sm:-right-4 sm:w-32 md:w-36"
+              className="pointer-events-none absolute -bottom-2 -right-2 z-20 w-16 min-[420px]:w-20 sm:-bottom-3 sm:-right-3 sm:w-28 md:w-32"
               aria-hidden="true"
             >
               <CornerFloralCluster side="right" className="h-auto w-full drop-shadow-[0_6px_12px_rgba(30,6,8,0.45)]" />
