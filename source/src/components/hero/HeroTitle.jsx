@@ -113,14 +113,15 @@ export default function HeroTitle({ wedding, style, animate = true }) {
           <SacredEmblem om={emblem.om} swastika={emblem.swastika} animate={animate} />
         </motion.div>
 
+        {/* On its own burgundy plaque: straight on the temple's stonework the line could not be read */}
         {invocation && (
           <motion.p
             variants={rise}
             dir="ltr"
-            className={`royal-halo mt-[1.1svh] text-royal-burgundy ${
+            className={`mt-[1svh] whitespace-nowrap rounded-full border-[1.5px] border-[#E3C25C] bg-[linear-gradient(180deg,#8E1C30,#5E0F1E)] px-[1.15em] py-[0.32em] leading-tight text-[#FBEFC8] shadow-[0_6px_16px_-5px_rgba(60,10,20,0.65),0_0_0_3px_rgba(255,246,220,0.55)] short:mt-0.5 short:py-[0.1em] short:text-[0.9rem] ${
               isDevanagari(invocation)
-                ? 'font-deva text-[clamp(0.9rem,2svh,1.05rem)] tracking-wide'
-                : 'font-display text-[clamp(1rem,min(4.2vw,2.35svh),1.22rem)] font-medium italic tracking-[0.06em]'
+                ? 'font-deva text-[clamp(1.05rem,2.6svh,1.4rem)] font-semibold tracking-wide'
+                : 'font-display text-[clamp(1.15rem,min(5.4vw,3svh),1.6rem)] font-bold tracking-[0.04em]'
             }`}
             lang={isDevanagari(invocation) ? 'sa' : undefined}
           >

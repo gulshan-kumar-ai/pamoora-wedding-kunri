@@ -276,7 +276,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
           ॐ
         </span>
         {wedding.invocation && (
-          <p dir="ltr" className="mt-[0.5svh] font-caps text-[clamp(0.68rem,1.7svh,0.88rem)] font-semibold uppercase !tracking-[0.22em] text-gold-light/90 short:mt-0 short:whitespace-nowrap short:text-[0.68rem] short:!tracking-[0.14em]">
+          <p dir="ltr" className="mt-[0.5svh] font-caps whitespace-nowrap text-[clamp(0.8rem,min(3.9vw,2.1svh),1.1rem)] font-bold uppercase !tracking-[0.12em] text-gold-pale short:mt-0 short:text-[0.68rem] short:!tracking-[0.14em]">
             {wedding.invocation}
           </p>
         )}
