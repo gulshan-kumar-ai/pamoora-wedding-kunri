@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion';
 import SacredEmblem from '../ui/SacredEmblem';
-import WeddingDays from '../ui/WeddingDays';
 import { brideFormal, brideFull, groomFormal, groomFull } from '../ui/names';
 import { useLanguage } from '../../i18n';
 import { useIntro } from '../../intro';
@@ -144,22 +143,11 @@ export default function HeroTitle({ wedding, style, animate = true }) {
           </span>
         </motion.h1>
 
-        {/* Where and when: a small ivory-and-gold panel */}
+        {/* When and where the celebrations begin: a small ivory-and-gold panel */}
         <motion.div variants={rise} className="mt-[2.2svh] flex w-full max-w-full justify-center px-1 [@media(max-height:720px)]:mt-[1.6svh] short:mt-[1.2svh]">
           <div className="royal-panel relative max-w-[min(94vw,760px)] px-[clamp(1.1rem,4vw,2.2rem)] py-[clamp(0.5rem,1.5svh,0.9rem)] text-[clamp(0.8rem,min(3.5vw,1.95svh),1.02rem)] rtl:text-[clamp(0.9rem,2svh,1.1rem)] short:px-[1.4rem] short:py-[0.3rem] short:text-[0.78rem]">
             <PanelCorners />
             <p className="text-balance font-display text-[1.2em] font-medium italic leading-snug text-royal-burgundy">{startLine}</p>
-            <span aria-hidden="true" className="mx-auto my-[0.45em] flex w-[min(15rem,70%)] items-center [@media(max-height:720px)]:my-[0.25em] short:hidden">
-              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-royal-gold/80" />
-              <span className="mx-[0.5em] h-[0.32em] w-[0.32em] rotate-45 border border-royal-gold" />
-              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-royal-gold/80" />
-            </span>
-            {/* The two weddings, one line each; side by side with a gold rule between on wider screens */}
-            <WeddingDays
-              wedding={wedding}
-              tone="royal"
-              className="font-display font-medium leading-snug text-charcoal md:flex-row md:justify-center md:gap-x-[1.4em] md:[&>li+li]:border-s md:[&>li+li]:border-royal-gold/60 md:[&>li+li]:ps-[1.4em] short:flex-row short:justify-center short:gap-x-[1.2em] short:[&>li+li]:border-s short:[&>li+li]:border-royal-gold/60 short:[&>li+li]:ps-[1.2em]"
-            />
           </div>
         </motion.div>
       </motion.div>
