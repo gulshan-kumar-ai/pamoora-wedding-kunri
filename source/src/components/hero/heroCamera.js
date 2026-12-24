@@ -32,15 +32,17 @@ export const WINGS = [
 export const FOOT = { src: 'art/hero/courtyard-foot.webp', x: -131, y: 1140, width: 2000, height: 280 };
 const FOOT_END = 1418;
 /** The same paint at twice the detail, for the close view: the porch, and what stands inside it. */
-export const FRONT = { src: 'art/hero/temple-front.webp', x: 690, y: 100, width: 358, height: 520 };
+export const FRONT = { src: 'art/hero/temple-front.webp', x: 690, y: 100, width: 358, height: 490 };
+/** The doorway and its pillars once more, for the last steps, when they fill the screen. */
+export const DOORWAY = { src: 'art/hero/temple-door.webp', x: 720, y: 262, width: 298, height: 298 };
 export const ARCHES = { src: 'art/hero/doorway-arches.webp', x: 783, y: 272, width: 172, height: 244 };
 export const SHRINE = { src: 'art/hero/doorway-shrine.webp', x: 818, y: 346, width: 102, height: 152 };
 const WORLD_WIDTH = 4000;
 
-/** Flames of the diyas along the carpet: [x, y, glow size] in art units. */
+/** Flames of the diyas along the carpet: [centre x, tip y, foot y] in art units. */
 export const FLAMES = [
-  [703, 607, 44], [660, 641, 52], [602, 689, 64], [517, 769, 84],
-  [1038, 607, 44], [1084, 641, 52], [1142, 689, 64], [1222, 769, 84],
+  [702.6, 592, 621], [659.6, 624, 659], [601, 666.5, 710.5], [516.6, 742, 797.6],
+  [1039, 593, 621], [1084.5, 624.5, 659.5], [1142.4, 668, 710.5], [1223, 742, 797.6],
 ];
 
 const PHONE_ASPECT = 0.62;

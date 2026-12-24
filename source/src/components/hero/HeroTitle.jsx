@@ -76,7 +76,7 @@ export default function HeroTitle({ wedding, style }) {
     <motion.div
       data-hero-title=""
       style={style}
-      className="relative z-20 flex w-full max-w-full flex-col items-center px-1 text-center min-[380px]:px-2 sm:px-6"
+      className="hero-type relative z-20 flex w-full max-w-full flex-col items-center px-1 text-center min-[380px]:px-2 sm:px-6"
     >
       <motion.div variants={container} initial="hidden" animate={opened ? 'show' : 'hidden'} className="flex w-full max-w-full flex-col items-center">
         {/* Calligraphic bronze mantra directly on warm ivory */}
@@ -86,8 +86,8 @@ export default function HeroTitle({ wedding, style }) {
             dir="ltr"
             className={`max-w-[92vw] whitespace-nowrap leading-[1.1] text-[#783E10] ${
               isDevanagari(invocation)
-                ? 'font-deva text-[clamp(1.05rem,4vw,1.4rem)] font-semibold tracking-wide'
-                : 'font-script tracking-[0.02em] [word-spacing:0.18em] text-[clamp(1.08rem,min(4.3vw,2.4svh),1.35rem)] [@media(min-width:900px)_and_(orientation:landscape)]:text-[clamp(1.42rem,min(1.8vw,2.55svh),1.92rem)]'
+                ? 'font-deva text-[length:var(--hero-mantra)] font-semibold tracking-wide'
+                : 'font-script tracking-[0.02em] [word-spacing:0.18em] text-[length:var(--hero-mantra)]'
             }`}
             lang={isDevanagari(invocation) ? 'sa' : undefined}
           >
@@ -98,7 +98,7 @@ export default function HeroTitle({ wedding, style }) {
         {/* Both couples side-by-side in a tightly grouped 3-row CSS grid */}
         <motion.h1
           variants={rise}
-          className="mt-[clamp(1px,0.35svh,5px)] w-full max-w-[min(98vw,1060px)] [@media(min-width:900px)_and_(orientation:landscape)]:max-w-[min(82vw,1020px)]"
+          className="mt-[var(--hero-gap)] w-full max-w-[min(98vw,1060px)] [@media(min-width:900px)_and_(orientation:landscape)]:max-w-[min(82vw,1020px)]"
         >
           <span className="sr-only">
             {groomFormal(first)} {t('weds')} {brideFormal(first)}, {groomFormal(second)} {t('weds')} {brideFormal(second)}
@@ -106,7 +106,7 @@ export default function HeroTitle({ wedding, style }) {
           <span
             aria-hidden="true"
             dir="ltr"
-            className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-baseline gap-x-[clamp(0.1rem,0.9vw,2.2rem)] text-[clamp(0.82rem,min(3.98vw,2.45svh),1.28rem)] [@media(min-width:640px)_and_(min-height:501px)]:text-[clamp(1.38rem,min(3.3vw,2.75svh),1.95rem)] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:text-[clamp(2.15rem,min(2.75vw,4.35svh),3.0rem)] short:text-[clamp(0.78rem,3.6svh,1.08rem)]"
+            className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-baseline gap-x-[clamp(0.1rem,0.9vw,2.2rem)] text-[length:var(--hero-name)]"
           >
             {/* Row 1: Both grooms share the exact same baseline */}
             <span className="col-start-1 row-start-1 justify-self-center px-0.5">
@@ -123,7 +123,7 @@ export default function HeroTitle({ wedding, style }) {
               className={`col-start-1 row-start-2 -my-[0.06em] self-center justify-self-center text-[#783E10] ${
                 rtl
                   ? 'font-display text-[0.9em] font-medium leading-normal'
-                  : 'font-display text-[0.66em] font-medium italic leading-none'
+                  : 'font-display text-[length:max(0.66em,0.72rem)] font-medium italic leading-none'
               }`}
             >
               {t('weds')}
@@ -135,7 +135,7 @@ export default function HeroTitle({ wedding, style }) {
               className={`col-start-3 row-start-2 -my-[0.06em] self-center justify-self-center text-[#783E10] ${
                 rtl
                   ? 'font-display text-[0.9em] font-medium leading-normal'
-                  : 'font-display text-[0.66em] font-medium italic leading-none'
+                  : 'font-display text-[length:max(0.66em,0.72rem)] font-medium italic leading-none'
               }`}
             >
               {t('weds')}
@@ -152,21 +152,21 @@ export default function HeroTitle({ wedding, style }) {
         </motion.h1>
 
         {/* Golden lotus outline divider */}
-        <motion.div variants={rise} className="mt-[clamp(1px,0.35svh,5px)] flex w-full justify-center short:mt-0.5">
+        <motion.div variants={rise} className="mt-[var(--hero-gap)] flex w-full justify-center">
           <LotusDivider />
         </motion.div>
 
         {/* Celebrations begin + date & location: legible dark antique-bronze italic serif */}
         <motion.div
           variants={rise}
-          className="mt-[clamp(1px,0.22svh,3px)] flex w-full max-w-[92vw] flex-col items-center text-center text-[#6F380E] short:mt-0.5"
+          className="mt-[var(--hero-gap)] flex w-full max-w-[92vw] flex-col items-center text-center text-[#6F380E]"
         >
           <p
             lang={language}
             className={`font-display font-semibold ${
               rtl
-                ? 'text-[clamp(0.86rem,min(3.4vw,1.95svh),1.12rem)] leading-[1.48] [@media(min-width:640px)_and_(min-height:501px)]:text-[clamp(1.1rem,min(1.55vw,2.1svh),1.32rem)]'
-                : 'text-[clamp(0.75rem,min(3.3vw,1.72svh),0.94rem)] uppercase italic leading-[1.16] tracking-[0.09em] [@media(min-width:640px)_and_(min-height:501px)]:tracking-[0.13em] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:text-[clamp(1.08rem,min(1.36vw,2.08svh),1.42rem)] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:tracking-[0.15em]'
+                ? 'text-[length:calc(var(--hero-date)*1.08)] leading-[1.48]'
+                : 'text-[length:var(--hero-date)] uppercase italic leading-[1.16] tracking-[0.09em] [@media(min-width:640px)_and_(min-height:501px)]:tracking-[0.13em] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:tracking-[0.15em]'
             }`}
           >
             <span className="block">{t('heroBeginHeading')}</span>

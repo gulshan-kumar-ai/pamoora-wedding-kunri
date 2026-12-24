@@ -2,7 +2,7 @@ import { Suspense, lazy, startTransition, useEffect, useLayoutEffect, useMemo, u
 import { flushSync } from 'react-dom';
 import { AnimatePresence, MotionConfig, motion, useScroll } from 'framer-motion';
 import HeroScene from './components/hero/HeroScene';
-import { ARCHES, CORE, FOOT, FRONT, SHRINE, WINGS, WINGS_QUERY } from './components/hero/heroCamera';
+import { ARCHES, CORE, DOORWAY, FOOT, FRONT, SHRINE, WINGS, WINGS_QUERY } from './components/hero/heroCamera';
 import TopBar from './components/ui/TopBar';
 import QuickNav from './components/ui/QuickNav';
 import QuickDetailsModal from './components/ui/QuickDetailsModal';
@@ -31,6 +31,7 @@ function getHeroArtwork() {
     ...(wide ? WINGS.map(({ src }) => ({ fallback: src })) : []),
     { fallback: FRONT.src },
     { fallback: FOOT.src },
+    { fallback: 'art/hero/flame.webp' },
     { fallback: 'art/hero/bell.webp' },
     { fallback: 'art/hero/kalash-left.webp' },
     { fallback: 'art/hero/kalash-right.webp' },
@@ -43,7 +44,7 @@ function getHeroArtwork() {
           { fallback: 'art/hero/floral-corner-left.webp' },
         ]),
     // Then what the doorway opens on
-    ...[ARCHES.src, SHRINE.src, ...courtArtwork(wide)].map((src) => ({ fallback: src })),
+    ...[ARCHES.src, SHRINE.src, DOORWAY.src, ...courtArtwork(wide), 'art/hero/petals.webp'].map((src) => ({ fallback: src })),
   ];
 }
 

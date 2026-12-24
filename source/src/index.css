@@ -794,6 +794,48 @@ html.lenis body {
       linear-gradient(180deg, #F8D8B5 0%, #FCE6CA 16%, #FFF0D8 37%, #FDE9CE 55%, #F7DBB8 100%);
   }
 
+  /* The words of the first screen: one set of sizes per kind of screen, shared by both couples */
+  .hero-type {
+    --hero-gap: clamp(2px, 0.72svh, 8px); /* between mantra, names, lotus and date */
+    --hero-name: clamp(0.82rem, min(3.98vw, 2.45svh), 1.28rem);
+    --hero-mantra: clamp(1.14rem, min(4.7vw, 2.72svh), 1.5rem);
+    --hero-date: clamp(0.8rem, min(3.52vw, 1.92svh), 1.02rem);
+  }
+  @media (min-width: 640px) and (min-height: 501px) {
+    .hero-type {
+      --hero-name: clamp(1.38rem, min(3.3vw, 2.75svh), 1.95rem);
+      --hero-mantra: clamp(1.4rem, min(3vw, 2.5svh), 1.75rem);
+      --hero-date: clamp(0.94rem, min(2.05vw, 1.72svh), 1.16rem);
+    }
+  }
+  @media (min-width: 900px) and (min-height: 501px) and (orientation: landscape) {
+    .hero-type {
+      --hero-name: clamp(2.15rem, min(2.75vw, 4.35svh), 3rem);
+      --hero-mantra: clamp(1.42rem, min(1.8vw, 2.55svh), 1.92rem);
+      --hero-date: clamp(1.08rem, min(1.36vw, 2.08svh), 1.42rem);
+    }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .hero-type {
+      --hero-name: clamp(0.78rem, 3.6svh, 1.08rem);
+      --hero-mantra: 1.12rem;
+      --hero-date: 0.78rem;
+    }
+  }
+
+  /* Golden light that slowly swells and fades behind Ganesh Ji */
+  .hero-ganesha-light {
+    position: absolute;
+    translate: -50% -50%;
+    pointer-events: none;
+    background: radial-gradient(
+      closest-side,
+      rgba(255, 214, 112, 0.5) 0%,
+      rgba(255, 204, 100, 0.24) 48%,
+      rgba(255, 214, 130, 0) 100%
+    );
+  }
+
   /* Restrained diffuse radial warmth behind Ganesh Ji (no sharp circular border) */
   .hero-ganesha-glow {
     background: radial-gradient(
@@ -1351,6 +1393,107 @@ html.tab-hidden .pf {
   100% {
     transform: translate3d(calc(var(--sway, 30px) * 0.4), 110vh, 0) rotate(var(--spin, 360deg));
     opacity: 0;
+  }
+}
+.amb-rose {
+  animation-name: amb-rose;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+/* It falls during the first part of its cycle, then rests out of sight */
+@keyframes amb-rose {
+  0% {
+    transform: translate3d(0, -6vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.95;
+  }
+  16% {
+    transform: translate3d(var(--sway, 30px), 26vh, 0) rotate(calc(var(--spin, 180deg) * 0.3));
+  }
+  33% {
+    transform: translate3d(calc(var(--sway, 30px) * -0.5), 57vh, 0) rotate(calc(var(--spin, 180deg) * 0.62));
+    opacity: 0.95;
+  }
+  48% {
+    transform: translate3d(calc(var(--sway, 30px) * 0.4), 86vh, 0) rotate(var(--spin, 180deg));
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(calc(var(--sway, 30px) * 0.4), 86vh, 0) rotate(var(--spin, 180deg));
+    opacity: 0;
+  }
+}
+.amb-tumble {
+  animation-name: amb-tumble;
+}
+@keyframes amb-tumble {
+  0%,
+  100% {
+    transform: rotateX(-24deg) rotateY(16deg);
+  }
+  50% {
+    transform: rotateX(52deg) rotateY(-34deg);
+  }
+}
+/* A flame in still air: it leans and stretches a little, unevenly, from its wick */
+.amb-flicker {
+  animation-name: amb-flicker;
+  transform-origin: 50% 94%;
+}
+@keyframes amb-flicker {
+  0%,
+  100% {
+    transform: skewX(0deg) scale(1, 1);
+  }
+  13% {
+    transform: skewX(-1.6deg) scale(0.97, 1.05);
+  }
+  27% {
+    transform: skewX(0.9deg) scale(1.02, 0.97);
+  }
+  38% {
+    transform: skewX(2.4deg) scale(0.96, 1.07);
+  }
+  52% {
+    transform: skewX(0.4deg) scale(1.01, 0.99);
+  }
+  64% {
+    transform: skewX(-2.6deg) scale(0.98, 1.03);
+  }
+  76% {
+    transform: skewX(-0.7deg) scale(1.03, 0.94);
+  }
+  89% {
+    transform: skewX(1.3deg) scale(0.98, 1.04);
+  }
+}
+/* The light in the temple's shrine, and the light round Ganesh Ji: slow, even breaths */
+.amb-doorway {
+  animation-name: amb-doorway;
+  --dur: 6.5s;
+}
+@keyframes amb-doorway {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+.amb-halo {
+  animation-name: amb-halo;
+  --dur: 8s;
+}
+@keyframes amb-halo {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.85;
   }
 }
 /* Phones: a band of evening light gliding across the finale's pond */

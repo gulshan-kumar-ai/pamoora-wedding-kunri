@@ -5,7 +5,8 @@ import InvitationCard from '../invitation/InvitationCard';
 import { useAmbient } from '../../hooks/useAmbient';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n';
-import { AXIS, FLAMES, PASS, TRAVEL, UNROLL, WINGS_QUERY, clamp01, ramp } from '../hero/heroCamera';
+import DiyaFlames from '../hero/art/DiyaFlames';
+import { AXIS, PASS, TRAVEL, UNROLL, WINGS_QUERY, clamp01, ramp } from '../hero/heroCamera';
 import { useWalk } from '../hero/useWalk';
 import { COURT, COURT_WIDE, PEACOCK_URN, PILLAR } from './court';
 
@@ -150,18 +151,7 @@ export default function GardenCourtyardScene({ wedding }) {
         >
           <motion.div className="absolute inset-0 will-change-transform" style={{ transform: courtBox, transformOrigin: '0 0' }}>
             <img src={court.src} alt="" draggable="false" className="absolute max-w-none select-none" style={at(court.x, court.y, court.width, court.height)} />
-            {animate &&
-              FLAMES.filter(([x]) => wide || Math.abs(x - AXIS) > 230).map(([x, y, size], i) => (
-                <span
-                  key={x}
-                  className="amb amb-glow absolute rounded-full bg-[radial-gradient(circle,rgba(255,226,140,0.5)_0%,rgba(250,196,92,0.16)_45%,transparent_70%)]"
-                  style={{
-                    ...at(x - size / 2, y - size / 2, size, size),
-                    '--dur': `${1.9 + (i % 3) * 0.25}s`,
-                    '--delay': `${(i % 4) * 0.3}s`,
-                  }}
-                />
-              ))}
+            <DiyaFlames place={at} animate={animate} />
             {birds.map((box, i) => (
               <div key={box.left} className="absolute" style={box}>
                 {!wide && (

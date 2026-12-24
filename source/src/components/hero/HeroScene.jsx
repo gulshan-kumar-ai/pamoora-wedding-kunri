@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { motion, useTransform } from 'framer-motion';
+import DiyaFlames from './art/DiyaFlames';
 import PetalShower from './art/PetalShower';
 import HeroTitle from './HeroTitle';
 import ScrollIndicator from '../ui/ScrollIndicator';
@@ -8,7 +9,7 @@ import { useAmbient } from '../../hooks/useAmbient';
 import { useIsSmallScreen, useMediaQuery } from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n';
 import {
-  ARCHES, AXIS, CORE, FLAMES, FOOT, FRONT, LIGHT, PASS, SHRINE, TRAVEL, WINGS, WINGS_QUERY, clamp01, ramp,
+  ARCHES, AXIS, CORE, DOORWAY, FOOT, FRONT, LIGHT, PASS, SHRINE, TRAVEL, WINGS, WINGS_QUERY, clamp01, ramp,
 } from './heroCamera';
 import { useWalk } from './useWalk';
 
@@ -59,6 +60,10 @@ export default function HeroScene({ wedding }) {
   const archesVisibility = useTransform(follow((v) => (v > 0.87 ? 'hidden' : 'visible')));
   // The painted sky and the shrine step aside unseen: the court lies under the same sky, in the same light
   const backVisibility = useTransform(follow((v) => (v >= PASS ? 'hidden' : 'visible')));
+
+  const closeVisibility = useTransform(follow((v) => (v > 0.5 ? 'visible' : 'hidden')));
+  // While the guest stands at the gate, the light in the shrine breathes
+  const restingGlow = useTransform(follow((v) => 1 - ramp(v, 0.45, 0.62)));
 
   // Things nearer than the temple: the same point of the scene, passed sooner
   const nearScale = useTransform(follow((v, cam) => cam.nearer(v) ** 1.25));
@@ -114,6 +119,7 @@ export default function HeroScene({ wedding }) {
   const enter = () => scrollToY(TRAVEL * camera.H, 3.2);
 
   const { unit } = camera;
+  const place = (x, y, width, height) => ({ left: (x - AXIS) * unit, top: (y - DOOR_Y) * unit, width: width * unit, height: height * unit });
   const fromPivot = `${camera.centreX}px ${camera.H * 0.62}px`;
 
   return (
@@ -161,26 +167,23 @@ export default function HeroScene({ wedding }) {
             style={{ left: -95 * unit, top: -125 * unit, width: 190 * unit, height: 250 * unit, opacity: glowOpacity }}
           />
 
+          {animate && (
+            <motion.div className="absolute left-0 top-0" style={{ opacity: restingGlow }} aria-hidden="true">
+              <div
+                className="amb amb-doorway absolute rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,236,158,0.62)_0%,rgba(255,208,96,0.26)_46%,transparent_70%)]"
+                style={place(AXIS - 80, 318, 160, 210)}
+              />
+            </motion.div>
+          )}
+
           {showWings && WINGS.map((piece) => <CourtyardPiece key={piece.src} {...piece} unit={unit} />)}
           <CourtyardPiece {...FOOT} unit={unit} />
           <CourtyardPiece {...CORE} unit={unit} />
           <CourtyardPiece {...FRONT} unit={unit} />
-          {animate &&
-            FLAMES.map(([x, y, size], i) => (
-              <span
-                key={x}
-                aria-hidden="true"
-                className="amb amb-glow absolute rounded-full bg-[radial-gradient(circle,rgba(255,226,140,0.5)_0%,rgba(250,196,92,0.16)_45%,transparent_70%)]"
-                style={{
-                  left: (x - AXIS - size / 2) * unit,
-                  top: (y - DOOR_Y - size / 2) * unit,
-                  width: size * unit,
-                  height: size * unit,
-                  '--dur': `${1.8 + (i % 3) * 0.25}s`,
-                  '--delay': `${(i % 4) * 0.3}s`,
-                }}
-              />
-            ))}
+          <motion.div style={{ visibility: closeVisibility }}>
+            <CourtyardPiece {...DOORWAY} unit={unit} />
+          </motion.div>
+          <DiyaFlames place={place} animate={animate} />
         </motion.div>
 
         {/* 2 · Foreground Gem-Studded Floral Kalash Pots with Grounded Courtyard Contact Shadows */}
@@ -282,6 +285,7 @@ export default function HeroScene({ wedding }) {
                     ...(animate ? { '--dur': '8s' } : {}),
                   }}
                 />
+                {animate && <div aria-hidden="true" className="amb amb-halo hero-ganesha-light left-1/2 top-[44%] h-[128%] w-[150%]" />}
                 <img
                   src="art/hero/ganesha.webp"
                   alt={t('ganesha')}
@@ -377,6 +381,7 @@ export default function HeroScene({ wedding }) {
                     ...(animate ? { '--dur': '8s' } : {}),
                   }}
                 />
+                {animate && <div aria-hidden="true" className="amb amb-halo hero-ganesha-light left-1/2 top-[50%] h-[112%] w-[66%]" />}
 
                 <img
                   src="art/hero/ganesha.webp"
@@ -395,8 +400,8 @@ export default function HeroScene({ wedding }) {
 
         {/* 5 · Subtle Floating Rose Petals (kept clear of the text center) */}
         {animate && (
-          <motion.div className="pointer-events-none absolute inset-0 z-20" style={{ opacity: petalOpacity, scale: nearScale, transformOrigin: fromPivot, visibility: nearVisibility }}>
-            <PetalShower count={small ? 4 : 6} />
+          <motion.div className="pointer-events-none absolute inset-0 z-[15]" style={{ opacity: petalOpacity, scale: nearScale, transformOrigin: fromPivot, visibility: nearVisibility }}>
+            <PetalShower count={small ? 3 : 4} narrow={small} />
           </motion.div>
         )}
 
