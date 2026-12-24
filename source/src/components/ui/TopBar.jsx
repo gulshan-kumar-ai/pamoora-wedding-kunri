@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { LanguageMenu, useLanguage } from '../../i18n';
+import { useLanguage } from '../../i18n';
+import LanguageMenu from './LanguageMenu';
 import MusicToggle from './MusicToggle';
 import { useEffect, useRef, useState } from 'react';
 
@@ -35,8 +36,8 @@ function SecondaryMenu({ onQuickDetails, onReplay }) {
         aria-label={t('moreOptions')}
         className="group flex min-h-[44px] min-w-[44px] items-center justify-center focus:outline-none"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DDB65D]/80 bg-[#FFF8EE]/95 text-[#800D23] shadow-[0_4px_14px_rgba(95,45,15,0.14)] transition-colors group-hover:bg-[#FFFDF8] group-focus-visible:ring-2 group-focus-visible:ring-[#BD8B24] min-[370px]:h-10 min-[370px]:w-10 md:bg-[#FFF8EE]/88 md:backdrop-blur-md sm:h-11 sm:w-11">
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DDB65D]/80 bg-[#FFF8EE]/95 text-[#800D23] shadow-[0_4px_14px_rgba(95,45,15,0.14)] transition-colors group-hover:bg-[#FFFDF8] group-focus-visible:ring-2 group-focus-visible:ring-[#BD8B24] md:bg-[#FFF8EE]/88 md:backdrop-blur-md sm:h-11 sm:w-11">
+          <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" fill="currentColor" aria-hidden="true">
             <circle cx="5.5" cy="12" r="1.75" />
             <circle cx="12" cy="12" r="1.75" />
             <circle cx="18.5" cy="12" r="1.75" />
@@ -94,7 +95,7 @@ export default function TopBar({ onQuickDetails, onReplay }) {
     <motion.div
       data-topbar
       dir="ltr"
-      className="fixed right-[max(0.55rem,env(safe-area-inset-right))] top-[max(0.55rem,env(safe-area-inset-top))] z-50 flex items-center gap-1.5 max-[339px]:gap-0 sm:right-[max(1.25rem,env(safe-area-inset-right))] sm:top-[max(1.1rem,env(safe-area-inset-top))] sm:gap-2"
+      className="fixed right-[max(0.5rem,env(safe-area-inset-right))] top-[max(0.5rem,env(safe-area-inset-top))] z-50 flex items-center gap-0.5 sm:right-[max(1.25rem,env(safe-area-inset-right))] sm:top-[max(1.1rem,env(safe-area-inset-top))] sm:gap-2"
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}

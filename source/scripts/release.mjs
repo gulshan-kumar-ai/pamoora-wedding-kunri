@@ -1,32 +1,65 @@
 /**
  * Publishes the builds to the repository root, where GitHub Pages serves them:
- *   index.html                 the main card, https://gulshan-kumar-ai.github.io/pamoora-wedding-kunri/
- *   Wedding Invitation.html    the same card, to open with a double-click
- *   invitation/index.html      the Radha-Krishna card, a separate card on its own page,
- *                              https://gulshan-kumar-ai.github.io/pamoora-wedding-kunri/invitation/
- *                              (its files are in public/rk-invite/; the page is built from rk-invite/index.html)
- *   rk-invite/index.html       its first address, kept for links already sent: forwards to invitation/
+ *   index.html + assets/       the code-split production card, https://gulshan-kumar-ai.github.io/pamoora-wedding-kunri/
+ *   Wedding Invitation.html    the standalone single-file card, to open with a double-click
+ *   invitation/index.html      the Radha-Krishna card, a separate card on its own page
+ *   rk-invite/index.html       forwarding stub for links already sent
  *   art/village/chowk3d.js     the village page's 3D Om Chowk (vite build --mode chowk3d)
- *   + the files the cards load beside them (music, service worker, icons, pictures, preview images)
+ *   + the files the cards load beside them (fonts, music, icons, pictures, preview images)
  *
  *   npm run release      then commit and push to publish
  */
-import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// The Radha-Krishna card's published folder (its link: …/pamoora-wedding-kunri/invitation/). If you change it, change
-// the addresses in rk-invite/index.html and share.url in src/rk-invite/RadhaKrishnaInvite.jsx too.
 const RK_DIR = 'invitation';
 const from = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const to = (p) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 
-const built = from('dist-standalone/index.html');
-const kb = Math.round(statSync(built).size / 1024);
-for (const name of ['index.html', 'Wedding Invitation.html']) copyFileSync(built, to(name));
+// 1. Code-split production site -> repo root index.html + assets/
+const prodHtml = from('dist/index.html');
+const prodKb = Math.round(statSync(prodHtml).size / 1024);
+copyFileSync(prodHtml, to('index.html'));
 
-const art = (dir) => (existsSync(from(`public/${dir}`)) ? readdirSync(from(`public/${dir}`)).filter((f) => !f.endsWith('.txt')).map((f) => `${dir}/${f}`) : []);
-const assets = [...art('art/hero'), ...art('art/events'), ...art('art/logo'), ...art('art/village'), ...art('photos'), ...art('rk-invite'), 'audio/ambient.mp3', 'sw.js', 'manifest.webmanifest', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.jpg', 'pamoora-wedding-preview.jpg', 'share-card.jpg'];
+const distAssets = from('dist/assets');
+const rootAssets = to('assets');
+if (existsSync(rootAssets)) rmSync(rootAssets, { recursive: true, force: true });
+mkdirSync(rootAssets, { recursive: true });
+for (const file of readdirSync(distAssets)) {
+  copyFileSync(`${distAssets}/${file}`, `${rootAssets}/${file}`);
+}
+
+// 2. Standalone single-file HTML -> Wedding Invitation.html
+const standalone = from('dist-standalone/index.html');
+const standaloneKb = Math.round(statSync(standalone).size / 1024);
+copyFileSync(standalone, to('Wedding Invitation.html'));
+
+const art = (dir) =>
+  existsSync(from(`public/${dir}`))
+    ? readdirSync(from(`public/${dir}`))
+        .filter((f) => !f.endsWith('.txt'))
+        .map((f) => `${dir}/${f}`)
+    : [];
+const assets = [
+  ...art('art/hero'),
+  ...art('art/events'),
+  ...art('art/logo'),
+  ...art('art/village'),
+  ...art('fonts'),
+  ...art('photos'),
+  ...art('rk-invite'),
+  'audio/ambient.mp3',
+  'sw.js',
+  'manifest.webmanifest',
+  'favicon.svg',
+  'apple-touch-icon.png',
+  'icon-192.png',
+  'icon-512.png',
+  'og-image.jpg',
+  'pamoora-wedding-preview.jpg',
+  'share-card.jpg',
+];
 const copied = [];
 for (const file of assets) {
   if (!existsSync(from(`public/${file}`))) continue;
@@ -35,19 +68,18 @@ for (const file of assets) {
   copyFileSync(from(`public/${file}`), to(dest));
   copied.push(dest);
 }
-// The village page's 3D Om Chowk, fetched by the card when that page is near
+
 const chowk = from('dist-chowk3d/chowk3d.js');
 const chowkKb = Math.round(statSync(chowk).size / 1024);
 mkdirSync(to('art/village'), { recursive: true });
 copyFileSync(chowk, to('art/village/chowk3d.js'));
 copied.push(`art/village/chowk3d.js (${chowkKb} KB)`);
-// The Radha-Krishna card's page goes in after its folder's files, so it is the one that stays
+
 const rkBuilt = from('dist-rk/rk-invite/index.html');
 const rkKb = Math.round(statSync(rkBuilt).size / 1024);
 mkdirSync(to(RK_DIR), { recursive: true });
 copyFileSync(rkBuilt, to(`${RK_DIR}/index.html`));
-// The card's first address, …/rk-invite/, in links already sent: a page that forwards to the new one
-// (keeping any ?query and #part), with the same preview for apps that read it.
+
 const site = 'https://gulshan-kumar-ai.github.io/pamoora-wedding-kunri';
 mkdirSync(to('rk-invite'), { recursive: true });
 writeFileSync(
@@ -75,7 +107,8 @@ writeFileSync(
 `,
 );
 
-console.log(`\n✓ Main card (${kb} KB) copied to index.html and "Wedding Invitation.html" in the repository root,`);
-console.log(`  the Radha-Krishna card (${rkKb} KB) to ${RK_DIR}/index.html (rk-invite/ forwards to it),`);
-console.log(`  with ${copied.join(', ')}.`);
+console.log(`\n✓ Code-split card (${prodKb} KB HTML + assets/) copied to index.html in the repository root,`);
+console.log(`  standalone card (${standaloneKb} KB) to "Wedding Invitation.html",`);
+console.log(`  Radha-Krishna card (${rkKb} KB) to ${RK_DIR}/index.html,`);
+console.log(`  with ${copied.length} supporting files.`);
 console.log('  Commit and push to publish them on GitHub Pages.\n');

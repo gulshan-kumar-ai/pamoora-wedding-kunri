@@ -1,14 +1,8 @@
 /*
- * The opening doors are written into the page at build time (staticGate() in vite.config.js), so the
- * names and "Open the Invitation" show before the page's script (about half a megabyte) has loaded.
- * This small script makes them work until then. The build puts it at the top of the page, so it runs
- * before the doors are drawn:
- *  · it picks the language the page will open in (as initialLanguage() in src/i18n.jsx) and shows the
- *    doors' words in it, and greets the guest by name on a personal link (as readGuest() in src/guest.js);
- *  · a tap on English · اردو · سنڌي switches at once (and is remembered, so the page keeps it);
- *  · a tap on "Open the Invitation", "Open without music" or anywhere on the doors is kept until
- *    the page is ready, which then carries it out (OpeningGate), and the button shows it is on its way.
- * A plain script (no modules or newer syntax), inlined by the build.
+ * Runs synchronously in <head> before paint (and __gateFill runs immediately after #root) so the
+ * single-copy static envelope shows the guest's language and personal name at first paint, handles
+ * clicks on Language / Open Invitation / Open Without Music / Quick Details immediately, and hides
+ * the gate on returning visits without any flash.
  */
 (function () {
   var root = document.documentElement;
@@ -16,20 +10,9 @@
   var lang = null;
   var guest = '';
 
-  var setLanguage = function (code) {
-    lang = code;
-    root.lang = code;
-    root.dir = code === 'en' ? 'ltr' : 'rtl';
-    root.setAttribute('data-boot-lang', code);
-    var gate = document.querySelector('[data-static-gate]');
-    if (gate) gate.setAttribute('aria-labelledby', 'gate-title-' + code);
-  };
-
   try {
     lang = localStorage.getItem('wedding-language');
-  } catch (e) {
-    /* storage unavailable */
-  }
+  } catch (e) {}
   if (codes.indexOf(lang) < 0) {
     lang = 'en';
     var preferred = navigator.languages || [navigator.language || 'en'];
@@ -41,13 +24,14 @@
       }
     }
   }
-  setLanguage(lang);
+  root.lang = lang;
+  root.dir = lang === 'en' ? 'ltr' : 'rtl';
 
+  var params;
   try {
-    guest = new URLSearchParams(window.location.search).get('to') || '';
-  } catch (e) {
-    /* very old browser: no personal greeting until the page has loaded */
-  }
+    params = new URLSearchParams(window.location.search);
+    guest = params.get('to') || '';
+  } catch (e) {}
   guest = guest.replace(/\s+/g, ' ').trim();
   if (guest.length > 64) {
     var cut = guest.slice(0, 65);
@@ -62,17 +46,60 @@
       guest = '';
     }
   }
-  if (guest) {
-    // "Dear Sharma Family," appears with the doors, even if the page arrives slowly (gate-boot.css)
+
+  var forceIntro = !!(params && params.has('intro'));
+  var seen = false;
+  try {
+    seen = localStorage.getItem('pamoora-opened:' + guest) === '1';
+  } catch (e) {}
+
+  if (seen && !forceIntro) {
+    root.setAttribute('data-boot-skip', '');
+  } else if (guest) {
     root.setAttribute('data-boot-guest', '');
-    root.style.setProperty('--boot-guest', JSON.stringify(guest));
   }
 
-  // Run just after the doors in the page: the doors' label in this language
+  function applyGateText(code) {
+    lang = code;
+    root.lang = code;
+    root.dir = code === 'en' ? 'ltr' : 'rtl';
+    var gate = document.querySelector('[data-static-gate]');
+    if (!gate) return;
+    var dict = window.__GATE_I18N && window.__GATE_I18N[code];
+    if (dict) {
+      var nodes = gate.querySelectorAll('[data-boot-t]');
+      for (var j = 0; j < nodes.length; j += 1) {
+        var key = nodes[j].getAttribute('data-boot-t');
+        if (dict[key] != null) nodes[j].textContent = dict[key];
+      }
+      var group = gate.querySelector('[role="group"]');
+      if (group && dict.languageLabel) group.setAttribute('aria-label', dict.languageLabel);
+      var trigger = gate.querySelector('.gate-band-trigger');
+      if (trigger && dict.gateOpen) trigger.setAttribute('aria-label', dict.gateOpen);
+    }
+    var btns = gate.querySelectorAll('[role="group"] button[lang]');
+    for (var k = 0; k < btns.length; k += 1) {
+      var active = btns[k].getAttribute('lang') === code;
+      btns[k].setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (active) {
+        btns[k].className = btns[k].className.replace('text-ivory/90 hover:bg-white/[0.08]', 'bg-[#FAF0DC] text-[#5C1222] shadow-sm');
+      } else {
+        btns[k].className = btns[k].className.replace('bg-[#FAF0DC] text-[#5C1222] shadow-sm', 'text-ivory/90 hover:bg-white/[0.08]');
+      }
+    }
+  }
+
   window.__gateFill = function () {
-    setLanguage(lang);
-    // The doors' words begin to rise into place now; the page's own doors carry on from here (OpeningGate)
-    window.__gateShownAt = window.performance && performance.now ? performance.now() : undefined;
+    if (root.hasAttribute('data-boot-skip')) return;
+    if (guest) {
+      var gEl = document.querySelector('[data-static-gate] [data-guest-name]');
+      if (gEl) gEl.textContent = guest;
+      var fam = document.querySelector('[data-static-gate] [data-gate-family]');
+      var gBox = document.querySelector('[data-static-gate] [data-gate-guest]');
+      if (fam) fam.hidden = true;
+      if (gBox) gBox.hidden = false;
+    }
+    if (lang !== 'en') applyGateText(lang);
   };
 
   document.addEventListener('click', function (event) {
@@ -80,14 +107,11 @@
     if (window.__gateLive || !target.closest || !target.closest('[data-static-gate]')) return;
     var choice = target.closest('[role="group"] button[lang]');
     if (choice) {
+      var nextLang = choice.getAttribute('lang');
       try {
-        localStorage.setItem('wedding-language', choice.getAttribute('lang'));
-      } catch (e) {
-        /* storage unavailable: the page opens in the language it picked */
-      }
-      setLanguage(choice.getAttribute('lang'));
-      // The other language's words show at once, without replaying the reveal (gate-boot.css)
-      root.setAttribute('data-boot-switched', '');
+        localStorage.setItem('wedding-language', nextLang);
+      } catch (e) {}
+      applyGateText(nextLang);
       return;
     }
     var action = target.closest('[data-gate-action]');

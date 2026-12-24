@@ -1,5 +1,4 @@
 import { Fragment, memo, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
 import Ornament from '../ui/Ornament';
 import Toran from '../hero/art/Toran';
 import { GoldGradient } from '../ui/Marigold';
@@ -22,18 +21,28 @@ const DOOR_SECONDS = 0.85;
 const FADE_SECONDS = 0.3;
 const EASE_CSS = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
-// The covers open and the words rise in the first 2 seconds or so; the card then stays to be read
 const REVEAL_START = 0.58;
 const REVEAL_STEP = 0.12;
 const AUTO_ENTER_MS = 5500;
-const STILL_AUTO_ENTER_MS = 4500; // animations off: the card shows at once, so it needs only the reading time
-const TAP_AFTER_MS = 1300; // from here a tap goes on (so a double tap on the button doesn't skip the card)
+const STILL_AUTO_ENTER_MS = 4500;
+const TAP_AFTER_MS = 1300;
 
 /** Split tagline phrases cleanly on sentence/phrase boundaries. */
 const phrases = (text) => text.replace(/([.,،])\s+/g, '$1\n').split('\n').filter(Boolean);
 
-const arrivalElapsed = () =>
-  typeof window !== 'undefined' && window.__gateShownAt != null ? Math.max(0, (performance.now() - window.__gateShownAt) / 1000) : 0;
+function usePrefersReducedMotion() {
+  const [reduce, setReduce] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  );
+  useEffect(() => {
+    const mql = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mql) return undefined;
+    const update = () => setReduce(mql.matches);
+    mql.addEventListener('change', update);
+    return () => mql.removeEventListener('change', update);
+  }, []);
+  return reduce;
+}
 
 /** Short rose petal reveal shown briefly when the envelope opens. */
 const GATE_PETALS = [
@@ -143,7 +152,7 @@ const Cover = memo(function Cover({ side }) {
 
 export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, onQuickDetails }) {
   const { t } = useLanguage();
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const [phase, setPhase] = useState('closed');
   const [cardOpen, setCardOpen] = useState(false);
   const stageRef = useRef('closed');
@@ -176,8 +185,6 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
       cancelAnimationFrame(frameId);
     };
   }, [reduce]);
-
-  const [elapsed] = useState(arrivalElapsed);
 
   const scenery = useMemo(
     () => ({
@@ -234,11 +241,11 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
   useEffect(() => {
     lockScroll(true);
     window.__gateLive = true;
-    window.__gateShownAt = undefined;
     const early = window.__gateRequest;
     window.__gateRequest = undefined;
     document.documentElement.removeAttribute('data-boot-pending');
-    if (early) open(early !== 'silent');
+    if (early === 'details') onQuickDetails?.();
+    else if (early) open(early !== 'silent');
     else if (stageRef.current === 'closed') buttonRef.current?.focus({ preventScroll: true });
     return () => {
       window.clearTimeout(autoTimer.current);
@@ -284,16 +291,16 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
 
       {/* 2 · Title & Tagline */}
       {wedding.subtitle && (
-        <h2 {...reveal('nastaliq mt-[1.2svh] max-w-full font-display text-[clamp(1.65rem,min(7vw,4.5svh),2.85rem)] font-semibold uppercase leading-[1.06] tracking-[0.05em] [text-wrap:balance] rtl:text-[clamp(1.9rem,min(8vw,5.2svh),3.4rem)] short:mt-1 short:text-[clamp(1.25rem,6.5svh,1.7rem)]')}>
-          <span className="gold-foil">{wedding.subtitle}</span>
+        <h2 suppressHydrationWarning {...reveal('nastaliq mt-[1.2svh] max-w-full font-display text-[clamp(1.65rem,min(7vw,4.5svh),2.85rem)] font-semibold uppercase leading-[1.06] tracking-[0.05em] [text-wrap:balance] rtl:text-[clamp(1.9rem,min(8vw,5.2svh),3.4rem)] short:mt-1 short:text-[clamp(1.25rem,6.5svh,1.7rem)]')}>
+          <span className="gold-foil" suppressHydrationWarning>{wedding.subtitle}</span>
         </h2>
       )}
       {wedding.tagline && (
-        <p {...reveal('nastaliq mt-[0.8svh] max-w-[34ch] font-display text-[clamp(0.95rem,min(4vw,2.4svh),1.3rem)] font-medium italic leading-snug text-ivory-deep/90 [text-wrap:balance] short:mt-0.5 short:max-w-none short:text-[0.9rem]')}>
+        <p suppressHydrationWarning {...reveal('nastaliq mt-[0.8svh] max-w-[34ch] font-display text-[clamp(0.95rem,min(4vw,2.4svh),1.3rem)] font-medium italic leading-snug text-ivory-deep/90 [text-wrap:balance] short:mt-0.5 short:max-w-none short:text-[0.9rem]')}>
           {phrases(wedding.tagline).map((phrase, i) => (
             <Fragment key={i}>
               {i > 0 && ' '}
-              <span className="inline-block">{phrase}</span>
+              <span className="inline-block" suppressHydrationWarning>{phrase}</span>
             </Fragment>
           ))}
         </p>
@@ -304,11 +311,9 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
         <Ornament className="mt-[1.4svh] h-3 w-40 short:hidden [@media(max-height:640px)]:hidden" />
       </div>
       <div id="gate-title" className="flex flex-col items-center">
-        {t('gateBefore') && (
-          <p {...reveal('nastaliq mt-[1svh] max-w-[30ch] font-display text-[clamp(0.98rem,min(4.1vw,2.4svh),1.35rem)] font-medium leading-[1.4] text-ivory/90 [text-wrap:balance] short:max-w-md short:text-[0.9rem]')}>
-            {t('gateBefore')}
-          </p>
-        )}
+        <p suppressHydrationWarning hidden={!t('gateBefore')} {...reveal('nastaliq mt-[1svh] max-w-[30ch] font-display text-[clamp(0.98rem,min(4.1vw,2.4svh),1.35rem)] font-medium leading-[1.4] text-ivory/90 [text-wrap:balance] short:max-w-md short:text-[0.9rem]')}>
+          {t('gateBefore')}
+        </p>
 
         <div dir="ltr" {...reveal('gate-reveal-name mt-[1.2svh] flex flex-col items-center gap-[0.4svh] font-display text-[clamp(1.38rem,min(6vw,3.9svh),2.35rem)] font-semibold leading-[1.15] text-gold-pale short:mt-1 short:text-[clamp(1.05rem,5svh,1.35rem)]')}>
           <p className="whitespace-nowrap">
@@ -319,11 +324,9 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
           </p>
         </div>
 
-        {t('gateAfter') && (
-          <p {...reveal('nastaliq mt-[0.9svh] max-w-[30ch] font-display text-[clamp(0.98rem,min(4.1vw,2.4svh),1.35rem)] font-medium leading-[1.4] text-ivory/90 [text-wrap:balance] short:max-w-md short:text-[0.9rem]')}>
-            {t('gateAfter')}
-          </p>
-        )}
+        <p suppressHydrationWarning hidden={!t('gateAfter')} {...reveal('nastaliq mt-[0.9svh] max-w-[30ch] font-display text-[clamp(0.98rem,min(4.1vw,2.4svh),1.35rem)] font-medium leading-[1.4] text-ivory/90 [text-wrap:balance] short:max-w-md short:text-[0.9rem]')}>
+          {t('gateAfter')}
+        </p>
       </div>
     </>
   );
@@ -331,6 +334,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
   return (
     <div
       ref={rootRef}
+      data-static-gate=""
       role="dialog"
       aria-modal="true"
       aria-labelledby="gate-title"
@@ -339,7 +343,6 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
       className="fixed inset-0 z-[60] overflow-hidden overscroll-none outline-none"
       style={{
         perspective: '1600px',
-        '--gate-elapsed': `${elapsed.toFixed(3)}s`,
         ...(leaving && {
           opacity: 0,
           transition: `opacity ${FADE_SECONDS}s ease ${phase === 'enter' ? DOOR_SECONDS - 0.12 : 0}s`,
@@ -391,7 +394,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
       >
         <div className="m-auto grid w-full max-w-[min(90vw,25rem)] justify-items-center sm:max-w-[33rem] lg:max-w-[38rem] short:!max-w-[min(50rem,calc(100vw-2rem))] short:grid-cols-[minmax(0,1fr)_14.5rem] short:items-center short:gap-x-6">
           <div className="short:col-start-2 short:row-start-1 short:self-end">
-            <div className="gate-controls-in" style={{ '--d': '0.5s' }}>
+            <div className="gate-controls-in">
               <LanguageSwitcher tone="dark" />
             </div>
           </div>
@@ -410,6 +413,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
                     role="button"
                     tabIndex={cardOpen ? -1 : 0}
                     aria-label={t('gateOpen')}
+                    suppressHydrationWarning
                     onClick={(e) => {
                       e.stopPropagation();
                       open(true);
@@ -432,32 +436,34 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
                             <span className="h-px w-4 bg-gradient-to-r from-transparent to-[#a9842e] min-[360px]:w-6 sm:w-10" />
                             <span className="h-1.5 w-1.5 rotate-45 bg-[#b08a32]" />
                           </span>
-                          {t('gateDialog')}
+                          <span data-boot-t="gateDialog" suppressHydrationWarning>{t('gateDialog')}</span>
                           <span aria-hidden="true" className="flex items-center gap-1.5">
                             <span className="h-1.5 w-1.5 rotate-45 bg-[#b08a32]" />
                             <span className="h-px w-4 bg-gradient-to-l from-transparent to-[#a9842e] min-[360px]:w-6 sm:w-10" />
                           </span>
                         </p>
-                        {!hasGuest && wedding.gateFamily && (
-                          <p data-gate-family="" className="mt-1 font-display text-[clamp(1.25rem,3svh,1.7rem)] font-semibold italic leading-snug text-[#541020]">
-                            {wedding.gateFamily}
+                        <p
+                          data-gate-family=""
+                          data-boot-t="gateFamily"
+                          hidden={hasGuest}
+                          suppressHydrationWarning
+                          className="mt-1 font-display text-[clamp(1.25rem,3svh,1.7rem)] font-semibold italic leading-snug text-[#541020]"
+                        >
+                          {wedding.gateFamily}
+                        </p>
+                        <div data-gate-guest="" hidden={!hasGuest} suppressHydrationWarning>
+                          <p data-boot-t="gateDear" suppressHydrationWarning className="nastaliq mt-1 font-display text-[clamp(0.95rem,2.2svh,1.15rem)] italic leading-snug text-[#7a2232]">
+                            {t('gateDear')}
                           </p>
-                        )}
-                        {guest && (
-                          <div data-gate-guest="" className="contents">
-                            <p className="nastaliq mt-1 font-display text-[clamp(0.95rem,2.2svh,1.15rem)] italic leading-snug text-[#7a2232]">
-                              {t('gateDear')}
+                          <p className="mx-auto max-w-[min(24ch,100%)] break-words font-display text-[clamp(1.22rem,min(5.4vw,3.3svh),1.95rem)] font-semibold leading-[1.15] text-[#460a18] [text-wrap:balance]">
+                            <bdi data-guest-name="" suppressHydrationWarning>{guest?.to || ''}</bdi>
+                          </p>
+                          {wedding.gateFamily && (
+                            <p data-boot-t="gateFromFamily" suppressHydrationWarning className="mt-1 font-display text-[clamp(0.86rem,1.9svh,1rem)] font-medium italic leading-snug text-[#6e1c2b]/90">
+                              {t('gateFromFamily', { family: wedding.gateFamily })}
                             </p>
-                            <p className="mx-auto max-w-[min(24ch,100%)] break-words font-display text-[clamp(1.22rem,min(5.4vw,3.3svh),1.95rem)] font-semibold leading-[1.15] text-[#460a18] [text-wrap:balance]">
-                              <bdi data-guest-name="">{guest.to}</bdi>
-                            </p>
-                            {wedding.gateFamily && (
-                              <p className="mt-1 font-display text-[clamp(0.86rem,1.9svh,1rem)] font-medium italic leading-snug text-[#6e1c2b]/90">
-                                {t('gateFromFamily', { family: wedding.gateFamily })}
-                              </p>
-                            )}
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -469,16 +475,16 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
           {/* Primary Open Invitation + one balanced secondary row (Open Without Music | Quick Details) */}
           <div className="grid short:col-start-2 short:row-start-2 short:self-start">
             <div className="gate-controls [grid-area:1/1]">
-              <div className="gate-controls-in flex min-w-0 flex-col items-center" style={{ '--d': '0.8s' }}>
+              <div className="gate-controls-in flex min-w-0 flex-col items-center">
                 <button
                   ref={buttonRef}
                   type="button"
                   data-gate-action="open"
                   onClick={() => open(true)}
-                  className="group relative mt-[2.4svh] inline-flex min-h-[3.1rem] items-center justify-center rounded-full border border-[#C9A24B] bg-[#FBF3E2] px-8 py-[clamp(0.75rem,2svh,1rem)] font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-[#5C1222] [box-shadow:inset_0_0_0_3px_#fbf3e2,inset_0_0_0_4px_rgba(184,144,47,0.48),0_12px_28px_rgba(10,0,4,0.46)] transition hover:bg-[#F5E7C6] active:scale-[0.98] focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light rtl:tracking-normal sm:px-10 sm:text-sm [@media(max-height:600px)]:mt-2 short:mt-3 short:!px-6 short:!text-xs"
+                  className="group relative mt-[2.4svh] inline-flex min-h-[3.1rem] items-center justify-center gap-2 rounded-full border border-[#C9A24B] bg-[#FBF3E2] px-8 py-[clamp(0.75rem,2svh,1rem)] font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-[#5C1222] [box-shadow:inset_0_0_0_3px_#fbf3e2,inset_0_0_0_4px_rgba(184,144,47,0.48),0_12px_28px_rgba(10,0,4,0.46)] transition hover:bg-[#F5E7C6] active:scale-[0.98] focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light rtl:tracking-normal sm:px-10 sm:text-sm [@media(max-height:600px)]:mt-2 short:mt-3 short:!px-6 short:!text-xs"
                 >
                   <span aria-hidden="true" className="gate-glint gate-glint-button" />
-                  <span className="relative rtl:font-display rtl:text-[17px]">{t('gateOpen')}</span>
+                  <span data-boot-t="gateOpen" suppressHydrationWarning className="relative rtl:font-display rtl:text-[17px]">{t('gateOpen')}</span>
                 </button>
                 <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 font-sans text-[12.5px] text-ivory/90 sm:gap-x-3.5 sm:text-[13.5px]">
                   <button
@@ -493,7 +499,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
                       <circle cx="6.5" cy="18" r="2.5" />
                       <path d="M3 3l18 18" />
                     </svg>
-                    <span>{t('gateSilent')}</span>
+                    <span data-boot-t="gateSilent" suppressHydrationWarning>{t('gateSilent')}</span>
                   </button>
                   {onQuickDetails && (
                     <>
@@ -501,6 +507,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
                       <button
                         type="button"
                         data-music-toggle=""
+                        data-gate-action="details"
                         onClick={(e) => {
                           e.stopPropagation();
                           onQuickDetails();
@@ -511,7 +518,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
                           <rect x="3" y="5" width="18" height="16" rx="2" />
                           <path d="M16 3v4M8 3v4M3 10h18" />
                         </svg>
-                        <span>{t('quickDetails')}</span>
+                        <span data-boot-t="quickDetails" suppressHydrationWarning>{t('quickDetails')}</span>
                       </button>
                     </>
                   )}

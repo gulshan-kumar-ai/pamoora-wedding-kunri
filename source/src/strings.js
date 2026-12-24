@@ -89,7 +89,7 @@ export const strings = {
     relevantEvent: 'Relevant Celebration',
     hosting: 'Hosting', findingWay: 'Finding your way', directions: 'Get Directions', openMaps: 'Open in Maps',
     directionsTba: 'Directions awaiting confirmation', mapTba: 'Map preview awaiting venue confirmation',
-    locationsAria: 'Wedding locations', mapOf: 'Map showing {name}',
+    locationsAria: 'Wedding locations', mapOf: 'Map showing {name}', showMap: 'Show Interactive Map',
     dragToTurn: 'Drag to turn the chowk', copyAddress: 'Copy Address', addressCopied: 'Address Copied', shareLocation: 'Share Location', eventsHere: '{n} celebrations',
 
     mainEvent: 'The Main Celebration', forAllGuests: 'All our guests are warmly invited',
@@ -251,7 +251,7 @@ export const strings = {
     relevantEvent: 'متعلقہ تقریب',
     hosting: 'میزبانی', findingWay: 'راستے کی رہنمائی', directions: 'راستہ دیکھیں', openMaps: 'نقشے میں کھولیں',
     directionsTba: 'راستے کی تفصیل کی تصدیق جاری ہے', mapTba: 'مقام کی تصدیق کے بعد نقشہ دستیاب ہو گا',
-    locationsAria: 'شادی کے مقامات', mapOf: '{name} کا نقشہ',
+    locationsAria: 'شادی کے مقامات', mapOf: '{name} کا نقشہ', showMap: 'انٹرایکٹو نقشہ دکھائیں',
     dragToTurn: 'چوک کو گھمانے کے لیے کھینچیں', copyAddress: 'پتہ کاپی کریں', addressCopied: 'پتہ کاپی ہو گیا', shareLocation: 'مقام شیئر کریں', eventsHere: '{n} تقریبات',
 
     mainEvent: 'سب سے بڑی تقریب', forAllGuests: 'تمام مہمانوں کو دلی دعوت ہے',
@@ -413,7 +413,7 @@ export const strings = {
     relevantEvent: 'لاڳاپيل تقريب',
     hosting: 'ميزباني', findingWay: 'رستي جي رهنمائي', directions: 'رستو ڏسو', openMaps: 'نقشي ۾ کوليو',
     directionsTba: 'رستي جي تفصيل جي تصديق جاري آهي', mapTba: 'هنڌ جي تصديق کان پوءِ نقشو دستياب ٿيندو',
-    locationsAria: 'شاديءَ جا هنڌ', mapOf: '{name} جو نقشو',
+    locationsAria: 'شاديءَ جا هنڌ', mapOf: '{name} جو نقشو', showMap: 'انٽرايڪٽو نقشو ڏيکاريو',
     dragToTurn: 'چوڪ کي گهمائڻ لاءِ ڇڪيو', copyAddress: 'پتو ڪاپي ڪريو', addressCopied: 'پتو ڪاپي ٿي ويو', shareLocation: 'هنڌ شيئر ڪريو', eventsHere: '{n} تقريبون',
 
     mainEvent: 'سڀ کان وڏي تقريب', forAllGuests: 'سڀني مهمانن کي دلي دعوت آهي',

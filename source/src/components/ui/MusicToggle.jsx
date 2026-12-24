@@ -46,8 +46,8 @@ export default function MusicToggle() {
         aria-label={unavailable ? t('musicUnavailable') : playing ? t('musicPause') : t('musicPlay')}
         className="group relative flex min-h-[44px] min-w-[44px] items-center justify-center focus:outline-none"
       >
-        <span className="flex h-8 w-8 items-center justify-center gap-2 rounded-full border border-[#DDB65D]/80 bg-[#FFF8EE]/95 text-[#800D23] shadow-[0_4px_14px_rgba(95,45,15,0.14)] transition-colors group-hover:bg-[#FFFDF8] group-focus-visible:ring-2 group-focus-visible:ring-[#BD8B24] min-[370px]:h-10 min-[370px]:w-10 md:bg-[#FFF8EE]/88 md:backdrop-blur-md sm:h-11 sm:w-auto sm:px-3">
-          <span className="flex h-5 w-5 items-center justify-center">{playing ? <Bars /> : <NoteIcon />}</span>
+        <span className="flex h-8 w-8 items-center justify-center gap-2 rounded-full border border-[#DDB65D]/80 bg-[#FFF8EE]/95 text-[#800D23] shadow-[0_4px_14px_rgba(95,45,15,0.14)] transition-colors group-hover:bg-[#FFFDF8] group-focus-visible:ring-2 group-focus-visible:ring-[#BD8B24] md:bg-[#FFF8EE]/88 md:backdrop-blur-md sm:h-11 sm:w-auto sm:px-3">
+          <span className="flex h-4 w-4 items-center justify-center sm:h-5 sm:w-5">{playing ? <Bars /> : <NoteIcon />}</span>
           <AnimatePresence initial={false}>
             <motion.span
               key={unavailable ? 'unavail' : playing ? 'on' : 'off'}

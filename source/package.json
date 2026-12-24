@@ -10,7 +10,7 @@
     "share-cards": "node scripts/make-share-cards.mjs",
     "og": "vite build && node scripts/make-og-image.mjs && vite build",
     "standalone": "vite build --mode standalone",
-    "release": "vite build --mode standalone && vite build --mode rk && vite build --mode chowk3d && node scripts/release.mjs"
+    "release": "vite build && vite build --mode standalone && vite build --mode rk && vite build --mode chowk3d && node scripts/release.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.11.17",

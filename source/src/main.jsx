@@ -2,18 +2,24 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import './index.css';
+import { getBoot } from './guest';
+import { wedding } from './config/wedding';
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+const rootEl = document.getElementById('root');
+const boot = getBoot(wedding.rsvp.maxGuests);
+const hasStaticGate = boot.showGate && !!rootEl?.querySelector('[data-static-gate]');
 
-// No service worker any more: on a weak connection the browser's checks for a newer one failed with
-// "An unknown error occurred when fetching the script." in the console, and the card is one file that
-// loads from the network anyway. A guest who still has the old one loses it here (public/sw.js now
-// removes itself too), with the copies of the card's files it kept (pamoora-wedding-v2; nothing reads
-// them now). The card can still be added to the home screen (manifest.webmanifest).
+if (hasStaticGate) {
+  ReactDOM.hydrateRoot(rootEl, <App />);
+} else {
+  ReactDOM.createRoot(rootEl).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  );
+}
+
+// No service worker any more: unregister any legacy SW and clean old caches.
 try {
   navigator.serviceWorker
     ?.getRegistrations()
@@ -24,5 +30,5 @@ try {
     .then((keys) => keys.filter((key) => key.startsWith('pamoora-wedding')).forEach((key) => caches.delete(key)))
     .catch(() => {});
 } catch {
-  /* service workers unavailable here (a file opened from disk, a private window) */
+  /* service workers unavailable here */
 }

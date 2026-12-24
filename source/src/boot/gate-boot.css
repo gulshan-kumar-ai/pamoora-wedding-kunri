@@ -1,34 +1,16 @@
-/* The opening doors written into the page (see gate-boot.js): only the guest's language shows */
-[data-static-lang] {
-  display: none;
-}
-html:not([data-boot-lang]) [data-static-lang='en'],
-html[data-boot-lang='en'] [data-static-lang='en'],
-html[data-boot-lang='ur'] [data-static-lang='ur'],
-html[data-boot-lang='sd'] [data-static-lang='sd'] {
-  display: contents;
-}
-/* After a language switch on these doors, the card in the new language is there at once instead of
-   arriving again */
-html[data-boot-switched] [data-static-gate] .gate-stage,
-html[data-boot-switched] [data-static-gate] .gate-invite,
-html[data-boot-switched] [data-static-gate] .gate-controls-in,
-html[data-boot-switched] [data-static-gate] .gate-glint::before {
-  animation: none;
+/* Returning visits or #section links skip the closed doors immediately before paint */
+html[data-boot-skip] [data-static-gate] {
+  display: none !important;
 }
 /* "Dear …" only on a personal link */
 [data-static-gate] [data-gate-guest] {
   display: none;
 }
 html[data-boot-guest] [data-static-gate] [data-gate-guest] {
-  display: contents;
+  display: block;
 }
-/* …and in its place, the family who invite */
 html[data-boot-guest] [data-static-gate] [data-gate-family] {
   display: none;
-}
-[data-static-gate] [data-guest-name]::before {
-  content: var(--boot-guest, '');
 }
 /* Tapped before the page was ready: the button shows that the invitation is on its way */
 html[data-boot-pending] {

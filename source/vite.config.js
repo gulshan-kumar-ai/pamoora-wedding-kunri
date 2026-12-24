@@ -8,12 +8,6 @@ import { wedding } from './src/config/wedding.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-/**
- * Writes <title>, description and OpenGraph / Twitter tags into the page itself (WhatsApp reads them
- * without running any script), from wedding.linkPreview.
- * Crawlers need absolute image URLs: they come from wedding.siteUrl
- * (a VITE_SITE_URL environment variable overrides it).
- */
 function socialMeta(mode) {
   const env = loadEnv(mode, process.cwd(), '');
   const site = (env.VITE_SITE_URL || wedding.siteUrl || '').replace(/\/+$/, '');
@@ -55,57 +49,21 @@ function socialMeta(mode) {
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 
-/** [start, end] of the element whose opening tag holds `marker` (nested elements of the same tag included). */
-function elementRange(html, marker, tag) {
-  const at = html.indexOf(marker);
-  if (at < 0) throw new Error(`static gate: ${marker} not found`);
-  const start = html.lastIndexOf(`<${tag}`, at);
-  const tags = new RegExp(`<${tag}[\\s>]|</${tag}>`, 'g');
-  tags.lastIndex = start;
-  let depth = 0;
-  for (let m = tags.exec(html); m; m = tags.exec(html)) {
-    depth += m[0].startsWith('</') ? -1 : 1;
-    if (depth === 0) return [start, m.index + m[0].length];
-  }
-  throw new Error(`static gate: ${marker} has no end`);
-}
-
-/** Gives every id in `markup` a suffix (and the references to it), so the language copies don't share ids. */
-function suffixIds(markup, suffix) {
-  const ids = new Set([...markup.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
-  let out = markup;
-  for (const id of ids) {
-    const to = `${id}-${suffix}`;
-    out = out
-      .split(` id="${id}"`).join(` id="${to}"`)
-      .split(`url(#${id})`).join(`url(#${to})`)
-      .split(`href="#${id}"`).join(`href="#${to}"`)
-      .split(`aria-labelledby="${id}"`).join(`aria-labelledby="${to}"`);
-  }
-  return out;
-}
-
 /**
- * The opening doors written into the page, so the names and "Open the Invitation" show as soon as the
- * first part of the page arrives, before its script (about half a megabyte) has loaded:
- *  · the doors are drawn at build time (src/boot/staticGate.jsx) and put in #root: the doors and toran
- *    once, the words (the greeting card) once per language;
- *  · src/boot/gate-boot.js, at the top of the page, shows the guest's language, greets them by name on
- *    a personal link, and keeps a tap until the page is ready to carry it out (OpeningGate);
- *  · the page's script moves to the end of <body>, so it no longer holds up the doors.
- * React then draws the same doors in their place.
+ * Renders the opening doors ONCE into index.html (with a tiny JSON dictionary for ur/sd labels)
+ * so the envelope appears immediately before JS loads and React hydrateRoot adopts the existing DOM
+ * without tearing it down or rendering it twice.
  */
 function staticGate() {
   return {
     name: 'static-gate',
     apply: 'build',
-    enforce: 'post', // after vite-plugin-singlefile has put the script into the page
+    enforce: 'post',
     async generateBundle(_, bundle) {
       const page = bundle['index.html'];
       if (!page || page.type !== 'asset') return;
       let html = String(page.source);
 
-      // Draw the doors in every language
       const outfile = here('./node_modules/.cache/static-gate/staticGate.mjs');
       await esbuild({
         entryPoints: [here('./src/boot/staticGate.jsx')],
@@ -117,35 +75,28 @@ function staticGate() {
         packages: 'external',
         logLevel: 'warning',
       });
-      const { renderStaticGates } = await import(`${pathToFileURL(outfile).href}?t=${Date.now()}`);
-      const gates = renderStaticGates();
-      const copies = (marker, tag) =>
-        gates
-          .map(({ code, html: g }) => {
-            const [a, b] = elementRange(g, marker, tag);
-            return `<div data-static-lang="${code}">${suffixIds(g.slice(a, b), code)}</div>`;
-          })
-          .join('');
-      const base = gates.find((g) => g.code === 'en').html;
-      const [cardStart, cardEnd] = elementRange(base, 'data-gate-card=""', 'div');
-      const gate = (base.slice(0, cardStart) + copies('data-gate-card=""', 'div') + base.slice(cardEnd))
-        .replace('<div role="dialog"', '<div data-static-gate="" role="dialog"')
-        .replace('aria-labelledby="gate-title"', 'aria-labelledby="gate-title-en"');
+      const { renderStaticGate, getGateI18n } = await import(`${pathToFileURL(outfile).href}?t=${Date.now()}`);
+      const gate = renderStaticGate();
+      const i18nJson = JSON.stringify(getGateI18n()).replace(/</g, '\\u003c');
 
       const splash = '<div id="root"><div class="boot" aria-hidden="true"><div class="boot-om">ॐ</div></div></div>';
       if (!html.includes(splash)) throw new Error('static gate: #root splash not found in index.html');
-      html = html.replace(splash, () => `<div id="root">${gate}<script>window.__gateFill && window.__gateFill();</script></div>`);
+      html = html.replace(
+        splash,
+        () => `<div id="root">${gate}</div>\n<script>window.__GATE_I18N=${i18nJson};window.__gateFill&&window.__gateFill();</script>`,
+      );
+
       const css = readFileSync(here('./src/boot/gate-boot.css'), 'utf8');
       const js = readFileSync(here('./src/boot/gate-boot.js'), 'utf8');
       html = html.replace('</head>', () => `<style>\n${css}</style>\n<script>\n${js}</script>\n</head>`);
 
-      // The page's script after the doors
-      const start = html.indexOf('<script type="module"');
-      if (start < 0) throw new Error('static gate: module script not found');
-      const end = html.indexOf('</script>', start) + '</script>'.length;
-      const script = html.slice(start, end);
-      html = html.slice(0, start) + html.slice(end);
-      html = html.replace('</body>', () => `${script}\n</body>`);
+      // Move module script tag(s) to the end of <body> so they never hold up the first paint of the envelope
+      const modScriptRe = /<script type="module"[^>]*>[\s\S]*?<\/script>/g;
+      const scripts = html.match(modScriptRe);
+      if (scripts && scripts.length) {
+        html = html.replace(modScriptRe, '');
+        html = html.replace('</body>', () => `${scripts.join('\n')}\n</body>`);
+      }
 
       page.source = html;
     },
@@ -153,7 +104,6 @@ function staticGate() {
 }
 
 export default defineConfig(({ mode }) => {
-  // `npm run standalone`: one self-contained HTML file that opens with a double-click (no server needed)
   if (mode === 'standalone') {
     return {
       base: './',
@@ -161,8 +111,6 @@ export default defineConfig(({ mode }) => {
       build: { outDir: 'dist-standalone', assetsInlineLimit: 100000000 },
     };
   }
-  // `vite build --mode rk`: the Radha-Krishna card's own page (rk-invite/index.html), also as one
-  // self-contained file. Its pictures are copied beside it by scripts/release.mjs.
   if (mode === 'rk') {
     return {
       base: './',
@@ -171,16 +119,13 @@ export default defineConfig(({ mode }) => {
       build: { outDir: 'dist-rk', assetsInlineLimit: 100000000, rollupOptions: { input: 'rk-invite/index.html' } },
     };
   }
-  // `vite build --mode chowk3d`: the village page's 3D Om Chowk (src/village3d/), with three.js, as one
-  // file of its own. scripts/release.mjs puts it at art/village/chowk3d.js; the card fetches it only
-  // when the village page is near, so the card itself stays light.
   if (mode === 'chowk3d') {
     return {
       publicDir: false,
       build: {
         outDir: 'dist-chowk3d',
         target: 'es2020',
-        chunkSizeWarningLimit: 600, // three.js, on its own and fetched late
+        chunkSizeWarningLimit: 600,
         rollupOptions: {
           input: 'src/village3d/chowk3d.js',
           preserveEntrySignatures: 'strict',
@@ -189,5 +134,19 @@ export default defineConfig(({ mode }) => {
       },
     };
   }
-  return { base: './', plugins: [react(), socialMeta(mode), staticGate()] };
+  return {
+    base: './',
+    plugins: [react(), socialMeta(mode), staticGate()],
+    build: {
+      outDir: 'dist',
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/framer-motion')) return 'motion';
+            if (id.includes('node_modules/lenis')) return 'lenis';
+          },
+        },
+      },
+    },
+  };
 });
