@@ -121,16 +121,16 @@ function CouplePage({ couple, index, active, slideDir }) {
       inert={active ? undefined : ''}
       tabIndex={active ? 0 : -1}
       style={{ '--slide-x': `${slideDir * 8}px` }}
-      className={`album-paper relative flex flex-col justify-center px-4 pb-5 pt-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-royal-gold sm:px-10 sm:pb-7 sm:pt-8 lg:px-12 [grid-area:1/1] ${
+      className={`album-paper relative flex flex-col justify-center px-5 pb-6 pt-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-royal-gold sm:px-10 sm:pb-7 sm:pt-8 lg:px-12 [grid-area:1/1] ${
         active ? 'tab-panel-active pointer-events-auto relative z-10 opacity-100' : 'pointer-events-none z-0 opacity-0'
       }`}
     >
       <div className="pointer-events-none absolute inset-2.5 sm:inset-3.5" aria-hidden="true">
-        <FiligreeCorners className="h-7 w-7 sm:h-10 sm:w-10" />
+        <FiligreeCorners className="h-6 w-6 sm:h-10 sm:w-10" />
       </div>
 
-      <div className="relative grid items-center gap-y-4 sm:gap-y-6 lg:grid-cols-[1fr_1.22fr_1fr] lg:gap-x-8 xl:gap-x-12">
-        <div className="mx-auto grid w-full max-w-[34rem] grid-cols-2 items-start gap-x-3 sm:gap-x-8 lg:contents">
+      <div className="relative grid items-center gap-y-3 sm:gap-y-6 lg:grid-cols-[1fr_1.22fr_1fr] lg:gap-x-8 xl:gap-x-12">
+        <div className="mx-auto grid w-full max-w-[18.5rem] grid-cols-2 items-start gap-x-4 sm:max-w-[34rem] sm:gap-x-8 lg:contents">
           <ArchPortrait
             name={groomFull(couple)}
             title={couple.groomTitle}
@@ -154,24 +154,24 @@ function CouplePage({ couple, index, active, slideDir }) {
         </div>
 
         <div className="text-center lg:order-2">
-          <p className="album-label font-sans text-[12px] font-semibold uppercase tracking-[0.26em] text-royal-gold-deep">
+          <p className="album-label font-sans text-[10.5px] font-semibold uppercase tracking-[0.2em] text-royal-gold-deep sm:text-[12px] sm:tracking-[0.26em]">
             {couple.tagline}
           </p>
-          <h3 dir="ltr" className="mt-2.5 flex flex-wrap items-baseline justify-center gap-x-3 font-display font-semibold leading-none lg:mt-3.5 lg:flex-col lg:items-center lg:gap-y-1 text-royal-burgundy">
-            <span className="text-[clamp(2.1rem,8.5vw,2.85rem)] lg:text-[clamp(2.85rem,4.1vw,3.6rem)]">
+          <h3 dir="ltr" className="mt-1.5 flex flex-wrap items-baseline justify-center gap-x-2 font-display font-semibold leading-none text-royal-burgundy sm:mt-2.5 sm:gap-x-3 lg:mt-3.5 lg:flex-col lg:items-center lg:gap-y-1">
+            <span className="text-[clamp(1.6rem,6.6vw,2.15rem)] sm:text-[clamp(2.1rem,6vw,2.85rem)] lg:text-[clamp(2.85rem,4.1vw,3.6rem)]">
               {couple.groom}
             </span>
-            <span className="flex items-center gap-3 text-[clamp(1.95rem,8vw,2.6rem)] lg:text-[3.1rem]">
+            <span className="flex items-center gap-2 text-[clamp(1.45rem,6vw,1.95rem)] sm:gap-3 sm:text-[clamp(1.95rem,5.5vw,2.6rem)] lg:text-[3.1rem]">
               <span className="hidden h-px w-12 bg-gradient-to-r from-transparent to-royal-gold lg:block" aria-hidden="true" />
-              <span className="royal-foil px-1 font-normal italic">&amp;</span>
+              <span className="royal-foil px-0.5 font-normal italic sm:px-1">&amp;</span>
               <span className="hidden h-px w-12 bg-gradient-to-l from-transparent to-royal-gold lg:block" aria-hidden="true" />
             </span>
-            <span className="text-[clamp(2.1rem,8.5vw,2.85rem)] lg:text-[clamp(2.85rem,4.1vw,3.6rem)]">
+            <span className="text-[clamp(1.6rem,6.6vw,2.15rem)] sm:text-[clamp(2.1rem,6vw,2.85rem)] lg:text-[clamp(2.85rem,4.1vw,3.6rem)]">
               {couple.bride}
             </span>
           </h3>
-          <Ornament className="mx-auto mt-3 h-3 w-44 sm:mt-3.5 sm:w-52" />
-          <p className="mx-auto mt-3 max-w-md font-display text-[1.16rem] leading-relaxed text-charcoal sm:mt-4 sm:text-[1.22rem]">
+          <Ornament className="mx-auto mt-2 h-2.5 w-36 sm:mt-3.5 sm:h-3 sm:w-52" />
+          <p className="mx-auto mt-2 max-w-[20.5rem] text-pretty font-display text-[0.98rem] leading-[1.52] text-charcoal sm:mt-4 sm:max-w-md sm:text-[1.22rem] sm:leading-relaxed">
             {couple.story}
           </p>
         </div>

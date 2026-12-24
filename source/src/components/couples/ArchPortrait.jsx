@@ -235,21 +235,21 @@ const L_MONO = layer(-7, { y: 16 });
 const L_FRAME = layer(0, { rotateX: 12 });
 
 const Caption = ({ title, name, role }) => (
-  <figcaption className="album-caption mt-3 text-center sm:mt-4">
+  <figcaption className="album-caption mt-2 text-center sm:mt-4">
     {title && (
-      <span dir="ltr" className="flex items-center justify-center gap-2 font-caps text-[13px] font-semibold tracking-[0.18em] text-royal-gold-deep sm:text-sm">
-        <span className="h-px w-4 bg-gradient-to-r from-transparent to-royal-gold sm:w-6" aria-hidden="true" />
+      <span dir="ltr" className="flex items-center justify-center gap-1.5 font-caps text-[11px] font-semibold tracking-[0.15em] text-royal-gold-deep sm:gap-2 sm:text-sm sm:tracking-[0.18em]">
+        <span className="h-px w-3 bg-gradient-to-r from-transparent to-royal-gold sm:w-6" aria-hidden="true" />
         {title}
-        <span className="h-px w-4 bg-gradient-to-l from-transparent to-royal-gold sm:w-6" aria-hidden="true" />
+        <span className="h-px w-3 bg-gradient-to-l from-transparent to-royal-gold sm:w-6" aria-hidden="true" />
       </span>
     )}
     <span
       dir="ltr"
-      className="mt-1 block text-balance font-display text-[clamp(1.12rem,4.4vw,1.75rem)] font-semibold leading-tight text-royal-burgundy lg:text-[clamp(1.25rem,1.85vw,1.75rem)]"
+      className="mt-0.5 block font-display text-[clamp(0.95rem,4.1vw,1.22rem)] font-semibold leading-tight text-royal-burgundy min-[360px]:whitespace-nowrap sm:mt-1 sm:text-[clamp(1.2rem,2.4vw,1.5rem)] lg:text-[clamp(1.25rem,1.85vw,1.75rem)] lg:whitespace-normal"
     >
       {name}
     </span>
-    <span className="album-label mt-1.5 block font-sans text-[12px] font-semibold uppercase tracking-[0.22em] text-royal-gold-deep">{role}</span>
+    <span className="album-label mt-1 block font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-royal-gold-deep sm:mt-1.5 sm:text-[12px] sm:tracking-[0.22em]">{role}</span>
   </figcaption>
 );
 

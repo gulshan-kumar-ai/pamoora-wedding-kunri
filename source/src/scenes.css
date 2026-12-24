@@ -1510,13 +1510,20 @@ html[dir='rtl'] .dio-plaque-kunri .dio-plaque-town {
 }
 
 /* The portraits: a soft shadow under each frame, and the light that runs once round its gold */
+/* The portrait frames: proportional twin crests on mobile, generous frames from tablet up */
 .album-frame {
-  width: min(100%, 12.5rem);
-  filter: drop-shadow(0 10px 12px rgba(60, 18, 14, 0.26)) drop-shadow(0 2px 2px rgba(60, 18, 14, 0.22));
+  width: min(100%, 7.75rem);
+  filter: drop-shadow(0 8px 10px rgba(60, 18, 14, 0.24)) drop-shadow(0 2px 2px rgba(60, 18, 14, 0.2));
+}
+@media (max-width: 359px) {
+  .album-frame {
+    width: min(100%, 6.75rem);
+  }
 }
 @media (min-width: 640px) {
   .album-frame {
     width: min(100%, 14rem);
+    filter: drop-shadow(0 10px 12px rgba(60, 18, 14, 0.26)) drop-shadow(0 2px 2px rgba(60, 18, 14, 0.22));
   }
 }
 @media (min-width: 1024px) {
