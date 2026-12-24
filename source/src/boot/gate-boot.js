@@ -24,6 +24,17 @@
       }
     }
   }
+  function ensureRtlFonts(code) {
+    if (code !== 'ur' && code !== 'sd') return;
+    if (document.querySelector('link[data-rtl-fonts]')) return;
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = './fonts/rtl-fonts.css';
+    link.setAttribute('data-rtl-fonts', '');
+    document.head.appendChild(link);
+  }
+
+  ensureRtlFonts(lang);
   root.lang = lang;
   root.dir = lang === 'en' ? 'ltr' : 'rtl';
 
@@ -55,12 +66,20 @@
 
   if (seen && !forceIntro) {
     root.setAttribute('data-boot-skip', '');
+    if (window.__FULL_CSS) {
+      var fl = document.createElement('link');
+      fl.rel = 'stylesheet';
+      fl.href = window.__FULL_CSS;
+      fl.setAttribute('data-full-css', '');
+      document.head.appendChild(fl);
+    }
   } else if (guest) {
     root.setAttribute('data-boot-guest', '');
   }
 
   function applyGateText(code) {
     lang = code;
+    ensureRtlFonts(code);
     root.lang = code;
     root.dir = code === 'en' ? 'ltr' : 'rtl';
     var gate = document.querySelector('[data-static-gate]');

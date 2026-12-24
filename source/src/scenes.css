@@ -10,178 +10,165 @@ html.lenis body {
   overflow: hidden;
 }
 
-@layer components {
-  /* One "art unit" = 1px of the 1440 × 900 artboard, after `slice` scaling.
-     Lets HTML overlays line up exactly with points inside the SVG art layers. */
-  .stage {
-    --u: max(100vw / 1440, 100svh / 900);
-  }
 
-  .text-halo {
-    text-shadow:
-      0 0 18px rgba(253, 248, 240, 0.9),
-      0 0 2px rgba(253, 248, 240, 0.9);
-  }
 
-  /* ─── The hero: a royal palace entrance ─── */
+/* ─── Stage & Hero composition layers (restored from approved styles) ─── */
+.stage {
+  --u: max(100vw / 1440, 100svh / 900);
+}
 
-  /* Lamplight on the words: a warm, close glow (not a white wash) that lifts the names off the stone */
-  .royal-halo {
-    text-shadow:
-      0 0 1px rgba(255, 249, 236, 0.95),
-      0 0 10px rgba(255, 243, 222, 0.85),
-      0 0 26px rgba(255, 233, 196, 0.55);
-  }
+.text-halo {
+  text-shadow:
+    0 0 18px rgba(253, 248, 240, 0.9),
+    0 0 2px rgba(253, 248, 240, 0.9);
+}
 
-  /* Antique gold leaf for the title, deep enough at its edges to read on warm stone */
-  .royal-foil {
-    background:
-      linear-gradient(100deg, transparent 38%, rgba(255, 244, 205, 0.95) 50%, transparent 62%) no-repeat,
-      linear-gradient(180deg, #a5823c 0%, #8a6a2a 46%, #6e5020 54%, #94733a 100%);
-    background-size: 300% 100%, 100% 100%;
-    background-position: 160% 0, 0 0;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
+.royal-halo {
+  text-shadow:
+    0 0 1px rgba(255, 249, 236, 0.95),
+    0 0 10px rgba(255, 243, 222, 0.85),
+    0 0 26px rgba(255, 233, 196, 0.55);
+}
 
-  /* A soft pool of light behind a line of gold-leaf type (which can carry no text-shadow of its own),
-     so it reads cleanly wherever the palace's carving falls behind it */
-  .royal-backlight {
-    position: relative;
-    isolation: isolate;
-  }
+.royal-foil {
+  background:
+    linear-gradient(100deg, transparent 38%, rgba(255, 244, 205, 0.95) 50%, transparent 62%) no-repeat,
+    linear-gradient(180deg, #a5823c 0%, #8a6a2a 46%, #6e5020 54%, #94733a 100%);
+  background-size: 300% 100%, 100% 100%;
+  background-position: 160% 0, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
-  .royal-backlight::before {
-    content: '';
-    position: absolute;
-    inset: -0.9em -1.4em;
-    z-index: -1;
-    pointer-events: none;
-    background: radial-gradient(closest-side, rgba(255, 246, 228, 0.82), rgba(255, 242, 220, 0.5) 55%, rgba(255, 240, 214, 0));
-  }
+.royal-backlight {
+  position: relative;
+  isolation: isolate;
+}
 
-  /* Once the words have risen, one slow gleam of light across the gold (and none with reduced motion) */
-  .royal-foil-gleam {
-    animation: royal-gleam 3.2s cubic-bezier(0.45, 0, 0.25, 1) 1.6s both;
-  }
+.royal-backlight::before {
+  content: '';
+  position: absolute;
+  inset: -0.9em -1.4em;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 246, 228, 0.82), rgba(255, 242, 220, 0.5) 55%, rgba(255, 240, 214, 0));
+}
 
-  /* The small ivory-and-gold panel with the dates and places: card stock with a gilded double rule */
-  .royal-panel {
-    border: 1px solid rgba(184, 149, 82, 0.78);
-    border-radius: 6px;
-    background:
-      radial-gradient(120% 90% at 50% 0%, rgba(255, 252, 244, 0.6), transparent 70%),
-      linear-gradient(180deg, rgba(252, 246, 233, 0.93) 0%, rgba(244, 232, 208, 0.9) 100%);
-    box-shadow:
-      inset 0 0 0 3px rgba(252, 246, 233, 0.85),
-      inset 0 0 0 4px rgba(184, 149, 82, 0.42),
-      0 1px 0 rgba(255, 250, 238, 0.7),
-      0 12px 30px -14px rgba(87, 26, 28, 0.45),
-      0 3px 10px -2px rgba(87, 26, 28, 0.14);
-  }
+.royal-foil-gleam {
+  animation: royal-gleam 3.2s cubic-bezier(0.45, 0, 0.25, 1) 1.6s both;
+}
 
-  /* The golden light around the title, breathing very slowly */
-  .royal-title-glow {
-    background:
-      radial-gradient(ellipse 48% 44% at 50% 50%, rgba(255, 246, 226, 0.3) 0%, rgba(255, 240, 212, 0.16) 48%, rgba(255, 236, 200, 0) 100%),
-      radial-gradient(ellipse 62% 56% at 50% 52%, rgba(246, 206, 138, 0.18) 0%, rgba(246, 206, 138, 0) 100%);
-  }
+.royal-panel {
+  border: 1px solid rgba(184, 149, 82, 0.78);
+  border-radius: 6px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 252, 244, 0.6), transparent 70%),
+    linear-gradient(180deg, rgba(252, 246, 233, 0.93) 0%, rgba(244, 232, 208, 0.9) 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(252, 246, 233, 0.85),
+    inset 0 0 0 4px rgba(184, 149, 82, 0.42),
+    0 1px 0 rgba(255, 250, 238, 0.7),
+    0 12px 30px -14px rgba(87, 26, 28, 0.45),
+    0 3px 10px -2px rgba(87, 26, 28, 0.14);
+}
 
-  /* Approved temple-entrance warm ivory, champagne and soft peach backdrop */
-  .hero-ivory-bg {
-    background:
-      radial-gradient(ellipse 88% 40% at 50% 39%, rgba(255, 247, 232, 0.94) 0%, rgba(255, 240, 216, 0) 76%),
-      radial-gradient(ellipse 56% 28% at 12% 4%, rgba(246, 212, 173, 0.72) 0%, transparent 72%),
-      radial-gradient(ellipse 56% 28% at 88% 4%, rgba(246, 212, 173, 0.72) 0%, transparent 72%),
-      linear-gradient(180deg, #F8D8B5 0%, #FCE6CA 16%, #FFF0D8 37%, #FDE9CE 55%, #F7DBB8 100%);
-  }
+.royal-title-glow {
+  background:
+    radial-gradient(ellipse 48% 44% at 50% 50%, rgba(255, 246, 226, 0.3) 0%, rgba(255, 240, 212, 0.16) 48%, rgba(255, 236, 200, 0) 100%),
+    radial-gradient(ellipse 62% 56% at 50% 52%, rgba(246, 206, 138, 0.18) 0%, rgba(246, 206, 138, 0) 100%);
+}
 
-  /* The words of the first screen: one set of sizes per kind of screen, shared by both couples */
+/* Approved temple-entrance warm ivory, champagne and soft peach backdrop */
+.hero-ivory-bg {
+  background:
+    radial-gradient(ellipse 88% 40% at 50% 39%, rgba(255, 247, 232, 0.94) 0%, rgba(255, 240, 216, 0) 76%),
+    radial-gradient(ellipse 56% 28% at 12% 4%, rgba(246, 212, 173, 0.72) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 28% at 88% 4%, rgba(246, 212, 173, 0.72) 0%, transparent 72%),
+    linear-gradient(180deg, #F8D8B5 0%, #FCE6CA 16%, #FFF0D8 37%, #FDE9CE 55%, #F7DBB8 100%);
+}
+
+/* The words of the first screen: one set of sizes per kind of screen, shared by both couples */
+.hero-type {
+  --hero-gap: clamp(3px, 1.25svh, 12px);
+  --hero-name: clamp(0.82rem, min(4.5vw, 2.45svh), 1.32rem);
+  --hero-mantra: clamp(1.14rem, min(5vw, 2.72svh), 1.5rem);
+  --hero-date: clamp(0.8rem, min(3.7vw, 1.92svh), 1.04rem);
+}
+@media (min-width: 640px) and (min-height: 501px) {
   .hero-type {
-    --hero-gap: clamp(3px, 1.25svh, 12px); /* between mantra, names, lotus and date */
-    --hero-name: clamp(0.82rem, min(4.5vw, 2.45svh), 1.32rem);
-    --hero-mantra: clamp(1.14rem, min(5vw, 2.72svh), 1.5rem);
-    --hero-date: clamp(0.8rem, min(3.7vw, 1.92svh), 1.04rem);
+    --hero-name: clamp(1.38rem, min(3.3vw, 2.75svh), 1.95rem);
+    --hero-mantra: clamp(1.4rem, min(3vw, 2.5svh), 1.75rem);
+    --hero-date: clamp(0.94rem, min(2.05vw, 1.72svh), 1.16rem);
   }
-  @media (min-width: 640px) and (min-height: 501px) {
-    .hero-type {
-      --hero-name: clamp(1.38rem, min(3.3vw, 2.75svh), 1.95rem);
-      --hero-mantra: clamp(1.4rem, min(3vw, 2.5svh), 1.75rem);
-      --hero-date: clamp(0.94rem, min(2.05vw, 1.72svh), 1.16rem);
-    }
+}
+@media (min-width: 900px) and (min-height: 501px) and (orientation: landscape) {
+  .hero-type {
+    --hero-name: clamp(2.15rem, min(2.75vw, 4.35svh), 3rem);
+    --hero-mantra: clamp(1.42rem, min(1.8vw, 2.55svh), 1.92rem);
+    --hero-date: clamp(1.08rem, min(1.36vw, 2.08svh), 1.42rem);
   }
-  @media (min-width: 900px) and (min-height: 501px) and (orientation: landscape) {
-    .hero-type {
-      --hero-name: clamp(2.15rem, min(2.75vw, 4.35svh), 3rem);
-      --hero-mantra: clamp(1.42rem, min(1.8vw, 2.55svh), 1.92rem);
-      --hero-date: clamp(1.08rem, min(1.36vw, 2.08svh), 1.42rem);
-    }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero-type {
+    --hero-name: clamp(0.78rem, 3.6svh, 1.08rem);
+    --hero-mantra: 1.12rem;
+    --hero-date: 0.78rem;
   }
-  @media (orientation: landscape) and (max-height: 500px) {
-    .hero-type {
-      --hero-name: clamp(0.78rem, 3.6svh, 1.08rem);
-      --hero-mantra: 1.12rem;
-      --hero-date: 0.78rem;
-    }
-  }
+}
 
-  /* Golden light that slowly swells and fades behind Ganesh Ji */
-  .hero-ganesha-light {
-    position: absolute;
-    translate: -50% -50%;
-    pointer-events: none;
-    background: radial-gradient(
-      closest-side,
-      rgba(255, 214, 112, 0.5) 0%,
-      rgba(255, 204, 100, 0.24) 48%,
-      rgba(255, 214, 130, 0) 100%
-    );
-  }
+/* Golden light that slowly swells and fades behind Ganesh Ji */
+.hero-ganesha-light {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 214, 112, 0.5) 0%,
+    rgba(255, 204, 100, 0.24) 48%,
+    rgba(255, 214, 130, 0) 100%
+  );
+}
 
-  /* Restrained diffuse radial warmth behind Ganesh Ji (no sharp circular border) */
-  .hero-ganesha-glow {
-    background: radial-gradient(
-      ellipse 70% 66% at 50% 50%,
-      rgba(255, 248, 232, 0.54) 0%,
-      rgba(252, 226, 176, 0.18) 44%,
-      rgba(246, 190, 88, 0.05) 62%,
-      rgba(255, 240, 216, 0) 76%
-    );
-  }
+/* Restrained diffuse radial warmth behind Ganesh Ji */
+.hero-ganesha-glow {
+  background: radial-gradient(
+    ellipse 70% 66% at 50% 50%,
+    rgba(255, 248, 232, 0.54) 0%,
+    rgba(252, 226, 176, 0.18) 44%,
+    rgba(246, 190, 88, 0.05) 62%,
+    rgba(255, 240, 216, 0) 76%
+  );
+}
 
-  /* Subtle warm sandstone extension for wide desktop courtyard edges */
-  .hero-courtyard-extend {
-    background: linear-gradient(
-      180deg,
-      rgba(247, 219, 184, 0) 0%,
-      rgba(235, 190, 140, 0.35) 38%,
-      rgba(222, 168, 114, 0.72) 72%,
-      rgba(210, 152, 98, 0.9) 100%
-    );
-  }
+/* Subtle warm sandstone extension for wide desktop courtyard edges */
+.hero-courtyard-extend {
+  background: linear-gradient(
+    180deg,
+    rgba(247, 219, 184, 0) 0%,
+    rgba(235, 190, 140, 0.35) 38%,
+    rgba(222, 168, 114, 0.72) 72%,
+    rgba(210, 152, 98, 0.9) 100%
+  );
+}
 
-  /* Under a mouse, each layer of the palace drifts against the pointer by its depth (HeroScene sets
-     the transforms); here they are eased, and kept on the GPU. Phones never move them. */
-  @media (hover: hover) and (pointer: fine) {
-    .hero-depth {
-      transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
-    }
+@media (hover: hover) and (pointer: fine) {
+  .hero-depth {
+    transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
   }
+}
 
-  /* A slow band of evening light passing over the palace stone */
-  .hero-sheen {
-    background: linear-gradient(
-      102deg,
-      transparent 30%,
-      rgba(255, 214, 150, 0.32) 44%,
-      rgba(255, 236, 196, 0.5) 50%,
-      rgba(255, 214, 150, 0.32) 56%,
-      transparent 70%
-    );
-    mix-blend-mode: soft-light;
-  }
+.hero-sheen {
+  background: linear-gradient(
+    102deg,
+    transparent 30%,
+    rgba(255, 214, 150, 0.32) 44%,
+    rgba(255, 236, 196, 0.5) 50%,
+    rgba(255, 214, 150, 0.32) 56%,
+    transparent 70%
+  );
+  mix-blend-mode: soft-light;
 }
 
 /* As the title appears, the gold rules draw outward from the medallion and the sathiyas follow */
@@ -220,64 +207,47 @@ html.lenis body {
   }
 }
 
-@layer components {
+/* The ceremony cards (EventsSection) */
+.event-card {
+  isolation: isolate;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(232, 163, 61, 0.13), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M13 7l6 6-6 6-6-6z' fill='none' stroke='%23C9A24B' stroke-opacity='.11' stroke-width='.8'/%3E%3Ccircle cx='0' cy='0' r='1' fill='%23C9A24B' fill-opacity='.16'/%3E%3Ccircle cx='26' cy='0' r='1' fill='%23C9A24B' fill-opacity='.16'/%3E%3Ccircle cx='0' cy='26' r='1' fill='%23C9A24B' fill-opacity='.16'/%3E%3Ccircle cx='26' cy='26' r='1' fill='%23C9A24B' fill-opacity='.16'/%3E%3C/svg%3E"),
+    linear-gradient(155deg, #7c1530 0%, #62102a 48%, #460b1d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(242, 227, 184, 0.14),
+    0 10px 24px -14px rgba(42, 15, 20, 0.7),
+    0 2px 6px rgba(42, 15, 20, 0.18);
+}
 
-  /* The ceremony cards (EventsSection): burgundy with a faint gold jaali, an antique-gold frame
-     (set on the element) and, under a mouse, a warm gold glow and one slow sheen across the card. */
-  .event-card {
-    isolation: isolate;
-    background:
-      radial-gradient(120% 70% at 50% 0%, rgba(232, 163, 61, 0.13), transparent 60%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M13 7l6 6-6 6-6-6z' fill='none' stroke='%23C9A24B' stroke-opacity='.11' stroke-width='.8'/%3E%3Ccircle cx='0' cy='0' r='1' fill='%23C9A24B' fill-opacity='.16'/%3E%3Ccircle cx='26' cy='0' r='1' fill='%23C9A24B' fill-opacity='.16'/%3E%3Ccircle cx='0' cy='26' r='1' fill='%23C9A24B' fill-opacity='.16'/%3E%3Ccircle cx='26' cy='26' r='1' fill='%23C9A24B' fill-opacity='.16'/%3E%3C/svg%3E"),
-      linear-gradient(155deg, #7c1530 0%, #62102a 48%, #460b1d 100%);
+.event-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(246, 230, 166, 0.09) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 130% 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .event-card:hover {
     box-shadow:
-      inset 0 1px 0 rgba(242, 227, 184, 0.14),
-      0 10px 24px -14px rgba(42, 15, 20, 0.7),
-      0 2px 6px rgba(42, 15, 20, 0.18);
+      inset 0 1px 0 rgba(242, 227, 184, 0.2),
+      0 0 0 1px rgba(226, 202, 130, 0.35),
+      0 0 22px -4px rgba(212, 175, 55, 0.35),
+      0 22px 40px -18px rgba(42, 15, 20, 0.8);
   }
 
-  .event-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    background: linear-gradient(105deg, transparent 35%, rgba(246, 230, 166, 0.09) 50%, transparent 65%) no-repeat;
-    background-size: 250% 100%;
-    background-position: 130% 0;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .event-card:hover {
-      box-shadow:
-        inset 0 1px 0 rgba(242, 227, 184, 0.2),
-        0 0 0 1px rgba(226, 202, 130, 0.35),
-        0 0 22px -4px rgba(212, 175, 55, 0.35),
-        0 22px 40px -18px rgba(42, 15, 20, 0.8);
-    }
-
-    .event-card:hover::after {
-      background-position: -30% 0;
-      transition: background-position 1.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-  }
-
-  .gold-foil {
-    background: linear-gradient(
-      100deg,
-      #9c7a1e 0%,
-      #d4af37 22%,
-      #f6e6a6 42%,
-      #d4af37 58%,
-      #9c7a1e 80%,
-      #d4af37 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .event-card:hover::after {
+    background-position: -30% 0;
+    transition: background-position 1.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
+
+
 
 @media (max-width: 767px) {
   html {

@@ -72,8 +72,9 @@ export default function FinaleScene({ wedding }) {
 
   return (
     <section
+      id="finale"
       ref={ref}
-      className="stage relative flex min-h-[max(100svh,640px)] w-full flex-col overflow-hidden bg-[#1A0810]"
+      className="stage relative flex min-h-[max(100svh,640px)] scroll-mt-16 w-full flex-col overflow-hidden bg-[#1A0810]"
       aria-labelledby="finale-heading"
     >
       <ArtLayer image={f.sky} style={{ y: skyY }}>
@@ -107,7 +108,7 @@ export default function FinaleScene({ wedding }) {
         )}
       </motion.div>
 
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-between gap-3.5 px-4 pb-[max(3.5rem,calc(29vw*0.42+0.5rem))] pt-[max(3.9rem,6svh)] sm:gap-5 sm:pt-[max(3.25rem,4.5svh)] lg:pb-10 short:pb-6">
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-between gap-3.5 px-4 pb-[max(3.5rem,calc(29vw*0.42+0.5rem))] pt-[max(4.75rem,7.2svh)] sm:gap-5 sm:pt-[max(3.5rem,5svh)] lg:pb-10 short:pb-6">
         {/* Soft unified atmospheric backdrop behind center column (closest-side ensures zero visible box edge) */}
         <div
           aria-hidden="true"

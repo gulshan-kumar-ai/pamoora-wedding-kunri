@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
+import { isScrollLocked, lockScroll as setScrollLock, registerScrollController } from './scrollLock';
 
 let instance = null;
-let locked = false;
 // Starts Lenis's frame loop again (it rests while nothing scrolls)
 let wakeLenis = () => {};
+
+export const lockScroll = setScrollLock;
 
 /** Scroll to a y-position (px) using Lenis when active, native scroll otherwise. */
 export function scrollToY(y, duration = 1.0) {
@@ -68,15 +70,6 @@ export function landOnSection(id) {
 }
 
 /** Freeze page scrolling (used while the opening doors are closed). */
-export function lockScroll(lock) {
-  locked = lock;
-  document.documentElement.style.overflow = lock ? 'hidden' : '';
-  document.body.style.overflow = lock ? 'hidden' : '';
-  if (instance) {
-    if (lock) instance.stop();
-    else instance.start();
-  }
-}
 
 /**
  * Inertial smooth scrolling for the whole page.
@@ -98,7 +91,8 @@ export function useSmoothScroll() {
       touchMultiplier: 1.4,
     });
     instance = lenis;
-    if (locked) lenis.stop();
+    registerScrollController(lenis);
+    if (isScrollLocked()) lenis.stop();
 
     // Lenis needs a call on every frame while it eases the page, but only then: a loop that ran for
     // ever would have the browser prepare a frame 60 times a second for nothing. It wakes on the
@@ -124,6 +118,7 @@ export function useSmoothScroll() {
       cancelAnimationFrame(frame);
       window.removeEventListener('wheel', wake);
       wakeLenis = () => {};
+      registerScrollController(null);
       lenis.destroy();
       instance = null;
     };

@@ -8,8 +8,20 @@ import { useLanguage } from '../../i18n';
 import { useIntro } from '../../intro';
 
 /* Two pictures of the chowk in public/art/village/ (relative paths, so the card also works from disk) */
-const TOP = { webp: 'art/village/om-chowk-top.webp', fallback: 'art/village/om-chowk-top.png', width: 1240, height: 1122 };
-const FRONT = { webp: 'art/village/om-chowk.webp', fallback: 'art/village/om-chowk.png', width: 1240, height: 1015 };
+const TOP = {
+  webp: 'art/village/om-chowk-top.webp',
+  srcSet: 'art/village/om-chowk-top-640.webp 640w, art/village/om-chowk-top.webp 1240w',
+  fallback: 'art/village/om-chowk-top.png',
+  width: 1240,
+  height: 1122,
+};
+const FRONT = {
+  webp: 'art/village/om-chowk.webp',
+  srcSet: 'art/village/om-chowk-640.webp 640w, art/village/om-chowk.webp 1240w',
+  fallback: 'art/village/om-chowk.png',
+  width: 1240,
+  height: 1015,
+};
 
 /**
  * The 3D chowk (src/village3d/) is built as its own file, art/village/chowk3d.js, and fetched only
@@ -40,7 +52,11 @@ function flyBlocked() {
 function View({ image, alt, onError, lazy = true, shadow = true, className = '' }) {
   return (
     <picture>
-      <source srcSet={image.webp} type="image/webp" />
+      <source
+        srcSet={image.srcSet || image.webp}
+        sizes="(min-width: 768px) 680px, 92vw"
+        type="image/webp"
+      />
       <img
         src={image.fallback}
         alt={alt}
@@ -354,13 +370,12 @@ export default function VillageScene({ wedding }) {
               <Chowk3D sectionRef={ref} p={p} phone onReady={() => setReady(true)} onFail={onFail} />
             </div>
           )}
-          {!(fly && handedOver) && (
-            <PhonePictures
-              p={p}
-              alt={in3D ? '' : village.alt}
-              className={`transition-opacity duration-700 ${in3D ? 'pointer-events-none opacity-0' : ''}`}
-            />
+          {fly && !ready && (
+            <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
+              <OmMedallion className="w-28 opacity-40" />
+            </div>
           )}
+          {!fly && !handedOver && <PhonePictures p={p} alt={village.alt} />}
           {in3D && <span className="sr-only">{village.alt}</span>}
         </div>
       </section>

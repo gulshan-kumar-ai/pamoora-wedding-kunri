@@ -23,7 +23,7 @@ const SILL = 513;
 export const TRAVEL = 0.75;
 
 /** The pieces of the picture, side by side (each overlaps its neighbour by 10 units of the same paint). */
-export const CORE = { src: 'art/hero/courtyard-core.webp', x: 199, y: 0, width: 1340, height: WORLD_HEIGHT };
+export const CORE = { src: 'art/hero/courtyard-core.webp', mobileSrc: 'art/hero/courtyard-core-md.webp', x: 199, y: 0, width: 1340, height: WORLD_HEIGHT };
 export const WINGS = [
   { src: 'art/hero/courtyard-wing-left.webp', x: -1131, y: 0, width: 1340, height: WORLD_HEIGHT },
   { src: 'art/hero/courtyard-wing-right.webp', x: 1529, y: 0, width: 1340, height: WORLD_HEIGHT },
@@ -32,11 +32,13 @@ export const WINGS = [
 export const FOOT = { src: 'art/hero/courtyard-foot.webp', x: -131, y: 1140, width: 2000, height: 280 };
 const FOOT_END = 1418;
 /** The same paint at twice the detail, for the close view: the porch, and what stands inside it. */
-export const FRONT = { src: 'art/hero/temple-front.webp', x: 690, y: 100, width: 358, height: 490 };
+export const FRONT = { src: 'art/hero/temple-front.webp', mobileSrc: 'art/hero/temple-front-md.webp', x: 690, y: 100, width: 358, height: 490 };
 /** The doorway and its pillars once more, for the last steps, when they fill the screen. */
-export const DOORWAY = { src: 'art/hero/temple-door.webp', x: 720, y: 262, width: 298, height: 298 };
-export const ARCHES = { src: 'art/hero/doorway-arches.webp', x: 783, y: 272, width: 172, height: 244 };
+export const DOORWAY = { src: 'art/hero/temple-door.webp', mobileSrc: 'art/hero/temple-door-md.webp', x: 720, y: 262, width: 298, height: 298 };
+export const ARCHES = { src: 'art/hero/doorway-arches.webp', mobileSrc: 'art/hero/doorway-arches-md.webp', x: 783, y: 272, width: 172, height: 244 };
 export const SHRINE = { src: 'art/hero/doorway-shrine.webp', x: 818, y: 346, width: 102, height: 152 };
+
+export const pickSrc = (piece, small) => (small && piece.mobileSrc ? piece.mobileSrc : piece.src);
 const WORLD_WIDTH = 4000;
 
 /** Flames of the diyas along the carpet: [centre x, tip y, foot y] in art units. */

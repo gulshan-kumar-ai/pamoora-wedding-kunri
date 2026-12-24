@@ -3,17 +3,17 @@ import { motion, useSpring, useTransform } from 'framer-motion';
 import PetalRain from '../ui/PetalRain';
 import InvitationCard from '../invitation/InvitationCard';
 import { useAmbient } from '../../hooks/useAmbient';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useIsSmallScreen, useMediaQuery } from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n';
 import DiyaFlames from '../hero/art/DiyaFlames';
 import { AXIS, PASS, TRAVEL, UNROLL, WINGS_QUERY, clamp01, ramp } from '../hero/heroCamera';
 import { useWalk } from '../hero/useWalk';
-import { COURT, COURT_WIDE, PEACOCK_URN, PILLAR } from './court';
+import { COURT, COURT_WIDE, PEACOCK_URN, PEACOCK_URN_MD, PILLAR } from './court';
 
-const DOCK = 56; // the menu at the foot of the screen
+const DOCK = 82; // the menu at the foot of the screen
 
-/** The card's height, and where it hangs: centred above the dock, with at least 12 px of headroom. */
-function useCardPlace(ref, stageH) {
+/** The card's height, and where it hangs: centred between TopBar and the dock. */
+function useCardPlace(ref, stageH, isNarrow) {
   const [height, setHeight] = useState(0);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -25,7 +25,8 @@ function useCardPlace(ref, stageH) {
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
-  return { height, top: Math.max(12, Math.round((stageH - DOCK - height) / 2)) };
+  const topMin = isNarrow && stageH >= 680 ? 54 : 12;
+  return { height, top: Math.max(topMin, Math.round((stageH - DOCK + topMin - height) / 2)) };
 }
 
 /** The golden arch and its flowers, carried by two pillars where the screen is wide enough for them. */
@@ -78,12 +79,13 @@ export default function GardenCourtyardScene({ wedding }) {
   const animate = useAmbient(ref);
   const { camera, follow, reduceMotion } = useWalk(stageRef);
   const { W, H, L } = camera;
-  const card = useCardPlace(cardRef, H);
+  const isNarrow = useMediaQuery('(max-width: 639px)');
+  const small = useIsSmallScreen();
+  const card = useCardPlace(cardRef, H, isNarrow);
   const place = useRef(card);
   place.current = card;
   const wide = useMediaQuery(WINGS_QUERY);
   const landscape = useMediaQuery('(min-width: 900px) and (orientation: landscape)');
-  const isNarrow = useMediaQuery('(max-width: 639px)');
 
   // With motion reduced the court simply stands there while the temple fades
   const still = reduceMotion;
@@ -150,14 +152,20 @@ export default function GardenCourtyardScene({ wedding }) {
           aria-hidden="true"
         >
           <motion.div className="absolute inset-0 will-change-transform" style={{ transform: courtBox, transformOrigin: '0 0' }}>
-            <img src={court.src} alt="" draggable="false" className="absolute max-w-none select-none" style={at(court.x, court.y, court.width, court.height)} />
+            <img
+              src={small && court.mobileSrc ? court.mobileSrc : court.src}
+              alt=""
+              draggable="false"
+              className="absolute max-w-none select-none"
+              style={at(court.x, court.y, court.width, court.height)}
+            />
             <DiyaFlames place={at} animate={animate} />
             {birds.map((box, i) => (
               <div key={box.left} className="absolute" style={box}>
                 {!wide && (
                   <div className="absolute bottom-[-4%] left-[45%] h-[9%] w-[48%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(56,22,4,0.5)_0%,rgba(56,22,4,0.2)_50%,transparent_76%)]" style={i ? { left: '7%' } : undefined} />
                 )}
-                <img src={PEACOCK_URN} alt="" draggable="false" className={`relative h-full w-full select-none ${i ? '-scale-x-100' : ''}`} />
+                <img src={small ? PEACOCK_URN_MD : PEACOCK_URN} alt="" draggable="false" className={`relative h-full w-full select-none ${i ? '-scale-x-100' : ''}`} />
               </div>
             ))}
             <CourtFrame landscape={landscape} />

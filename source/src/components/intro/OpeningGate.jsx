@@ -3,7 +3,7 @@ import Ornament from '../ui/Ornament';
 import Toran from '../hero/art/Toran';
 import { GoldGradient } from '../ui/Marigold';
 import { GateCorner, GateLight, GateMotes, GateSeal, HangingStrings } from './GateDecor';
-import { lockScroll } from '../../hooks/useSmoothScroll';
+import { lockScroll } from '../../hooks/scrollLock';
 import { LanguageSwitcher, useLanguage } from '../../i18n';
 
 /*

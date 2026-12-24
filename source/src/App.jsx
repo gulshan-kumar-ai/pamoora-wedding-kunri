@@ -1,4 +1,4 @@
-import { Suspense, lazy, startTransition, useCallback, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import OpeningGate from './components/intro/OpeningGate';
 import { ARCHES, CORE, DOORWAY, FOOT, FRONT, SHRINE, WINGS, WINGS_QUERY, pickSrc } from './components/hero/heroCamera';
 import { wedding } from './config/wedding';
@@ -8,8 +8,28 @@ import { AudioProvider, useAudio } from './audio';
 import { getBoot, markOpened } from './guest';
 import { preloadPhotos } from './photos';
 
-const loadExperience = () => import('./InvitationExperience');
-const loadQuickDetails = () => import('./components/ui/QuickDetailsModal');
+function ensureFullCss() {
+  if (typeof window === 'undefined' || !window.__FULL_CSS) return Promise.resolve();
+  if (document.querySelector('link[data-full-css]')) return Promise.resolve();
+  return new Promise((resolve) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = window.__FULL_CSS;
+    link.setAttribute('data-full-css', '');
+    link.onload = resolve;
+    link.onerror = resolve;
+    document.head.appendChild(link);
+  });
+}
+
+const loadExperience = () => {
+  ensureFullCss();
+  return import('./InvitationExperience');
+};
+const loadQuickDetails = () => {
+  ensureFullCss();
+  return import('./components/ui/QuickDetailsModal');
+};
 
 const InvitationExperience = lazy(loadExperience);
 const QuickDetailsModal = lazy(loadQuickDetails);
@@ -56,6 +76,10 @@ function AppContent() {
   const pendingHash = useRef(boot.hash);
   const rsvpOpenerRef = useRef(null);
   const heroReadyRef = useRef(false);
+
+  useEffect(() => {
+    if (prepareHero) ensureFullCss();
+  }, [prepareHero]);
 
   const registerRsvpOpener = useCallback((fn) => {
     rsvpOpenerRef.current = fn;

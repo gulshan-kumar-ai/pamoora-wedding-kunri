@@ -76,6 +76,7 @@ export default function VenuesSection({ wedding }) {
   const { venues, events, timeZone } = wedding;
   const { t, language } = useLanguage();
   const [kunriVenueId, setKunriVenueId] = useState(VENUE_ORDER[0]);
+  const [mapLoadedFor, setMapLoadedFor] = useState(null);
   const [copied, setCopied] = useState(false);
   const sectionRef = useRef(null);
   const copyTimer = useRef(0);
@@ -202,18 +203,38 @@ export default function VenuesSection({ wedding }) {
             </div>
           </div>
 
-          {/* The selected venue's Google Map */}
-          <div className="venue-map relative min-h-[200px] border-y border-gold/50 sm:min-h-[260px] lg:min-h-0 lg:border-y-0 lg:border-s">
+          {/* The selected venue's Google Map (deferred until the guest asks to load it) */}
+          <div className="venue-map relative min-h-[220px] border-y border-gold/50 sm:min-h-[260px] lg:min-h-0 lg:border-y-0 lg:border-s">
             {venue.mapQuery ? (
-              <iframe
-                key={venue.id}
-                title={t('mapOf', { name: displayName })}
-                src={embedUrl(venue.mapQuery)}
-                className="absolute inset-0 h-full w-full"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-              />
+              mapLoadedFor === venue.id ? (
+                <iframe
+                  key={venue.id}
+                  title={t('mapOf', { name: displayName })}
+                  src={embedUrl(venue.mapQuery)}
+                  className="absolute inset-0 h-full w-full"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              ) : (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(rgba(212,175,55,0.22)_1px,transparent_1px)] bg-gold-pale/35 px-6 text-center [background-size:18px_18px]">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-gold/70 bg-ivory text-crimson shadow-sm">
+                    <PinIcon className="h-6 w-6" />
+                  </span>
+                  <div>
+                    <p className="font-display text-lg font-semibold text-crimson">{displayName}</p>
+                    <p className="mt-0.5 font-sans text-[13.5px] text-charcoal-soft">{venue.address}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMapLoadedFor(venue.id)}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-gold bg-ivory px-5 py-2 font-sans text-[13px] font-semibold text-crimson shadow-sm transition hover:bg-gold-pale/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-marigold"
+                  >
+                    <PinIcon className="h-4 w-4" />
+                    {t('showMap')}
+                  </button>
+                </div>
+              )
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[radial-gradient(rgba(212,175,55,0.28)_1px,transparent_1px)] bg-gold-pale/40 px-6 text-center [background-size:18px_18px]">
                 <PinIcon className="h-10 w-10 text-crimson/70" />

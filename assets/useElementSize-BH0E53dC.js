@@ -1,0 +1,1 @@
+import{r as n}from"./react-vendor-ebxS2RN4.js";function c(t){const[i,o]=n.useState({width:0,height:0});return n.useLayoutEffect(()=>{const e=t.current;if(!e)return;const s=()=>o({width:e.offsetWidth,height:e.offsetHeight});s();const r=new ResizeObserver(s);return r.observe(e),()=>r.disconnect()},[t]),i}export{c as u};

@@ -28,7 +28,11 @@ export default function TwinsPhoto({ alt, label }) {
           <span className="twins-pearls" aria-hidden="true" />
           <div className="twins-mat">
             <picture className="block">
-              <source srcSet={TWINS_PORTRAIT.webp} type="image/webp" />
+              <source
+                srcSet="photos/twins-grooms-640.webp 640w, photos/twins-grooms-960.webp 960w, photos/twins-grooms.webp 1254w"
+                sizes="(min-width: 640px) 464px, min(100vw, 384px)"
+                type="image/webp"
+              />
               <img
                 src={TWINS_PORTRAIT.fallback}
                 alt={alt}

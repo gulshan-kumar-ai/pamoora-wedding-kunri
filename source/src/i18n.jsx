@@ -16,6 +16,16 @@ function initialLanguage() {
   return preferred.find((l) => CODES.includes(l)) ?? 'en';
 }
 
+function ensureRtlFonts(code) {
+  if (code !== 'ur' && code !== 'sd') return;
+  if (typeof document === 'undefined' || document.querySelector('link[data-rtl-fonts]')) return;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = './fonts/rtl-fonts.css';
+  link.setAttribute('data-rtl-fonts', '');
+  document.head.appendChild(link);
+}
+
 const LanguageContext = createContext(null);
 
 /** `initial`: a fixed starting language (the doors drawn at build time); otherwise the guest's own. */
@@ -58,6 +68,7 @@ export function LanguageProvider({ children, initial }) {
     } catch {
       /* storage unavailable */
     }
+    ensureRtlFonts(language);
     document.documentElement.lang = language;
     document.documentElement.dir = meta.dir;
   }, [language, meta.dir]);
@@ -107,8 +118,9 @@ export function LanguageSwitcher({ tone = 'light', className = '' }) {
             aria-pressed={selected}
             suppressHydrationWarning
             onClick={() => setLanguage(code)}
+            style={code === 'en' ? undefined : { fontFamily: "'Noto Naskh Switcher', 'Noto Naskh Arabic', serif" }}
             className={`min-h-[44px] min-w-[3.75rem] rounded-full px-3.5 py-2 font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light ${
-              code === 'en' ? 'font-sans text-[13.5px]' : 'font-display text-[16px] leading-none'
+              code === 'en' ? 'font-sans text-[13.5px]' : 'text-[16px] leading-none'
             } ${
               selected
                 ? dark

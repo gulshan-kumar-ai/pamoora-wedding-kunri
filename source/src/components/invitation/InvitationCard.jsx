@@ -15,11 +15,10 @@ const reveal = {
 };
 
 const SHORT_SCREEN = '(orientation: landscape) and (max-height: 500px)';
-const reserveFor = (short) => (short ? 24 : 72);
-// Phones (portrait): never shrink the words below easy reading; a card taller than the screen is
-// simply scrolled. Larger screens (and phones on their side) may shrink further to show it whole.
 const PHONE = '(max-width: 639px) and (orientation: portrait)';
-const minFit = () => (window.matchMedia(PHONE).matches ? 0.9 : 0.62);
+const reserveFor = (short, phone) => (short ? 24 : phone ? 136 : 72);
+// Phones (portrait): keep readable while clearing TopBar + bottom QuickNav dock cleanly
+const minFit = () => (window.matchMedia(PHONE).matches ? 0.72 : 0.62);
 
 function useFitToScreen(ref, key) {
   useLayoutEffect(() => {
@@ -29,7 +28,8 @@ function useFitToScreen(ref, key) {
     const fit = () => {
       frame = 0;
       const short = window.matchMedia(SHORT_SCREEN).matches;
-      const avail = document.documentElement.clientHeight - reserveFor(short);
+      const phone = window.matchMedia(PHONE).matches;
+      const avail = document.documentElement.clientHeight - reserveFor(short, phone);
       const floor = minFit();
       let s = 1;
       el.style.setProperty('--fit', '1');
@@ -190,7 +190,7 @@ export default function InvitationCard({ wedding, open }) {
         <ScrollBanner
           open={open}
           sheenStyle={reduce || isCoarse ? undefined : { background: sheenBg }}
-          contentClassName="px-[max(30px,1.2em)] py-[max(40px,1.8em)] sm:px-[max(46px,2.2em)] sm:py-[max(50px,2.3em)] short:px-[max(40px,2em)] short:py-[max(36px,1.3em)]"
+          contentClassName="px-[max(26px,1.2em)] py-[max(30px,1.45em)] sm:px-[max(46px,2.2em)] sm:py-[max(50px,2.3em)] short:px-[max(40px,2em)] short:py-[max(36px,1.3em)]"
         >
 
           {/* Om watermark — subtly visible on the dark red */}

@@ -49,10 +49,108 @@ function socialMeta(mode) {
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 
+/** Split top-level CSS blocks (brace-depth aware, respects strings). */
+function splitCssBlocks(css) {
+  const blocks = [];
+  let i = 0;
+  let start = 0;
+  let depth = 0;
+  let quote = '';
+  while (i < css.length) {
+    const ch = css[i];
+    if (quote) {
+      if (ch === '\\') i += 1;
+      else if (ch === quote) quote = '';
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '{') {
+      depth += 1;
+    } else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        blocks.push(css.slice(start, i + 1));
+        start = i + 1;
+      }
+    } else if (ch === ';' && depth === 0) {
+      blocks.push(css.slice(start, i + 1));
+      start = i + 1;
+    }
+    i += 1;
+  }
+  return blocks;
+}
+
+/** Unescape a CSS class identifier (e.g. `sm\:px-8` or `w-\[10px\]` or `\32xl`). */
+function unescapeCssIdent(s) {
+  return s
+    .replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/\\(.)/g, '$1');
+}
+
+function extractCriticalGateCss(fullCss, gateHtml) {
+  const classSet = new Set();
+  for (const m of gateHtml.matchAll(/\bclass="([^"]*)"/g)) {
+    for (const token of m[1].split(/\s+/)) {
+      if (token) classSet.add(token);
+    }
+  }
+  // Classes toggled dynamically by OpeningGate / gate-boot.js on open or hover
+  for (const extra of ['opacity-0', 'opacity-100', 'pointer-events-none', 'pointer-events-auto', 'scale-100']) {
+    classSet.add(extra);
+  }
+
+  const keepSelector = (sel) => {
+    if (
+      /^(?:\*|html|body|:root|::selection|input|textarea|button|a|img|svg|canvas|video|h1|h2|h3|h4|p|\[data-|\[role=)/.test(sel.trim()) ||
+      /\.(?:gate-|gold-foil|amb|boot|nastaliq|font-)/.test(sel)
+    ) {
+      return true;
+    }
+    // Check leading or matched class tokens in selector against classSet
+    const clsMatches = sel.match(/\.(?:\\.|[a-zA-Z0-9_-])+/g);
+    if (!clsMatches) return true;
+    return clsMatches.some((raw) => classSet.has(unescapeCssIdent(raw.slice(1))));
+  };
+
+  const filterBlocks = (blocks) => {
+    const out = [];
+    for (const b of blocks) {
+      const trimmed = b.trim();
+      if (!trimmed || trimmed.startsWith('/*')) continue;
+      if (trimmed.startsWith('@keyframes') || trimmed.startsWith('@font-face') || trimmed.startsWith('@charset')) {
+        if (trimmed.includes('gate-') || trimmed.includes('amb-') || trimmed.includes('boot')) out.push(trimmed);
+        continue;
+      }
+      if (trimmed.startsWith('@media') || trimmed.startsWith('@supports')) {
+        const openBrace = trimmed.indexOf('{');
+        const header = trimmed.slice(0, openBrace);
+        const inner = trimmed.slice(openBrace + 1, -1);
+        if (trimmed.includes('prefers-reduced-motion')) {
+          out.push(trimmed);
+          continue;
+        }
+        const keptInner = filterBlocks(splitCssBlocks(inner));
+        if (keptInner.length) out.push(`${header}{${keptInner.join('')}}`);
+        continue;
+      }
+      const openBrace = trimmed.indexOf('{');
+      if (openBrace < 0) continue;
+      const selGroup = trimmed.slice(0, openBrace);
+      // Keep rule if ANY comma-separated selector (outside parens) matches
+      const selectors = selGroup.split(/,(?![^(]*\))/);
+      if (selectors.some((s) => keepSelector(s))) out.push(trimmed);
+    }
+    return out;
+  };
+
+  return filterBlocks(splitCssBlocks(fullCss)).join('');
+}
+
 /**
  * Renders the opening doors ONCE into index.html (with a tiny JSON dictionary for ur/sd labels)
  * so the envelope appears immediately before JS loads and React hydrateRoot adopts the existing DOM
- * without tearing it down or rendering it twice.
+ * without tearing it down or rendering it twice. For code-split builds, extracts critical gate CSS
+ * inline and defers the full stylesheet so 0 bytes of external CSS block first paint.
  */
 function staticGate() {
   return {
@@ -86,9 +184,29 @@ function staticGate() {
         () => `<div id="root">${gate}</div>\n<script>window.__GATE_I18N=${i18nJson};window.__gateFill&&window.__gateFill();</script>`,
       );
 
+      const cssLinkMatch = html.match(/<link rel="stylesheet"[^>]*href="([^"]+index-[^"]+\.css)"[^>]*>/);
+      let criticalCssBlock = '';
+      let fullCssScript = '';
+      if (cssLinkMatch) {
+        const assetKey = cssLinkMatch[1].replace(/^\.\//, '');
+        const cssAsset = bundle[assetKey];
+        if (cssAsset && cssAsset.type === 'asset') {
+          let critical = extractCriticalGateCss(String(cssAsset.source), gate);
+          // Rewrite asset-relative url(./...) from assets/ to page-relative url(./assets/...)
+          critical = critical.replace(/url\(\.\/(?!assets\/|fonts\/)/g, 'url(./assets/');
+          criticalCssBlock = `<style id="critical-gate-css">${critical}</style>\n`;
+          fullCssScript = `<script>window.__FULL_CSS=${JSON.stringify(cssLinkMatch[1])};</script>\n`;
+          html = html.replace(cssLinkMatch[0], `<noscript>${cssLinkMatch[0]}</noscript>`);
+        }
+      }
+
+      // Preload gate-mandala.svg if emitted as a separate asset
+      const mandalaAsset = Object.keys(bundle).find((k) => k.includes('gate-mandala') && k.endsWith('.svg'));
+      const mandalaPreload = mandalaAsset ? `<link rel="preload" as="image" href="./${mandalaAsset}" />\n` : '';
+
       const css = readFileSync(here('./src/boot/gate-boot.css'), 'utf8');
       const js = readFileSync(here('./src/boot/gate-boot.js'), 'utf8');
-      html = html.replace('</head>', () => `<style>\n${css}</style>\n<script>\n${js}</script>\n</head>`);
+      html = html.replace('</head>', () => `${mandalaPreload}${criticalCssBlock}${fullCssScript}<style>\n${css}</style>\n<script>\n${js}</script>\n</head>`);
 
       // Move module script tag(s) to the end of <body> so they never hold up the first paint of the envelope
       const modScriptRe = /<script type="module"[^>]*>[\s\S]*?<\/script>/g;
@@ -139,9 +257,15 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), socialMeta(mode), staticGate()],
     build: {
       outDir: 'dist',
+      modulePreload: {
+        resolveDependencies: (_filename, deps) => deps.filter((d) => !d.includes('motion') && !d.includes('lenis')),
+      },
       rollupOptions: {
         output: {
           manualChunks(id) {
+            if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('node_modules/scheduler/')) {
+              return 'react-vendor';
+            }
             if (id.includes('node_modules/framer-motion')) return 'motion';
             if (id.includes('node_modules/lenis')) return 'lenis';
           },

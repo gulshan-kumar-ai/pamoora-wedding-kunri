@@ -20,6 +20,8 @@ export default function DiyaFlames({ place, animate }) {
         <img
           src="art/hero/flame.webp"
           alt=""
+          width={96}
+          height={248}
           draggable="false"
           className={`absolute max-w-none select-none ${animate ? 'amb amb-flicker' : ''}`}
           style={{

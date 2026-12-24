@@ -31,22 +31,21 @@ const STRINGS = ['left', 'right'].flatMap((side) =>
 
 const STEP = 15.5; // between flowers on a string, in its own units (24 wide)
 
-/** One string of marigolds, with a gold bead every few flowers and a small brass bell at its end. */
-function MarigoldString({ flowers, kinds, turns }) {
+/** One string of marigolds, sharing defs with the other strings in HangingStrings. */
+function MarigoldString({ flowers, kinds, turns, defsId }) {
   const id = `gate-str-${useId().replace(/:/g, '')}`;
   const height = 8 + flowers * STEP + 24;
   return (
     <svg viewBox={`0 0 24 ${height}`} className="block h-auto w-full overflow-visible" aria-hidden="true">
       <defs>
         <GoldGradient id={`${id}-brass`} />
-        <MarigoldDefs id={id} />
       </defs>
       <path d={`M12 0 V${8 + flowers * STEP}`} stroke="#7A1E1E" strokeWidth="1.2" />
       {Array.from({ length: flowers }, (_, k) => {
         const y = 8 + k * STEP;
         return (
           <g key={k}>
-            {bloom(id, { x: 12, y, r: 8.6, kind: kinds[k], turn: turns[k] })}
+            {bloom(defsId, { x: 12, y, r: 8.6, kind: kinds[k], turn: turns[k] })}
             {k % 5 === 4 && <circle cx="12" cy={y + STEP / 2} r="2.4" fill={`url(#${id}-brass)`} />}
           </g>
         );
@@ -58,8 +57,14 @@ function MarigoldString({ flowers, kinds, turns }) {
 
 /** Strings of marigolds hanging at both sides of the doorway, each swaying slowly from its top. */
 export function HangingStrings({ animate = true }) {
+  const defsId = `gate-hs-${useId().replace(/:/g, '')}`;
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <svg width="0" height="0" className="absolute">
+        <defs>
+          <MarigoldDefs id={defsId} />
+        </defs>
+      </svg>
       {STRINGS.map((s, i) => (
         <div
           key={i}
@@ -68,13 +73,12 @@ export function HangingStrings({ animate = true }) {
             [s.side]: s.at,
             '--amp': `${s.amp.toFixed(2)}deg`,
             '--dur': `${s.dur.toFixed(2)}s`,
-            // carry on from the doors written into the page (see OpeningGate)
-            '--delay': `calc(${s.delay.toFixed(2)}s - var(--gate-elapsed, 0s))`,
+            '--delay': `${s.delay.toFixed(2)}s`,
           }}
         >
           {/* the shadow it casts on the doors behind, a little below and to the side: it hangs clear of them */}
           <div className="drop-shadow-[3px_8px_5px_rgba(18,2,6,0.5)]">
-            <MarigoldString flowers={s.flowers} kinds={s.kinds} turns={s.turns} />
+            <MarigoldString flowers={s.flowers} kinds={s.kinds} turns={s.turns} defsId={defsId} />
           </div>
         </div>
       ))}

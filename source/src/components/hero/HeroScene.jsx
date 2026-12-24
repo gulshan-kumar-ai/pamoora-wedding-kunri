@@ -9,26 +9,26 @@ import { useAmbient } from '../../hooks/useAmbient';
 import { useIsSmallScreen, useMediaQuery } from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n';
 import {
-  ARCHES, AXIS, CORE, DOORWAY, FOOT, FRONT, LIGHT, PASS, SHRINE, TRAVEL, WINGS, WINGS_QUERY, clamp01, ramp,
+  ARCHES, AXIS, CORE, DOORWAY, FOOT, FRONT, LIGHT, PASS, SHRINE, TRAVEL, WINGS, WINGS_QUERY, clamp01, pickSrc, ramp,
 } from './heroCamera';
 import { useWalk } from './useWalk';
 
 const DOOR_Y = 420; // the world hangs from the doorway's centre
 
-/** One piece of the courtyard picture, placed in art units. Its own GPU layer, so it is never redrawn. */
-function CourtyardPiece({ src, x, y, width, height, unit, onPainted }) {
+/** One piece of the courtyard picture, placed in art units inside the composited world container. */
+function CourtyardPiece({ src, mobileSrc, small, x, y, width, height, unit, onPainted }) {
+  const chosen = small && mobileSrc ? mobileSrc : src;
   return (
     <img
-      // Already there (kept from the doors): no load event comes, so it is asked for here
-      ref={onPainted && ((img) => img?.complete && onPainted(src))}
-      onLoad={onPainted && (() => onPainted(src))}
-      onError={onPainted && (() => onPainted(src))}
+      ref={onPainted && ((img) => img?.complete && onPainted(chosen))}
+      onLoad={onPainted && (() => onPainted(chosen))}
+      onError={onPainted && (() => onPainted(chosen))}
       fetchpriority={onPainted ? 'high' : undefined}
-      src={src}
+      src={chosen}
       alt=""
       draggable="false"
       decoding="async"
-      className="absolute max-w-none select-none will-change-transform"
+      className="absolute max-w-none select-none"
       style={{ left: (x - AXIS) * unit, top: (y - DOOR_Y) * unit, width: width * unit, height: height * unit }}
     />
   );
@@ -40,28 +40,33 @@ function CourtyardPiece({ src, x, y, width, height, unit, onPainted }) {
  * doorway. The doorway is a real opening in the picture: the inner court (GardenCourtyardScene)
  * waits behind it, pinned underneath this scene, and is seen through it as the porch passes by.
  */
-export default function HeroScene({ wedding }) {
+export default function HeroScene({ wedding, onReady }) {
   const ref = useRef(null);
   const stageRef = useRef(null);
   const { t } = useLanguage();
   const animate = useAmbient(ref);
   const small = useIsSmallScreen();
+  const narrowPhone = useMediaQuery('(max-width: 479px)');
+  const laptopWidth = useMediaQuery('(max-width: 1366px)');
   const isDesktopHero = useMediaQuery('(min-width: 900px) and (orientation: landscape)');
   const animateBig = animate && !small;
 
   const { camera, follow: walk, reduceMotion } = useWalk(stageRef);
   const showWings = useMediaQuery(WINGS_QUERY);
-  // With motion reduced the camera stands still and the scene simply fades (sceneOpacity)
   const follow = (fn) => walk((v, cam) => fn(reduceMotion ? 0 : v, cam));
 
-  // On a slow connection the temple waits for its main picture and what stands in its doorway, then
-  // fades in whole, never in loose pieces; the sharper copies for the close view are fetched after it
   const [painted, setPainted] = useState(false);
   const arrived = useRef(new Set());
-  const onPainted = useCallback((src) => {
-    arrived.current.add(src);
-    if (arrived.current.size === 3) setPainted(true);
-  }, []);
+  const onPainted = useCallback(
+    (src) => {
+      arrived.current.add(src);
+      if (arrived.current.size === 3) {
+        setPainted(true);
+        onReady?.();
+      }
+    },
+    [onReady],
+  );
 
   // The courtyard: one scale, one height for the doorway
   const world = useTransform(follow((v, cam) => cam.world(v)));
@@ -162,7 +167,7 @@ export default function HeroScene({ wedding }) {
         >
           {/* Inside the doorway, from the back: the shrine, its light, the inner arches */}
           <motion.div style={{ visibility: backVisibility }}>
-            <CourtyardPiece {...SHRINE} unit={unit} onPainted={onPainted} />
+            <CourtyardPiece {...SHRINE} small={small} unit={unit} onPainted={onPainted} />
             <motion.div
               aria-hidden="true"
               className="absolute bg-[radial-gradient(ellipse_closest-side,#FFE6AE_70%,rgba(255,222,150,0.55)_84%,rgba(255,214,130,0)_100%)]"
@@ -173,7 +178,7 @@ export default function HeroScene({ wedding }) {
             className="absolute left-0 top-0 h-0 w-0"
             style={{ scale: archesScale, visibility: archesVisibility, transformOrigin: `0 ${12 * unit}px` }}
           >
-            <CourtyardPiece {...ARCHES} unit={unit} onPainted={onPainted} />
+            <CourtyardPiece {...ARCHES} small={small} unit={unit} onPainted={onPainted} />
           </motion.div>
           <motion.div
             aria-hidden="true"
@@ -190,12 +195,12 @@ export default function HeroScene({ wedding }) {
             </motion.div>
           )}
 
-          {showWings && WINGS.map((piece) => <CourtyardPiece key={piece.src} {...piece} unit={unit} />)}
-          <CourtyardPiece {...FOOT} unit={unit} />
-          <CourtyardPiece {...CORE} unit={unit} onPainted={onPainted} />
-          {painted && <CourtyardPiece {...FRONT} unit={unit} />}
+          {showWings && WINGS.map((piece) => <CourtyardPiece key={piece.src} {...piece} small={small} unit={unit} />)}
+          <CourtyardPiece {...FOOT} small={small} unit={unit} />
+          <CourtyardPiece {...CORE} small={small} unit={unit} onPainted={onPainted} />
+          {painted && <CourtyardPiece {...FRONT} small={small} unit={unit} />}
           <motion.div style={{ visibility: closeVisibility }}>
-            {painted && <CourtyardPiece {...DOORWAY} unit={unit} />}
+            {painted && <CourtyardPiece {...DOORWAY} small={small} unit={unit} />}
           </motion.div>
           <DiyaFlames place={place} animate={animate} />
         </motion.div>
@@ -219,6 +224,8 @@ export default function HeroScene({ wedding }) {
             <img
               src="art/hero/kalash-left.webp"
               alt=""
+              width={284}
+              height={440}
               draggable="false"
               className="relative h-auto w-full select-none drop-shadow-[0_6px_12px_rgba(62,28,8,0.24)]"
             />
@@ -238,6 +245,8 @@ export default function HeroScene({ wedding }) {
             <img
               src="art/hero/kalash-right.webp"
               alt=""
+              width={284}
+              height={438}
               draggable="false"
               className="relative h-auto w-full select-none drop-shadow-[0_6px_12px_rgba(62,28,8,0.24)]"
             />
@@ -253,8 +262,10 @@ export default function HeroScene({ wedding }) {
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <img
-                  src="art/hero/arch-desktop.webp"
+                  src={laptopWidth ? 'art/hero/arch-desktop-md.webp' : 'art/hero/arch-desktop.webp'}
                   alt=""
+                  width={1738}
+                  height={432}
                   draggable="false"
                   className="block h-full w-full select-none drop-shadow-[0_4px_12px_rgba(120,65,12,0.16)]"
                 />
@@ -262,6 +273,8 @@ export default function HeroScene({ wedding }) {
                   <img
                     src="art/hero/bell.webp"
                     alt=""
+                    width={72}
+                    height={172}
                     draggable="false"
                     className={`h-auto w-full select-none drop-shadow-[0_4px_6px_rgba(90,45,8,0.2)] ${
                       animate ? 'amb amb-sway' : ''
@@ -273,6 +286,8 @@ export default function HeroScene({ wedding }) {
                   <img
                     src="art/hero/bell.webp"
                     alt=""
+                    width={72}
+                    height={172}
                     draggable="false"
                     className={`h-auto w-full select-none drop-shadow-[0_4px_6px_rgba(90,45,8,0.2)] ${
                       animate ? 'amb amb-sway' : ''
@@ -304,6 +319,8 @@ export default function HeroScene({ wedding }) {
                   fetchpriority="high"
                   src="art/hero/ganesha.webp"
                   alt={t('ganesha')}
+                  width={508}
+                  height={610}
                   draggable="false"
                   className="relative h-full w-full select-none drop-shadow-[0_8px_16px_rgba(95,48,15,0.18)]"
                 />
@@ -324,6 +341,8 @@ export default function HeroScene({ wedding }) {
                 <img
                   src="art/hero/floral-corner-left.webp"
                   alt=""
+                  width={435}
+                  height={398}
                   draggable="false"
                   className={`h-auto w-full select-none drop-shadow-[0_6px_14px_rgba(92,42,12,0.18)] ${
                     animate ? 'amb amb-sway' : ''
@@ -339,6 +358,8 @@ export default function HeroScene({ wedding }) {
                   <img
                     src="art/hero/floral-corner-left.webp"
                     alt=""
+                    width={435}
+                    height={398}
                     draggable="false"
                     className={`h-auto w-full select-none drop-shadow-[0_6px_14px_rgba(92,42,12,0.18)] ${
                       animate ? 'amb amb-sway' : ''
@@ -349,14 +370,16 @@ export default function HeroScene({ wedding }) {
               </motion.div>
             </div>
 
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center [@media(min-width:640px)_and_(min-height:501px)]:pt-[max(4px,0.5svh)]">
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center [@media(max-width:639px)_and_(min-height:600px)]:pt-[max(12px,1.5svh)] [@media(min-width:640px)_and_(min-height:501px)]:pt-[max(4px,0.5svh)]">
               <motion.div
                 className="relative mx-auto aspect-[852/490] w-[min(100vw,calc(23.5svh*1.739))] [@media(min-width:640px)_and_(min-height:501px)]:w-[min(78vw,calc(25.2svh*1.739),560px)] short:w-[min(28vw,130px)]"
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <img
-                  src="art/hero/golden-arch.webp"
+                  src={narrowPhone ? 'art/hero/golden-arch-md.webp' : 'art/hero/golden-arch.webp'}
                   alt=""
+                  width={1278}
+                  height={615}
                   draggable="false"
                   className="absolute inset-x-0 top-0 block h-auto w-full select-none drop-shadow-[0_3px_8px_rgba(120,65,12,0.14)]"
                 />
@@ -365,6 +388,8 @@ export default function HeroScene({ wedding }) {
                   <img
                     src="art/hero/bell.webp"
                     alt=""
+                    width={72}
+                    height={172}
                     draggable="false"
                     className={`h-auto w-full select-none drop-shadow-[0_4px_6px_rgba(90,45,8,0.2)] ${
                       animate ? 'amb amb-sway' : ''
@@ -377,6 +402,8 @@ export default function HeroScene({ wedding }) {
                   <img
                     src="art/hero/bell.webp"
                     alt=""
+                    width={72}
+                    height={172}
                     draggable="false"
                     className={`h-auto w-full select-none drop-shadow-[0_4px_6px_rgba(90,45,8,0.2)] ${
                       animate ? 'amb amb-sway' : ''
@@ -402,6 +429,8 @@ export default function HeroScene({ wedding }) {
                   fetchpriority="high"
                   src="art/hero/ganesha.webp"
                   alt={t('ganesha')}
+                  width={508}
+                  height={610}
                   draggable="false"
                   className="absolute left-1/2 top-[15.2%] w-[41.2%] -translate-x-1/2 select-none drop-shadow-[0_8px_16px_rgba(95,48,15,0.18)]"
                 />
