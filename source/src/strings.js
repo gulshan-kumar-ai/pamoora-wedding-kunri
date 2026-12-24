@@ -68,7 +68,7 @@ export const strings = {
     locationsAria: 'Wedding locations', mapOf: 'Map showing {name}',
     dragToTurn: 'Drag to turn the chowk', copyAddress: 'Copy address', addressCopied: 'Address copied', shareLocation: 'Share location', eventsHere: '{n} celebrations',
 
-    happeningNow: 'Happening now', nextUp: 'Next up', inNDays: 'in {n} days', dayN: 'Day {n}',
+    happeningNow: 'Happening now', nextUp: 'Next up', in1Day: 'in 1 day', inNDays: 'in {n} days', dayN: 'Day {n}',
     baraatRoutesTitle: 'The Two Baraats', baraatRoutesSubtitle: 'Two Journeys, One Beginning',
     baraatRoutesIntro: 'From Kunri, two wedding processions set forth towards Mithi and Karachi, each carrying a beautiful new beginning.',
     baraatRoutesStart: 'The journey begins',
@@ -183,7 +183,7 @@ export const strings = {
     locationsAria: 'شادی کے مقامات', mapOf: '{name} کا نقشہ',
     dragToTurn: 'چوک کو گھمانے کے لیے کھینچیں', copyAddress: 'پتہ کاپی کریں', addressCopied: 'پتہ کاپی ہو گیا', shareLocation: 'مقام شیئر کریں', eventsHere: '{n} تقریبات',
 
-    happeningNow: 'آج کی تقریب', nextUp: 'اگلی تقریب', inNDays: '{n} دن میں', dayN: 'دن {n}',
+    happeningNow: 'آج کی تقریب', nextUp: 'اگلی تقریب', in1Day: '1 دن میں', inNDays: '{n} دن میں', dayN: 'دن {n}',
     baraatRoutesTitle: 'دو باراتیں', baraatRoutesSubtitle: 'دو سفر، ایک آغاز',
     baraatRoutesIntro: 'کنری سے دو باراتیں مِٹھی اور کراچی کی طرف روانہ ہوتی ہیں، ہر ایک اپنے ساتھ ایک خوبصورت نئی شروعات لیے ہوئے۔',
     baraatRoutesStart: 'یہیں سے سفر کا آغاز',
@@ -298,7 +298,7 @@ export const strings = {
     locationsAria: 'شاديءَ جا هنڌ', mapOf: '{name} جو نقشو',
     dragToTurn: 'چوڪ کي گهمائڻ لاءِ ڇڪيو', copyAddress: 'پتو ڪاپي ڪريو', addressCopied: 'پتو ڪاپي ٿي ويو', shareLocation: 'هنڌ شيئر ڪريو', eventsHere: '{n} تقريبون',
 
-    happeningNow: 'اڄ جي تقريب', nextUp: 'اڳين تقريب', inNDays: '{n} ڏينهن ۾', dayN: 'ڏينهن {n}',
+    happeningNow: 'اڄ جي تقريب', nextUp: 'اڳين تقريب', in1Day: '1 ڏينهن ۾', inNDays: '{n} ڏينهن ۾', dayN: 'ڏينهن {n}',
     baraatRoutesTitle: 'ٻه ڄڃون', baraatRoutesSubtitle: 'ٻه سفر، هڪ شروعات',
     baraatRoutesIntro: 'ڪنري کان ٻه ڄڃون مِٺي ۽ ڪراچيءَ ڏانهن روانيون ٿين ٿيون، هر هڪ پاڻ سان هڪ سهڻي نئين شروعات کڻي.',
     baraatRoutesStart: 'هتان سفر جي شروعات',

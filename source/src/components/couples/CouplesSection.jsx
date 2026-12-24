@@ -58,7 +58,7 @@ function AlbumTabs({ couples, active, onChange }) {
             aria-controls={`couple-panel-${i}`}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(i)}
-            className={`album-tab group relative flex min-h-[52px] flex-1 items-center justify-center px-2 pb-2.5 pt-3 font-display text-[17px] font-semibold leading-none transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-royal-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-deep min-[380px]:text-lg sm:min-h-[60px] sm:px-4 sm:text-2xl ${
+            className={`album-tab group relative flex min-h-[52px] flex-1 items-center justify-center px-1.5 pb-2.5 pt-3 font-display text-[14.5px] font-semibold leading-none transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-royal-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-deep min-[360px]:px-2 min-[360px]:text-[16px] min-[380px]:text-lg sm:min-h-[60px] sm:px-4 sm:text-2xl ${
               selected ? 'text-royal-ivory' : 'text-royal-burgundy hover:text-royal-red'
             }`}
           >
@@ -197,7 +197,7 @@ export default function CouplesSection({ wedding }) {
   const albumRef = useRef(null);
   const bookRef = useRef(null);
   // The first page opens (its portraits and words settle in) once the album is in view
-  const opened = useInView(bookRef, { once: true, amount: 0.2 });
+  const opened = useInView(bookRef, { once: true, amount: 0.08 });
 
   const choose = (i) => {
     if (i === active) return;

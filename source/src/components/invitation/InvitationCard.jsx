@@ -135,14 +135,14 @@ function Name({ honorific, name }) {
 }
 
 /* WEDS badge — dark medallion with gold lettering */
-const WedsBadge = () => (
+const WedsBadge = ({ label }) => (
   <div className="my-[0.38em] flex w-full items-center gap-[0.5em] px-[0.4em]" aria-hidden="true">
     <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/50" />
     <span
-      className="flex items-center justify-center rounded-full border border-gold/70 px-[0.75em] py-[0.18em] font-caps font-bold tracking-[0.22em] text-gold-light"
+      className="flex items-center justify-center rounded-full border border-gold/70 px-[0.75em] py-[0.18em] font-caps font-bold uppercase tracking-[0.22em] text-gold-light rtl:font-display rtl:text-[13px] rtl:font-semibold rtl:tracking-normal"
       style={{ fontSize: 'max(10px, 0.6em)', background: 'rgba(0,0,0,0.30)' }}
     >
-      WEDS
+      {label}
     </span>
     <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/50" />
   </div>
@@ -164,7 +164,7 @@ function Couples({ couples }) {
       <div className="flex w-full self-center">
         <Name honorific={honorificOf(couple.groomPrefix, couple.groomTitle)} name={groomFull(couple)} />
       </div>
-      <WedsBadge />
+      <WedsBadge label={t('weds')} />
       <div className="flex w-full self-center">
         <Name honorific={honorificOf(couple.bridePrefix, couple.brideTitle)} name={brideFull(couple)} />
       </div>
@@ -300,7 +300,7 @@ export default function InvitationCard({ wedding }) {
                   </p>
                   {invitation.quoteBy && (
                     <cite className="mt-[0.4em] block font-caps text-[max(12px,0.8em)] font-bold not-italic tracking-[0.18em] text-[#F6C77A]">
-                      — <bdi>{invitation.quoteBy}</bdi>
+                      — <bdi dir="ltr">{invitation.quoteBy}</bdi>
                     </cite>
                   )}
                 </blockquote>

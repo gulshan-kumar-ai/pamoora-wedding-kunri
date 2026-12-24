@@ -131,7 +131,7 @@ export default function GardenCourtyardScene({ wedding }) {
       </motion.div>
 
       {/* Scrolling content over the backdrop */}
-      <div className="relative z-10 -mt-[100svh] px-3 pb-16 pt-[100svh] sm:px-6 sm:pb-[26svh] sm:pt-[122svh]">
+      <div className="relative z-10 -mt-[100svh] px-3 pb-16 pt-[126svh] sm:px-6 sm:pb-[26svh] sm:pt-[122svh]">
         <div ref={invRef} id="invitation" style={{ perspective: '1200px' }}>
           <motion.div
             className="relative isolate"

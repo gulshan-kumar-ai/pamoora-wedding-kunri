@@ -60,9 +60,8 @@ function View({ image, alt, onError, lazy = true, shadow = true, className = '' 
  * The chowk in 3D, with the page's scroll flying the camera round it. Loads once the page is quiet after
  * the doors have opened (or within two screens, if sooner), draws only while it is on screen, and reports back (with the
  * reason) if it can't run.
- * `onFoot` hears how far down the screen the chowk's foot comes in the closing view (0…1).
  */
-function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
+function Chowk3D({ sectionRef, p, phone = false, onReady, onFail }) {
   const canvasRef = useRef(null);
   const chowkRef = useRef(null);
   const startRef = useRef(null);
@@ -87,13 +86,9 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
           const chowk = createChowk(canvas, { lite, phone, onReady, onLost: () => onFail('the 3D was lost (WebGL context lost)') });
           chowkRef.current = chowk;
           chowk.resize();
-          onFoot?.(chowk.footline());
           chowk.setTarget(p.get());
           chowk.warm?.();
-          resizer = new ResizeObserver(() => {
-            chowk.resize();
-            onFoot?.(chowk.footline());
-          });
+          resizer = new ResizeObserver(() => chowk.resize());
           resizer.observe(canvas);
           watcher = new IntersectionObserver(([e]) => chowk.setVisible(e.isIntersecting), { rootMargin: '10% 0px' });
           watcher.observe(section);
@@ -269,61 +264,6 @@ function PhonePictures({ p, alt, className = '', children }) {
 }
 
 /**
- * (kept out of the page) `?chowk` used to render a diagnostic banner here. Guests saw it after
- * clicking a link we had used for testing, so it's no longer rendered. The URL parameter is now
- * stripped by guest.js on the first paint.
- */
-function ChowkCheck() { return null; }
-// Suppresses the no-unused-vars warning on the former helpers
-/* eslint-disable no-unused-vars */
-function _deadChowkCheck({ mode, ready, why, reduce, phone }) {
-  const [open, setOpen] = useState(true);
-  const [gl2] = useState(() => {
-    try {
-      const gl = document.createElement('canvas').getContext('webgl2');
-      gl?.getExtension('WEBGL_lose_context')?.loseContext();
-      return !!gl;
-    } catch {
-      return false;
-    }
-  });
-  if (!open) return null;
-  const nav = window.navigator;
-  const shown =
-    reduce && !phone
-      ? 'the still picture'
-      : mode !== 'fly'
-        ? 'the two pictures, moving with the scroll'
-        : ready
-          ? '3D, flying with the scroll'
-          : '3D, getting ready (it starts as you scroll near the chowk)';
-  const lines = [
-    `Om Chowk on this device: ${shown}`,
-    reduce && phone && 'Note: "Remove animations" is on in your phone\'s settings. The chowk still flies, because its flight is the point of this page. Turn the setting off to soften motion elsewhere on the card too: Settings → Accessibility → Remove animations (Android) or Settings → Accessibility → Motion → Reduce Motion (iPhone).',
-    reduce && !phone && 'Why: "Remove animations" (reduce motion) is on in the settings',
-    !reduce && why && `Why not 3D: ${why}`,
-    `WebGL2 ${gl2 ? 'yes' : 'no'} · cores ${nav.hardwareConcurrency ?? '?'} · memory ${nav.deviceMemory ?? '?'} GB · Data Saver ${nav.connection?.saveData ? 'on' : 'off'}`,
-    `Screen ${window.innerWidth}×${window.innerHeight} · ${phone ? 'phone' : 'computer'} layout`,
-    '(tap to close)',
-  ].filter(Boolean);
-  return (
-    <button
-      type="button"
-      role="status"
-      onClick={() => setOpen(false)}
-      className="absolute inset-x-2 top-[calc(clamp(70px,10vw,140px)+0.5rem)] z-40 rounded-lg bg-black/85 p-3 text-left font-mono text-[11px] leading-snug text-white"
-    >
-      {lines.map((l) => (
-        <span key={l} className="block">
-          {l}
-        </span>
-      ))}
-    </button>
-  );
-}
-/* eslint-enable no-unused-vars */
-
-/**
  * Our native village: Om Chowk in Chelhar, Sindh, as one continuous flight round the monument.
  *
  * A tall section with a sticky screen inside; its scroll (`p`, 0…1 while the screen holds) flies
@@ -361,9 +301,6 @@ export default function VillageScene({ wedding }) {
     const wait = setTimeout(() => setHandedOver(true), 800);
     return () => clearTimeout(wait);
   }, [ready]);
-  const [check] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('chowk'));
-  // Phones: how far down the screen the chowk's foot comes in the closing view, for its caption
-  const [foot, setFoot] = useState(null);
 
   const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] });
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
@@ -399,8 +336,6 @@ export default function VillageScene({ wedding }) {
   );
   const fly = mode === 'fly';
 
-  const checkNote = check && <ChowkCheck mode={mode} ready={ready} why={why} reduce={!!reduce} phone={phone} />;
-
   // Phones and small windows: the flight, the screen holding while it plays, ending on the whole
   // chowk across the screen with its caption under it. In 3D where the phone can (a phone held
   // sideways flies as a computer does, standing a little further back: see chowk3d.js), otherwise
@@ -415,11 +350,10 @@ export default function VillageScene({ wedding }) {
         {heading}
         <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
           {toran}
-          {checkNote}
           {glow}
           {fly && (
             <div className={`absolute inset-0 z-10 transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
-              <Chowk3D sectionRef={ref} p={p} phone onReady={() => setReady(true)} onFail={onFail} onFoot={setFoot} />
+              <Chowk3D sectionRef={ref} p={p} phone onReady={() => setReady(true)} onFail={onFail} />
             </div>
           )}
           {!(fly && handedOver) && (
@@ -440,7 +374,6 @@ export default function VillageScene({ wedding }) {
     return (
       <section ref={ref} id="village" className={`relative h-[100svh] min-h-[34rem] overflow-hidden ${sky}`} aria-labelledby="village-heading">
         {heading}
-        {checkNote}
         {toran}
         <ChowkFrame>
           <div className="relative w-[min(94vw,calc(50svh*1.22),680px)]">
@@ -457,7 +390,6 @@ export default function VillageScene({ wedding }) {
       {heading}
       <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
         {toran}
-        {checkNote}
         {glow}
 
         {fly ? (

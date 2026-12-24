@@ -146,6 +146,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
   const stageRef = useRef('closed'); // the same, at once (taps and timers read it)
   const openedAt = useRef(0);
   const doneRef = useRef(false);
+  const finishTimer = useRef(0);
   const buttonRef = useRef(null);
   const rootRef = useRef(null);
   const [first, second] = wedding.couples;
@@ -212,7 +213,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
     onEnter?.();
     setPhase(fade ? 'fade' : 'enter');
     // In case the browser never reports the end of the fade (a hidden tab, say)
-    window.setTimeout(finish, ((fade ? 0 : DOOR_SECONDS) + FADE_SECONDS) * 1000 + 600);
+    finishTimer.current = window.setTimeout(finish, ((fade ? 0 : DOOR_SECONDS) + FADE_SECONDS) * 1000 + 600);
   };
 
   // withMusic: false for "Open without music"
@@ -250,8 +251,11 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
     window.__gateRequest = undefined;
     document.documentElement.removeAttribute('data-boot-pending');
     if (early) open(early !== 'silent');
-    else buttonRef.current?.focus({ preventScroll: true });
-    return () => lockScroll(false);
+    else if (stageRef.current === 'closed') buttonRef.current?.focus({ preventScroll: true });
+    return () => {
+      window.clearTimeout(finishTimer.current);
+      lockScroll(false);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

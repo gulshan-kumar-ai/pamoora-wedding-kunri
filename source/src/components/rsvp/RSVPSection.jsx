@@ -317,7 +317,7 @@ export default function RSVPSection({ wedding, guest }) {
             aria-controls="rsvp-form-panel"
             className="inline-flex items-center gap-2 rounded-full border border-gold bg-crimson px-8 py-3.5 font-caps text-[13px] font-semibold tracking-[0.18em] text-white shadow-lg transition hover:bg-crimson/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
           >
-            {open ? t('rsvpTitle') : t('rsvpTitle')}
+            {t('rsvpTitle')}
             <svg viewBox="0 0 16 16" className={`h-4 w-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} aria-hidden="true">
               <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -333,6 +333,7 @@ export default function RSVPSection({ wedding, guest }) {
           animate={{ opacity: 1, height: 'auto' }}
           exit={{ opacity: 0, height: 0 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="-mx-4 px-4 sm:-mx-6 sm:px-6"
           style={{ overflow: 'hidden' }}
         >
         <RoyalScroll className="mt-10 sm:mt-14">

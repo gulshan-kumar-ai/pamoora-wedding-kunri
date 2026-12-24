@@ -226,11 +226,11 @@ function EventRow({ event, venue, timeZone, confirmed, flag, last }) {
             {flag}
           </span>
         )}
-        <h5 className="text-balance font-display text-[1.2rem] font-semibold leading-[1.15] text-gold-pale sm:text-[1.3rem]">
+        <h4 className="text-balance font-display text-[1.2rem] font-semibold leading-[1.15] text-gold-pale sm:text-[1.3rem]">
           {event.title}
           {event.subtitle && <span className="ms-1.5 font-normal italic text-gold-light/80">({event.subtitle})</span>}
           {event.start && !confirmed && <ProvisionalTag />}
-        </h5>
+        </h4>
         <dl className="mt-1.5 flex flex-col gap-1">
           {event.route ? (
             // A procession: where it leaves from (at the time on the left) and when it arrives
@@ -298,9 +298,9 @@ function DayPanel({ day, venueById, timeZone, confirmed, pointer }) {
         <DateBadge iso={dayOf(day.items[0].event)} timeZone={timeZone} language={language} />
         <div className="min-w-0">
           <p className="font-caps text-[11px] font-bold tracking-[0.26em] text-gold rtl:font-sans rtl:text-[13px] rtl:tracking-normal">{t('dayN', { n: day.n })}</p>
-          <h4 id={`events-day-${day.day}`} className="mt-0.5 text-balance font-display text-[1.4rem] font-semibold leading-tight text-gold-pale sm:text-[1.55rem]">
+          <h3 id={`events-day-${day.day}`} className="mt-0.5 text-balance font-display text-[1.4rem] font-semibold leading-tight text-gold-pale sm:text-[1.55rem]">
             {day.label}
-          </h4>
+          </h3>
           {towns.length > 0 && (
             <p className="mt-1 flex items-start gap-1.5 font-sans text-[13px] font-medium text-ivory/75">
               <DetailIcon kind="venue" />
@@ -342,7 +342,7 @@ function useTodayPointer(events, timeZone, t) {
   const n = Math.floor(ms / 86_400_000);
   if (n < 0 || n > 365) return null; // only show once the celebrations are within a year
   if (n === 0) return { event: next.e, text: t('nextUp') };
-  const when = t('inNDays', { n });
+  const when = n === 1 ? t('in1Day') : t('inNDays', { n });
   return { event: next.e, text: t('nextUp') + ' · ' + when };
 }
 
