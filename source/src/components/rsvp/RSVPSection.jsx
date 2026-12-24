@@ -367,18 +367,18 @@ export default function RSVPSection({ wedding, guest }) {
   const submitLabel = status === 'sending' ? t('sending') : yes || !values.attending ? t('submit') : t('submitDecline');
 
   return (
-    <section id="rsvp" className="relative scroll-mt-20 overflow-hidden bg-ivory px-4 py-9 sm:px-8 sm:py-12" aria-labelledby="rsvp-heading">
+    <section id="rsvp" className="relative scroll-mt-20 overflow-hidden bg-ivory px-3.5 pb-12 pt-10 sm:px-8 sm:py-12" aria-labelledby="rsvp-heading">
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading id="rsvp-heading" eyebrow={t('rsvpEyebrow')} title={t('rsvpTitle')} />
 
-        <div className="mx-auto mt-4 flex max-w-xl flex-col items-center gap-4 text-center">
+        <div className="mx-auto mt-3 flex max-w-xl flex-col items-center gap-3 text-center sm:mt-4 sm:gap-4">
           {status !== 'done' && (
-            <p className="text-balance font-display text-xl font-medium leading-relaxed text-charcoal sm:text-[1.4rem]">
+            <p className="text-balance font-display text-[1.06rem] font-medium leading-snug text-charcoal sm:text-[1.4rem] sm:leading-relaxed">
               {t('rsvpIntro')}
             </p>
           )}
           {undelivered && (
-            <p className="rounded-xl border border-saffron/50 bg-saffron/10 px-4 py-3 font-sans text-[15px] font-medium leading-relaxed text-charcoal" role="alert">
+            <p className="rounded-xl border border-saffron/50 bg-saffron/10 px-3.5 py-2.5 font-sans text-[13.5px] font-medium leading-relaxed text-charcoal sm:px-4 sm:py-3 sm:text-[15px]" role="alert">
               {t('undelivered')}
             </p>
           )}
@@ -387,10 +387,10 @@ export default function RSVPSection({ wedding, guest }) {
             onClick={toggleForm}
             aria-expanded={open}
             aria-controls="rsvp-form-panel"
-            className={`inline-flex items-center justify-center gap-2.5 rounded-full border border-gold font-sans font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory ${
+            className={`inline-flex items-center justify-center gap-2 rounded-full border border-gold font-sans font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory sm:gap-2.5 ${
               open
-                ? 'min-h-[44px] bg-ivory px-5 py-2.5 text-[14px] text-crimson hover:bg-gold-pale'
-                : 'min-h-[54px] bg-sindoor px-8 py-3.5 text-base text-ivory shadow-[0_12px_28px_rgba(158,27,50,0.3)] hover:brightness-110'
+                ? 'min-h-[40px] bg-ivory px-4 py-2 text-[13px] text-crimson hover:bg-gold-pale sm:min-h-[44px] sm:px-5 sm:py-2.5 sm:text-[14px]'
+                : 'min-h-[44px] bg-sindoor px-6 py-2.5 text-[14px] text-ivory shadow-[0_10px_24px_rgba(158,27,50,0.28)] hover:brightness-110 sm:min-h-[54px] sm:px-8 sm:py-3.5 sm:text-base'
             }`}
           >
             {open ? t('rsvpCloseForm') : status === 'done' ? t('rsvpViewReply') : t('rsvpOpenForm')}
@@ -421,7 +421,7 @@ export default function RSVPSection({ wedding, guest }) {
                 }}
               />
             ) : (
-              <motion.form key="form" noValidate onSubmit={onSubmit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="space-y-5">
+              <motion.form key="form" noValidate onSubmit={onSubmit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="space-y-4 sm:space-y-5">
                 <div>
                   <label htmlFor={`${uid}-name`} className={labelCls}>
                     {t('fullName')}
