@@ -221,7 +221,7 @@ export default function CouplesSection({ wedding }) {
           loading="lazy"
           decoding="async"
           draggable="false"
-          className="mx-auto mb-4 h-auto w-[min(60vw,15rem)] sm:mb-5 sm:w-[18rem]"
+          className="mx-auto mb-3 h-auto w-[min(46vw,11.5rem)] sm:mb-4 sm:w-[13.5rem]"
         />
         <TwinsPhoto alt={twins} label={t('twins')} />
         <TwinThread />
