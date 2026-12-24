@@ -143,6 +143,71 @@ function markerTone(motif, hasRoute) {
   return 'border-gold-light bg-gold/80';
 }
 
+const Star = ({ className }) => (
+  <svg viewBox="0 0 16 16" className={className} fill="currentColor" aria-hidden="true">
+    <path d="M8 .8l1.9 4.6 5 .4-3.8 3.2 1.2 4.9L8 11.3l-4.3 2.6 1.2-4.9L1.1 5.8l5-.4z" />
+  </svg>
+);
+
+/** The main event for all guests (`featured` in the config): one large gold card above the days. */
+function FeaturedEvent({ event, venue, calEvent, timeZone, confirmed, calendarName }) {
+  const { t, language } = useLanguage();
+  const d = eventDateParts(dayOf(event), timeZone, language);
+  const directions = directionsFor(venue);
+  const time = event.start ? formatTime(event.start, timeZone, language) : t('timeTba');
+  const button =
+    'inline-flex min-h-[50px] items-center justify-center rounded-full border px-6 py-2.5 font-sans text-[15px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2';
+  return (
+    <article
+      aria-labelledby="featured-event-title"
+      className="relative mx-auto mt-7 max-w-5xl rounded-[1.75rem] bg-[linear-gradient(135deg,#F6E6A6,#C9A24B_30%,#FBF0C4_52%,#B8913A_76%,#EED79A)] p-[5px] shadow-[0_30px_60px_-22px_rgba(110,40,15,0.6),0_0_0_7px_rgba(212,175,55,0.16)]"
+    >
+      <div className="relative overflow-hidden rounded-[1.5rem] bg-[radial-gradient(90%_130%_at_50%_0%,#FFFDF4_0%,#FBEFCB_60%,#F1D995_100%)] px-5 pb-7 pt-6 sm:px-9 sm:pb-9 sm:pt-8">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-[1.15rem] border border-crimson/25" />
+        <div className="relative flex flex-col items-center gap-6 text-center md:flex-row md:gap-9 md:text-start">
+          <div className="order-2 flex w-[8.5rem] shrink-0 flex-col items-center rounded-[1.4rem] border-2 border-gold bg-[radial-gradient(120%_120%_at_50%_0%,#9B1F33,#5E0F1E)] px-3 py-4 text-gold-pale shadow-[0_16px_30px_-14px_rgba(94,15,30,0.8)] md:order-1 md:w-40 md:py-6">
+            <span className="font-sans text-[14px] font-semibold uppercase tracking-[0.14em] rtl:tracking-normal">{d.weekday}</span>
+            <span className="gold-foil my-1 font-caps text-[3.4rem] font-semibold leading-none md:text-[4.4rem]">{d.day}</span>
+            <span className="font-sans text-[15px] font-semibold">
+              {d.month} {d.year}
+            </span>
+            <span className="mt-3 rounded-full bg-gold-pale px-3.5 py-1 font-sans text-[15px] font-bold text-crimson-dark">{time}</span>
+          </div>
+          <div className="order-1 min-w-0 flex-1 md:order-2">
+            <p className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(180deg,#B3253D,#8A1A2C)] px-4 py-1.5 font-sans text-[13.5px] font-semibold text-white shadow-md">
+              <Star className="h-3.5 w-3.5 text-[#F6E6A6]" />
+              {t('mainEvent')}
+              <Star className="h-3.5 w-3.5 text-[#F6E6A6]" />
+            </p>
+            <h3 id="featured-event-title" className="nastaliq mt-3 text-balance font-display text-[clamp(2.3rem,6vw,3.9rem)] font-bold leading-[1.05] text-crimson">
+              {event.title}
+            </h3>
+            <p className="mt-2 font-display text-[1.3rem] font-semibold italic leading-snug text-charcoal rtl:not-italic sm:text-[1.5rem]">{t('forAllGuests')}</p>
+            <p className="mt-2 font-sans text-[15.5px] leading-relaxed text-charcoal">{event.description}</p>
+            {event.start && !confirmed && <p className="mt-2 font-sans text-sm font-semibold text-crimson">{t('provisional')}</p>}
+          </div>
+        </div>
+        <div className="relative mt-6 flex flex-col items-center gap-4 border-t border-crimson/20 pt-5 text-center md:flex-row md:justify-between md:text-start">
+          <div>
+            <p className="font-display text-[1.4rem] font-semibold leading-tight text-crimson">{venue?.name ?? t('venueTba')}</p>
+            {venue && <p className="mt-0.5 font-sans text-[14.5px] text-charcoal">{venue.address}</p>}
+          </div>
+          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
+            {directions && (
+              <a href={directions} target="_blank" rel="noopener noreferrer" aria-label={`${t('directions')}: ${venue.name}`} className={`${button} border-gold bg-[linear-gradient(180deg,#B3253D,#8A1A2C)] text-white shadow-[0_10px_20px_-8px_rgba(138,26,44,0.8)] hover:brightness-110`}>
+                {t('directions')}
+              </a>
+            )}
+            <button type="button" onClick={() => downloadIcs(calEvent, `${event.id}.ics`, calendarName)} className={`${button} border-crimson/60 bg-white/70 text-crimson hover:bg-white`}>
+              {t('addEventCalendar')}
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 function EventRow({ event, venue, calEvent, timeZone, confirmed, flag, last, calendarName }) {
   const { t, language } = useLanguage();
   const time = event.start
@@ -170,14 +235,28 @@ function EventRow({ event, venue, calEvent, timeZone, confirmed, flag, last, cal
         <span className={`relative mt-[0.42rem] h-[9px] w-[9px] rotate-45 border shadow-[0_0_0_3px_rgba(98,16,42,0.95)] ${markerTone(event.motif, !!event.route)}`} />
       </span>
 
-      <div className={`min-w-0 ${last ? '' : 'pb-3 sm:pb-3.5'}`}>
+      <div
+        className={`min-w-0 ${
+          event.featured
+            ? 'mb-4 rounded-xl border-[1.5px] border-gold-light bg-[linear-gradient(120deg,rgba(246,230,166,0.26),rgba(212,175,55,0.1))] px-3.5 py-3 shadow-[0_0_22px_-4px_rgba(246,230,166,0.45)]'
+            : last
+              ? ''
+              : 'pb-3 sm:pb-3.5'
+        }`}
+      >
+        {event.featured && (
+          <span className="mb-1.5 me-2 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-gold-pale to-gold-light px-2.5 py-0.5 font-sans text-[12.5px] font-bold text-crimson-dark">
+            <Star className="h-3 w-3 text-sindoor" />
+            {t('mainEvent')}
+          </span>
+        )}
         {flag && (
           <span className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-gold-light bg-gradient-to-b from-gold-pale to-gold-light px-2.5 py-0.5 font-sans text-[12px] font-semibold uppercase tracking-[0.12em] text-crimson-dark rtl:tracking-normal">
             <span className="h-1.5 w-1.5 rounded-full bg-sindoor" aria-hidden="true" />
             {flag}
           </span>
         )}
-        <h4 className="text-balance font-display text-[1.15rem] font-semibold leading-[1.18] text-gold-pale sm:text-[1.24rem]">
+        <h4 className={`text-balance font-display leading-[1.18] text-gold-pale ${event.featured ? 'text-[1.5rem] font-bold sm:text-[1.7rem]' : 'text-[1.15rem] font-semibold sm:text-[1.24rem]'}`}>
           {event.title}
           {event.start && !confirmed && (
             <span className="ms-2 inline-block rounded-full bg-marigold/20 px-2 py-0.5 align-middle font-sans text-[12px] font-semibold text-marigold">
@@ -313,6 +392,7 @@ export default function EventsSection({ wedding }) {
   const { events, venues, timeZone, timingsConfirmed } = wedding;
   const { t, language } = useLanguage();
   const pointer = useTodayPointer(events, timeZone, t);
+  const featured = events.find((e) => e.featured);
   const venueById = useMemo(() => Object.fromEntries(venues.map((v) => [v.id, v])), [venues]);
   const confirmed = !!timingsConfirmed;
   const inAppBrowser = typeof navigator !== 'undefined' && /; wv\)|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
@@ -374,7 +454,18 @@ export default function EventsSection({ wedding }) {
           </p>
         )}
 
-        <div className="mx-auto mt-6 grid max-w-5xl gap-4 md:grid-cols-2 md:gap-5 md:[&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:mx-auto md:[&>*:last-child:nth-child(odd)]:w-full md:[&>*:last-child:nth-child(odd)]:max-w-[calc(50%-0.75rem)]">
+        {featured && (
+          <FeaturedEvent
+            event={featured}
+            venue={venueById[featured.venueId]}
+            calEvent={calById[featured.id]}
+            timeZone={timeZone}
+            confirmed={confirmed}
+            calendarName={wedding.subtitle}
+          />
+        )}
+
+        <div className="mx-auto mt-8 grid max-w-5xl gap-4 md:grid-cols-2 md:gap-5 md:[&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:mx-auto md:[&>*:last-child:nth-child(odd)]:w-full md:[&>*:last-child:nth-child(odd)]:max-w-[calc(50%-0.75rem)]">
           {days.map((d) => (
             <div key={d.day}>
               <DayPanel

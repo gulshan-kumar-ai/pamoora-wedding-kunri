@@ -170,6 +170,7 @@ export const wedding = {
   //            can be given on its own, and while only the departure is known the calendar entry
   //            starts then, with the arrival "to be announced" in its notes
   //   phere    the time shown is the shubh muhurat of the phere
+  //   featured the main event for all guests: shown large above the days
   //   hostedBy shown on the card as "Hosted by"
 
   events: [
@@ -240,6 +241,7 @@ export const wedding = {
     },
     {
       id: 'pre-wedding-party',
+      featured: true, // the main event for all guests: a large card above the days, and a gold row on its day
       motif: 'dhol',
       title: 'Pre-Wedding Party',
       short: 'Pre-Wedding Party',
