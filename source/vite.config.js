@@ -24,8 +24,9 @@ function socialMeta(mode) {
   const title = `${a.groom} & ${a.bride} | ${b.groom} & ${b.bride} — Pamoora Wedding Celebration`;
   const days = weddingDays(wedding).map(weddingDayLine).join('; ');
   const description = `${wedding.tagline} Join the Pamoora family from 17–31 January 2027 (${days}).`;
-  // Drawn by scripts/make-share-cards.mjs (npm run share-cards)
-  const image = `${site}/share-card.jpg`;
+  // The family's own picture, public/share-card.jpg (1200 × 630). Raise ?v= when it is replaced, so that
+  // WhatsApp and Facebook fetch the new one instead of showing the copy they kept
+  const image = `${site}/share-card.jpg?v=2`;
 
   const tags = [
     `<title>${esc(title)}</title>`,
@@ -41,7 +42,7 @@ function socialMeta(mode) {
     `<meta property="og:image:type" content="image/jpeg" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="${esc(`Wedding invitation: ${names}, ${wedding.location}`)}" />`,
+    `<meta property="og:image:alt" content="${esc('Wedding invitation of the twin brothers Dr. Gaurav and Engr. Gulshan: Pre-Wedding Party, Monday 18 January 2027, 12:00 PM, Kunri, Sindh')}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,

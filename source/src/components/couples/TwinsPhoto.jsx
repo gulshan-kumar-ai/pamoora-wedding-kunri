@@ -32,8 +32,8 @@ export default function TwinsPhoto({ alt, label }) {
               <img
                 src={TWINS_PORTRAIT.fallback}
                 alt={alt}
-                width={449}
-                height={431}
+                width={1254}
+                height={1254}
                 loading="lazy"
                 decoding="async"
                 className="block h-auto w-full"

@@ -2,9 +2,9 @@
  * The card's photos, fetched ahead of time so each one is already there when the guest scrolls to it.
  *
  * The twins' portrait is named here (and used by CouplesSection); the event photos come from
- * config/wedding.js. Each photo is offered as WebP (much smaller) with the PNG as the fallback.
+ * config/wedding.js. Each photo is offered as WebP (much smaller) with a PNG or JPEG as the fallback.
  */
-export const TWINS_PORTRAIT = { webp: 'photos/twins-portrait.webp', fallback: 'photos/twins-portrait.png' };
+export const TWINS_PORTRAIT = { webp: 'photos/twins-grooms.webp', fallback: 'photos/twins-grooms.jpg' };
 
 // A 1×1 WebP: whether this browser shows WebP, so it fetches the same file the page will ask for
 const WEBP_TEST = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==';
