@@ -58,7 +58,7 @@ export const RK_CONFIG = {
     {
       name: 'Alfateh Marriage Hall',
       city: 'Kunri, District Umerkot, Sindh',
-      mapsLink: 'https://www.google.com/maps/dir/?api=1&destination=Alfateh%20Marriage%20Hall%2C%20Kunri%2C%20Sindh%2C%20Pakistan',
+      mapsLink: 'https://www.google.com/maps/dir/?api=1&destination=Al%20Fateh%20Marriage%20Hall%2C%205HP8%2B23X%2C%20Kunri%2C%20Pakistan',
     },
     {
       name: 'Pamoora House',

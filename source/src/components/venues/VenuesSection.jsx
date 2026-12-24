@@ -65,38 +65,35 @@ function ActionButton({ onClick, href, icon, children, primary = false }) {
   );
 }
 
+const VENUE_ORDER = ['hall', 'residence'];
+
 /**
  * Venues & Directions for confirmed venues in Kunri (Pamoora House & Alfateh Marriage Hall).
- * Displays only the selected venue; loads interactive Google Map only on explicit request.
+ * Displays only the selected venue, with its Google Map (fetched as the section comes near). The hall,
+ * where most of the celebrations are, comes first.
  */
 export default function VenuesSection({ wedding }) {
   const { venues, events, timeZone } = wedding;
   const { t, language } = useLanguage();
-  const [kunriVenueId, setKunriVenueId] = useState('residence'); // 'residence' | 'hall'
+  const [kunriVenueId, setKunriVenueId] = useState(VENUE_ORDER[0]);
   const [copied, setCopied] = useState(false);
-  const [mapLoaded, setMapLoaded] = useState(false);
   const sectionRef = useRef(null);
   const copyTimer = useRef(0);
 
   useEffect(() => () => clearTimeout(copyTimer.current), []);
 
-  // Reset on-demand map when switching venues so only the explicitly requested map loads
-  useEffect(() => {
-    setMapLoaded(false);
-  }, [kunriVenueId]);
-
   // Respond to "Venue Info" links from EventsSection
   useEffect(() => {
     const onSelect = (e) => {
       const vid = e.detail?.venueId;
-      if (vid === 'residence' || vid === 'hall') setKunriVenueId(vid);
+      if (VENUE_ORDER.includes(vid)) setKunriVenueId(vid);
     };
     window.addEventListener('venue:select', onSelect);
     return () => window.removeEventListener('venue:select', onSelect);
   }, []);
 
   const kunriVenues = useMemo(
-    () => venues.filter((v) => v.id === 'residence' || v.id === 'hall'),
+    () => VENUE_ORDER.map((id) => venues.find((v) => v.id === id)).filter(Boolean),
     [venues],
   );
   const venue = useMemo(
@@ -205,9 +202,9 @@ export default function VenuesSection({ wedding }) {
             </div>
           </div>
 
-          {/* Handcrafted stationary map preview card; interactive Google Map loads only when requested */}
+          {/* The selected venue's Google Map */}
           <div className="venue-map relative min-h-[220px] border-y border-gold/50 sm:min-h-[260px] lg:min-h-0 lg:border-y-0 lg:border-s">
-            {venue.mapQuery && mapLoaded ? (
+            {venue.mapQuery ? (
               <iframe
                 key={venue.id}
                 title={t('mapOf', { name: displayName })}
@@ -217,23 +214,6 @@ export default function VenuesSection({ wedding }) {
                 referrerPolicy="no-referrer-when-downgrade"
                 allowFullScreen
               />
-            ) : venue.mapQuery ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(rgba(201,162,75,0.28)_1px,transparent_1px)] bg-[#F7EEDB] px-6 text-center [background-size:18px_18px]">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full border border-gold bg-ivory text-crimson shadow-sm">
-                  <PinIcon className="h-6 w-6" />
-                </span>
-                <div>
-                  <p className="font-display text-xl font-semibold text-crimson">{confirmedName}</p>
-                  <p className="mt-0.5 font-sans text-[13.5px] text-charcoal-soft">{venue.address}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMapLoaded(true)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-gold bg-ivory px-5 py-2 font-sans text-[13px] font-semibold text-crimson shadow-sm transition hover:bg-gold-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
-                >
-                  {t('loadMap')}
-                </button>
-              </div>
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[radial-gradient(rgba(212,175,55,0.28)_1px,transparent_1px)] bg-gold-pale/40 px-6 text-center [background-size:18px_18px]">
                 <PinIcon className="h-10 w-10 text-crimson/70" />

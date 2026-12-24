@@ -7,7 +7,6 @@ import LotusForegroundArt from './art/LotusForegroundArt';
 import Elephant from './art/Elephant';
 import Countdown from './Countdown';
 import DiyaBlessing from './DiyaBlessing';
-import Ornament from '../ui/Ornament';
 import ShareButton from '../ui/ShareButton';
 import { useAmbient } from '../../hooks/useAmbient';
 import { useIsSmallScreen } from '../../hooks/useMediaQuery';
@@ -119,8 +118,17 @@ export default function FinaleScene({ wedding }) {
           <DiyaBlessing couples={couples} />
         </div>
 
-        {/* Delicate golden ornamental divider */}
-        <Ornament className="relative h-2.5 w-36 sm:w-44" />
+        {/* The GP crest, as a gold-ringed medallion over the family's sign-off */}
+        <img
+          src="art/logo/gp-seal.webp"
+          alt=""
+          width={320}
+          height={320}
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+          className="relative h-28 w-28 rounded-full shadow-[0_0_0_2px_#D9B45A,0_0_0_5px_rgba(60,16,24,0.85),0_0_0_6px_#A47B2C,0_10px_30px_rgba(10,2,8,0.6)] sm:h-32 sm:w-32"
+        />
 
         {/* Bottom Area · Family Gratitude, Om, Hashtag & Share */}
         <div className="relative flex w-full max-w-[44rem] flex-col items-center text-center">

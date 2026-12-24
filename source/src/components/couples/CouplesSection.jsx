@@ -13,8 +13,9 @@ import { scrollToY } from '../../hooks/useSmoothScroll';
  * Meet the Couples:
  *  - Subtle golden twin-thread connecting the twins' portrait to both couple pages.
  *  - Two interactive tabs:
- *      0 · Grouve & Payal (royal burgundy & champagne gold)
- *      1 · Gulshan & Prena (deep emerald & antique gold)
+ *      0 · Grouve & Payal
+ *      1 · Gulshan & Prena
+ *    both in the same royal burgundy & champagne gold
  *  - Both couple panels sit in the same grid cell so layout never shifts, and switching tabs
  *    crossfades cleanly in ~180ms with zero blank screen or animation-visibility dependency.
  */
@@ -31,13 +32,13 @@ function TwinThread() {
         <path d="M160 1 C160 12, 240 8, 240 20" stroke="currentColor" strokeWidth="1.15" strokeOpacity="0.7" />
         <circle cx="160" cy="3" r="2.6" fill="currentColor" />
         <circle cx="80" cy="19" r="2.2" fill="#571A1C" stroke="currentColor" strokeWidth="1" />
-        <circle cx="240" cy="19" r="2.2" fill="#124E3F" stroke="currentColor" strokeWidth="1" />
+        <circle cx="240" cy="19" r="2.2" fill="#571A1C" stroke="currentColor" strokeWidth="1" />
       </svg>
     </div>
   );
 }
 
-/** Couple tabs with complementary burgundy (Grouve & Payal) and emerald (Gulshan & Prena) identities. */
+/** Couple tabs: the chosen one in burgundy velvet, the same for both couples. */
 function AlbumTabs({ couples, active, onChange }) {
   const { t, rtl } = useLanguage();
   const tabs = useRef([]);
@@ -66,7 +67,6 @@ function AlbumTabs({ couples, active, onChange }) {
     >
       {couples.map((c, i) => {
         const selected = i === active;
-        const emerald = i === 1;
         return (
           <button
             key={c.groom}
@@ -81,16 +81,14 @@ function AlbumTabs({ couples, active, onChange }) {
             className={`album-tab group relative flex min-h-[52px] flex-1 items-center justify-center px-1.5 pb-2.5 pt-3 font-display text-[14.5px] font-semibold leading-none transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-royal-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-deep min-[360px]:px-2 min-[360px]:text-[16px] min-[380px]:text-lg sm:min-h-[60px] sm:px-4 sm:text-2xl ${
               selected
                 ? 'text-royal-ivory'
-                : emerald
-                  ? 'text-[#124E3F] hover:text-[#0B352A]'
-                  : 'text-royal-burgundy hover:text-royal-red'
+                : 'text-royal-burgundy hover:text-royal-red'
             }`}
           >
             {selected && (
               <motion.span
                 layoutId="album-tab"
                 aria-hidden="true"
-                className={`absolute inset-x-0 -top-1.5 bottom-0 ${emerald ? 'album-tab-active-emerald' : 'album-tab-active'}`}
+                className="album-tab-active absolute inset-x-0 -top-1.5 bottom-0"
                 transition={{ duration: 0.18, ease: EASE }}
               >
                 <span className="album-tab-gem" />
@@ -98,7 +96,7 @@ function AlbumTabs({ couples, active, onChange }) {
             )}
             <span className="relative whitespace-nowrap" dir="ltr">
               {c.groom}{' '}
-              <span className={`italic ${selected ? 'text-royal-gold' : emerald ? 'text-[#86672A]' : 'text-royal-gold-deep'}`}>&amp;</span>{' '}
+              <span className={`italic ${selected ? 'text-royal-gold' : 'text-royal-gold-deep'}`}>&amp;</span>{' '}
               {c.bride}
             </span>
           </button>
@@ -113,9 +111,6 @@ function CouplePage({ couple, index, active, slideDir }) {
   const { t } = useLanguage();
   const photos = couple.gallery.filter((g) => g.src);
   const pair = `${couple.groom} & ${couple.bride}`;
-  const accent = index === 1 ? 'emerald' : 'burgundy';
-  const headingColor = accent === 'emerald' ? 'text-[#124E3F]' : 'text-royal-burgundy';
-  const labelColor = accent === 'emerald' ? 'text-[#1D6B57]' : 'text-royal-gold-deep';
 
   return (
     <div
@@ -143,8 +138,6 @@ function CouplePage({ couple, index, active, slideDir }) {
             photo={couple.groomPhoto}
             alt={t('portraitOf', { name: groomFull(couple) })}
             initial={couple.groom}
-            tone="groom"
-            accent={accent}
             shown
             className="lg:order-1 lg:self-start"
           />
@@ -155,18 +148,16 @@ function CouplePage({ couple, index, active, slideDir }) {
             photo={couple.bridePhoto}
             alt={t('portraitOf', { name: brideFull(couple) })}
             initial={couple.bride}
-            tone="bride"
-            accent={accent}
             shown
             className="lg:order-3 lg:self-start"
           />
         </div>
 
         <div className="text-center lg:order-2">
-          <p className={`album-label font-sans text-[12px] font-semibold uppercase tracking-[0.26em] ${labelColor}`}>
+          <p className="album-label font-sans text-[12px] font-semibold uppercase tracking-[0.26em] text-royal-gold-deep">
             {couple.tagline}
           </p>
-          <h3 dir="ltr" className={`mt-2.5 flex flex-wrap items-baseline justify-center gap-x-3 font-display font-semibold leading-none lg:mt-3.5 lg:flex-col lg:items-center lg:gap-y-1 ${headingColor}`}>
+          <h3 dir="ltr" className="mt-2.5 flex flex-wrap items-baseline justify-center gap-x-3 font-display font-semibold leading-none lg:mt-3.5 lg:flex-col lg:items-center lg:gap-y-1 text-royal-burgundy">
             <span className="text-[clamp(2.1rem,8.5vw,2.85rem)] lg:text-[clamp(2.85rem,4.1vw,3.6rem)]">
               {couple.groom}
             </span>
@@ -221,6 +212,17 @@ export default function CouplesSection({ wedding }) {
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[30rem] bg-[radial-gradient(ellipse_44%_50%_at_50%_34%,rgba(255,244,214,0.75),rgba(255,244,214,0))]" />
 
       <div className="relative mx-auto max-w-6xl">
+        {/* The GP crest (Grouve & Payal, Gulshan & Prena) opens the couples' chapter */}
+        <img
+          src="art/logo/gp-crest.webp"
+          alt=""
+          width={700}
+          height={599}
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+          className="mx-auto mb-6 h-auto w-[min(68vw,17rem)] sm:mb-8 sm:w-[21rem]"
+        />
         <TwinsPhoto alt={twins} label={t('twins')} />
         <TwinThread />
 

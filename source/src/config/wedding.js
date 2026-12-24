@@ -372,9 +372,9 @@ export const wedding = {
       name: 'Alfateh Marriage Hall',
       town: 'Kunri',
       address: 'Kunri, District Umerkot, Sindh',
-      // TODO: [ALFATEH GOOGLE MAPS PIN LINK or PLUS CODE]: a Plus Code replaces this text search,
-      // a pin link goes in mapUrl
-      mapQuery: 'Alfateh Marriage Hall, Kunri, Sindh, Pakistan',
+      // Google's own listing (Eidgah Road, Kunri), spelt as Google spells it and with its Plus Code:
+      // searching for "Alfateh Marriage Hall, Kunri, Sindh" pointed to a desert in Punjab
+      mapQuery: 'Al Fateh Marriage Hall, 5HP8+23X, Kunri, Pakistan',
       landmarks: [
         'Venue for the Lagan Sohan, Haldi Carnival, Pre-Wedding Party and Mehndi & Sangeet Night',
         'Volunteers will guide cars to the parking area from 7:00 PM',

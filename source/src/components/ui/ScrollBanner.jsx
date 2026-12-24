@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { animate, motion, useInView, useMotionTemplate, useMotionValue, useTransform } from 'framer-motion';
+import { animate, motion, useMotionTemplate, useMotionValue, useTransform } from 'framer-motion';
 import { useElementSize } from '../../hooks/useElementSize';
+import { holdPageAt, isGuided, sectionY } from '../../hooks/useSmoothScroll';
+import { useIntro } from '../../intro';
 
 /* ── Corner ornament ─────────────────────────────────────────────── */
 /* Rotated 0°/90°/180°/270° for each corner; `s` = arm length */
@@ -151,11 +153,15 @@ function Rod({ tassel = false }) {
 }
 
 const UNROLL_SECONDS = 2.2;
+const GLIDE_MS = 700; // the page's glide to the card
+const OPEN_DELAY = 0.35; // the card starts to open as the glide settles
 
 /**
  * Royal red scroll banner — a hanging scroll with a golden cylindrical rod,
  * decorative gold border with corner ornaments, a tassel and a crimson fabric body.
- * It starts rolled up under the top rod and unrolls downwards, once, when the guest reaches it. The
+ * It starts rolled up under the top rod and unrolls downwards, once, when the guest reaches it: the
+ * page glides to it and holds there until it is open, so nobody scrolls past the invitation unseen
+ * (a jump from the menu still goes where it is told). The
  * card keeps its full height throughout, so nothing on the page moves. It opens this way even with
  * animations turned off in the device's settings: the hosts want every guest to see it, and it is
  * short and plays once.
@@ -164,14 +170,58 @@ const UNROLL_SECONDS = 2.2;
 export default function ScrollBanner({ children, contentClassName = '', sheenStyle }) {
   const bodyRef = useRef(null);
   const { width: w, height: h } = useElementSize(bodyRef);
-  // Opens once the top of the card is well up the screen, so the guest sees it from the start
-  const inView = useInView(bodyRef, { once: true, margin: '0px 0px -35% 0px', amount: 0 });
+  const { opened } = useIntro();
   const open = useMotionValue(0); // 0 rolled up, 1 fully open
   useEffect(() => {
-    if (!inView) return undefined;
-    const run = animate(open, 1, { duration: UNROLL_SECONDS, ease: [0.45, 0.05, 0.25, 1] });
-    return () => run.stop();
-  }, [inView, open]);
+    if (!opened || open.get() > 0) return undefined; // not behind the closed doors
+    let started = false;
+    let run;
+    let release;
+    let safety = 0;
+    let recheck = 0;
+    let lastY = window.scrollY;
+
+    const start = () => {
+      started = true;
+      window.removeEventListener('scroll', check);
+      const y = sectionY('invitation');
+      if (y != null) release = holdPageAt(y, GLIDE_MS);
+      const done = () => {
+        window.clearTimeout(safety);
+        release?.();
+      };
+      run = animate(open, 1, { duration: UNROLL_SECONDS, delay: OPEN_DELAY, ease: [0.45, 0.05, 0.25, 1], onComplete: done });
+      // Whatever happens, the page is never held for long
+      safety = window.setTimeout(done, (UNROLL_SECONDS + OPEN_DELAY) * 1000 + 1500);
+    };
+
+    function check() {
+      if (started || !bodyRef.current) return;
+      const up = window.scrollY < lastY;
+      lastY = window.scrollY;
+      // On its way somewhere from the menu: look again once it has arrived
+      if (isGuided()) {
+        window.clearTimeout(recheck);
+        recheck = window.setTimeout(check, 400);
+        return;
+      }
+      const { top, bottom } = bodyRef.current.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // Coming down, also when a quick flick has just carried the guest past it
+      if (top < vh * 0.8 && bottom > (up ? vh * 0.35 : -vh)) start();
+    }
+
+    window.addEventListener('scroll', check, { passive: true });
+    recheck = window.setTimeout(check, 1000); // a link straight to #invitation, once the doors have swung
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.clearTimeout(recheck);
+      window.clearTimeout(safety);
+      run?.stop();
+      release?.();
+      if (started) open.set(1);
+    };
+  }, [opened, open]);
 
   const hiddenPart = useTransform(open, (v) => (v >= 1 ? '-2px' : `${(1 - v) * 100}%`));
   const clipPath = useMotionTemplate`inset(-2px -2px ${hiddenPart} -2px)`;

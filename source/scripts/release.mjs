@@ -26,7 +26,7 @@ const kb = Math.round(statSync(built).size / 1024);
 for (const name of ['index.html', 'Wedding Invitation.html']) copyFileSync(built, to(name));
 
 const art = (dir) => (existsSync(from(`public/${dir}`)) ? readdirSync(from(`public/${dir}`)).filter((f) => !f.endsWith('.txt')).map((f) => `${dir}/${f}`) : []);
-const assets = [...art('art/events'), ...art('art/village'), ...art('photos'), ...art('rk-invite'), 'audio/ambient.mp3', 'sw.js', 'manifest.webmanifest', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.jpg', 'share-card.jpg'];
+const assets = [...art('art/events'), ...art('art/logo'), ...art('art/village'), ...art('photos'), ...art('rk-invite'), 'audio/ambient.mp3', 'sw.js', 'manifest.webmanifest', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.jpg', 'share-card.jpg'];
 const copied = [];
 for (const file of assets) {
   if (!existsSync(from(`public/${file}`))) continue;

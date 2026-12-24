@@ -8,7 +8,7 @@ import { lockScroll } from '../../hooks/useSmoothScroll';
 import { LanguageSwitcher, useLanguage } from '../../i18n';
 
 /*
- * One-tap seamless opening journey (~3.1 seconds total):
+ * One-tap seamless opening journey (~6.5 seconds; a tap on the opened card goes on sooner):
  *  - Guest sees the handcrafted burgundy-and-gold envelope with Om wax seal and optional ?to=Name.
  *  - Tapping the wax seal, envelope, or "Open Invitation" illuminates the seal, unfolds the covers,
  *    reveals both couples clearly (Grouve & Payal · Gulshan & Prena) with subtle golden motes and
@@ -22,11 +22,12 @@ const DOOR_SECONDS = 0.85;
 const FADE_SECONDS = 0.3;
 const EASE_CSS = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
-// Coordinated 0–3.3s opening choreography (strictly <= 4s total)
+// The covers open and the words rise in the first 2 seconds or so; the card then stays to be read
 const REVEAL_START = 0.58;
 const REVEAL_STEP = 0.12;
-const AUTO_ENTER_MS = 1900;
-const STILL_AUTO_ENTER_MS = 450;
+const AUTO_ENTER_MS = 5500;
+const STILL_AUTO_ENTER_MS = 4500; // animations off: the card shows at once, so it needs only the reading time
+const TAP_AFTER_MS = 1300; // from here a tap goes on (so a double tap on the button doesn't skip the card)
 
 /** Split tagline phrases cleanly on sentence/phrase boundaries. */
 const phrases = (text) => text.replace(/([.,،])\s+/g, '$1\n').split('\n').filter(Boolean);
@@ -148,6 +149,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
   const stageRef = useRef('closed');
   const doneRef = useRef(false);
   const autoTimer = useRef(0);
+  const openedAt = useRef(0);
   const finishTimer = useRef(0);
   const buttonRef = useRef(null);
   const rootRef = useRef(null);
@@ -216,6 +218,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
     if (stage !== 'closed') return;
     onOpen(withMusic);
     stageRef.current = 'open';
+    openedAt.current = performance.now();
     setCardOpen(true);
     setPhase('open');
     rootRef.current?.focus({ preventScroll: true });
@@ -247,6 +250,10 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
 
   const tapDoors = (event) => {
     if (event.target.closest('button, a, [role="group"]')) return;
+    if (stageRef.current === 'open') {
+      if (performance.now() - openedAt.current > TAP_AFTER_MS) enter(reduce);
+      return;
+    }
     open(true);
   };
 

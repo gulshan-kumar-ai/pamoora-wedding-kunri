@@ -19,13 +19,8 @@ const MID = mehrabPath(203, 273, { ...OPTS, x: 18.5, y: 32.5 }); // the middle o
 const INNER = mehrabPath(190, 260, { ...OPTS, x: 25, y: 39 }); // the opening
 const RULE = mehrabPath(180, 250, { ...OPTS, x: 30, y: 44 }); // a fine gold rule inside the opening
 
-// The velvet behind each portrait: royal burgundy for Grouve & Payal, deep emerald for Gulshan & Prena
-const FIELDS = {
-  groom: ['#8A3436', '#571A1C', '#34100F'],
-  bride: ['#A9493B', '#8E3025', '#561817'],
-  'groom-emerald': ['#1E6B56', '#124E3F', '#0A2E25'],
-  'bride-emerald': ['#277A62', '#175A48', '#0D372B'],
-};
+// The velvet behind every portrait: the same royal burgundy for both couples
+const FIELD = ['#8A3436', '#571A1C', '#34100F'];
 
 const r2 = (n) => Math.round(n * 100) / 100;
 
@@ -151,8 +146,8 @@ function Frame({ uid, glint }) {
 }
 
 /** The velvet field behind the portrait, with a faint gold jaali. */
-function Field({ uid, tone }) {
-  const [c0, c1, c2] = FIELDS[tone];
+function Field({ uid }) {
+  const [c0, c1, c2] = FIELD;
   return (
     <svg viewBox={VB} className="absolute inset-0 h-full w-full" aria-hidden="true">
       <defs>
@@ -239,7 +234,7 @@ const L_FIELD = layer(-18);
 const L_MONO = layer(-7, { y: 16 });
 const L_FRAME = layer(0, { rotateX: 12 });
 
-const Caption = ({ title, name, role, accent }) => (
+const Caption = ({ title, name, role }) => (
   <figcaption className="album-caption mt-3 text-center sm:mt-4">
     {title && (
       <span dir="ltr" className="flex items-center justify-center gap-2 font-caps text-[13px] font-semibold tracking-[0.18em] text-royal-gold-deep sm:text-sm">
@@ -250,9 +245,7 @@ const Caption = ({ title, name, role, accent }) => (
     )}
     <span
       dir="ltr"
-      className={`mt-1 block text-balance font-display text-[clamp(1.12rem,4.4vw,1.75rem)] font-semibold leading-tight lg:text-[clamp(1.25rem,1.85vw,1.75rem)] ${
-        accent === 'emerald' ? 'text-[#124E3F]' : 'text-royal-burgundy'
-      }`}
+      className="mt-1 block text-balance font-display text-[clamp(1.12rem,4.4vw,1.75rem)] font-semibold leading-tight text-royal-burgundy lg:text-[clamp(1.25rem,1.85vw,1.75rem)]"
     >
       {name}
     </span>
@@ -261,11 +254,8 @@ const Caption = ({ title, name, role, accent }) => (
 );
 
 /**
- * One person's portrait: the frame, then their title, full name and role.
- *   tone     'groom' or 'bride'
- *   accent   'burgundy' or 'emerald'
- */
-export default function ArchPortrait({ name, title, role, photo, alt, initial, tone = 'groom', accent = 'burgundy', shown = true, className = '' }) {
+ * One person's portrait: the frame, then their title, full name and role. */
+export default function ArchPortrait({ name, title, role, photo, alt, initial, shown = true, className = '' }) {
   const uid = `pf-${useId().replace(/:/g, '')}`;
   const reduce = useReducedMotion();
   const mouse = useMediaQuery('(hover: hover) and (pointer: fine)');
@@ -287,7 +277,6 @@ export default function ArchPortrait({ name, title, role, photo, alt, initial, t
   };
 
   const letter = initial?.trim()[0]?.toUpperCase();
-  const fieldKey = accent === 'emerald' ? `${tone}-emerald` : tone;
   const state = shown ? 'shown' : 'hidden';
 
   return (
@@ -302,7 +291,7 @@ export default function ArchPortrait({ name, title, role, photo, alt, initial, t
           aria-label={photo ? alt : undefined}
         >
           <motion.div className="absolute inset-0" variants={L_FIELD} initial={false} animate={state}>
-            <Field uid={uid} tone={fieldKey} />
+            <Field uid={uid} />
           </motion.div>
           <motion.div className="absolute inset-0" variants={L_MONO} initial={false} animate={state}>
             {photo ? <Photo uid={uid} src={photo} /> : letter && <Monogram uid={uid} letter={letter} />}
@@ -312,7 +301,7 @@ export default function ArchPortrait({ name, title, role, photo, alt, initial, t
           </motion.div>
         </motion.div>
       </div>
-      <Caption title={title} name={name} role={role} accent={accent} />
+      <Caption title={title} name={name} role={role} />
     </figure>
   );
 }

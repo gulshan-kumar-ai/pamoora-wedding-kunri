@@ -1128,6 +1128,21 @@ html.tab-hidden .pf {
   height: calc(var(--sh) * var(--s));
   overflow: visible;
 }
+/* "Tap to Light the Diyas": a warm halo that breathes, so the eye finds the button */
+.diya-cta {
+  box-shadow: 0 0 0 5px rgba(240, 196, 92, 0.22), 0 6px 24px rgba(240, 180, 70, 0.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .diya-cta {
+    animation: diya-cta-halo 2.2s ease-in-out infinite;
+  }
+}
+@keyframes diya-cta-halo {
+  50% {
+    box-shadow: 0 0 0 10px rgba(240, 196, 92, 0.12), 0 6px 34px rgba(240, 180, 70, 0.75);
+  }
+}
+
 /* Diya: the glow breathes, the flame flickers from its base */
 .amb-glow {
   animation-name: amb-glow;
@@ -2035,18 +2050,6 @@ html[dir='rtl'] .dio-plaque-kunri .dio-plaque-town {
     inset 0 0 0 3px #571a1c,
     inset 0 0 0 4px rgba(214, 186, 120, 0.55),
     0 -6px 16px -8px rgba(87, 26, 28, 0.5);
-}
-.album-tab-active-emerald {
-  border: 1px solid #b89552;
-  border-bottom: 0;
-  border-radius: 14px 14px 0 0;
-  background:
-    radial-gradient(120% 110% at 50% 0%, rgba(201, 162, 75, 0.22), transparent 55%),
-    linear-gradient(180deg, #1b6652 0%, #124e3f 55%, #0c382d 100%);
-  box-shadow:
-    inset 0 0 0 3px #124e3f,
-    inset 0 0 0 4px rgba(214, 186, 120, 0.55),
-    0 -6px 16px -8px rgba(18, 78, 63, 0.5);
 }
 .album-tab-gem {
   position: absolute;

@@ -1,9 +1,6 @@
 import { useEffect, useId, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
-
-const STORAGE_KEY = 'pamoora-diya-blessed:2027';
-const LEGACY_STORAGE_KEY = 'pamoora-diya-blessed';
 
 const PARTICLES = [
   { x: -48, y: -36, d: 0.72, c: '#FFF3B0' },
@@ -13,22 +10,6 @@ const PARTICLES = [
   { x: -32, y: -44, d: 0.96, c: '#F4D58D' },
   { x: 32, y: -42, d: 1.02, c: '#F4D58D' },
 ];
-
-function readBlessed() {
-  try {
-    return localStorage.getItem(STORAGE_KEY) === '1' || localStorage.getItem(LEGACY_STORAGE_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function saveBlessed() {
-  try {
-    localStorage.setItem(STORAGE_KEY, '1');
-  } catch {
-    /* storage unavailable */
-  }
-}
 
 /** Traditional brass diya with serene 0–2s ignition choreography and steady flame flicker. */
 function BrassDiya({ lit, justLit, reduce, coupleLabel }) {
@@ -53,10 +34,11 @@ function BrassDiya({ lit, justLit, reduce, coupleLabel }) {
         {justLit && !reduce && (
           <motion.span
             aria-hidden="true"
+            style={{ x: '-50%', y: '-50%' }}
             initial={{ opacity: 0.95, scale: 0.35 }}
             animate={{ opacity: [0.95, 0.85, 0], scale: [0.35, 1.35, 1.6] }}
             transition={{ duration: 0.32, ease: 'easeOut' }}
-            className="pointer-events-none absolute left-1/2 top-[35%] h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#FFFDF4_0%,#FFD269_50%,transparent_75%)]"
+            className="pointer-events-none absolute left-1/2 top-[35%] h-4 w-4 rounded-full bg-[radial-gradient(circle,#FFFDF4_0%,#FFD269_50%,transparent_75%)]"
           />
         )}
 
@@ -64,10 +46,11 @@ function BrassDiya({ lit, justLit, reduce, coupleLabel }) {
         {lit && (
           <motion.div
             aria-hidden="true"
+            style={{ x: '-50%', y: '-50%' }}
             initial={justLit && !reduce ? { opacity: 0, scale: 0.6 } : { opacity: 1, scale: 1 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: reduce ? 0.05 : 0.65, delay: auraDelay, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none absolute left-1/2 top-[30%] h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,220,130,0.48)_0%,rgba(232,163,61,0.16)_48%,transparent_72%)]"
+            className="pointer-events-none absolute left-1/2 top-[30%] h-24 w-24 rounded-full bg-[radial-gradient(circle,rgba(255,220,130,0.48)_0%,rgba(232,163,61,0.16)_48%,transparent_72%)]"
           />
         )}
 
@@ -136,14 +119,15 @@ function BrassDiya({ lit, justLit, reduce, coupleLabel }) {
 }
 
 /**
- * Open, spiritual twin-diya blessing area integrated directly over the illuminated temple scene.
- * - State A (!lit): heading "Light a Diya for Both Couples", unlit diyas + names, single-tap instruction.
- * - State B (lit): heading "Blessings Received", instruction completely removed, illuminated diyas + single confirmation line.
+ * The twin-diya blessing, on a dark gold-edged panel over the illuminated temple scene.
+ * Every opening or reload of the card starts at State A: the lighting is not remembered.
+ * - State A (!lit): heading "Light a Diya for Both Couples", one line of instruction, unlit diyas + names, and a gold button.
+ * - State B (lit): heading "Blessings Received", instruction and button removed, illuminated diyas + single confirmation line.
  */
 export default function DiyaBlessing({ couples }) {
   const { t } = useLanguage();
   const reduce = useReducedMotion();
-  const [lit, setLit] = useState(readBlessed);
+  const [lit, setLit] = useState(false);
   const [justLit, setJustLit] = useState(false);
 
   useEffect(() => {
@@ -156,7 +140,6 @@ export default function DiyaBlessing({ couples }) {
     if (lit) return;
     setLit(true);
     if (!reduce) setJustLit(true);
-    saveBlessed();
   };
 
   const diyasRow = (
@@ -181,45 +164,53 @@ export default function DiyaBlessing({ couples }) {
     </div>
   );
 
-  return (
-    <div className="relative mx-auto flex w-full max-w-[34rem] flex-col items-center px-2 text-center">
-      <h3 className="font-display text-[1.45rem] font-semibold leading-tight text-gold-pale [text-shadow:0_2px_14px_rgba(16,4,10,0.75)] sm:text-[1.7rem]">
-        {lit ? t('diyaLitHeading') : t('diyaTitle')}
-      </h3>
+  // A solid dark panel, so the words stand clear of the lit temple windows behind them
+  const panel =
+    'mx-auto flex w-full max-w-[34rem] flex-col items-center rounded-[1.5rem] border border-gold/70 bg-[#1C0A18]/[0.93] px-4 py-5 text-center shadow-[inset_0_0_0_4px_rgba(28,10,24,1),inset_0_0_0_5px_rgba(212,175,55,0.3),0_18px_44px_rgba(8,2,8,0.6)] sm:px-8 sm:py-6';
 
-      {!lit ? (
+  if (!lit) {
+    // The whole panel can be tapped; the gold button shows where
+    return (
+      <div className="relative">
+        <h3 className="sr-only">{t('diyaTitle')}</h3>
         <button
           type="button"
           data-diya-trigger=""
-          aria-label={`${t('diyaTitle')}. ${t('diyaSubtitle')}`}
+          aria-label={`${t('diyaAction')}. ${t('diyaSubtitle')}`}
           onClick={lightDiyas}
-          className="group mt-3 flex min-h-[44px] w-full flex-col items-center rounded-2xl px-4 py-2 transition hover:bg-white/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light"
+          className={`group cursor-pointer transition hover:border-gold-light focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C0A18] ${panel}`}
         >
-          <span className="transition-transform duration-200 group-hover:scale-[1.03] group-active:scale-[0.98]">
-            {diyasRow}
+          <span aria-hidden="true" className="font-display text-[1.6rem] font-semibold leading-tight text-gold-pale sm:text-[2rem]">
+            {t('diyaTitle')}
           </span>
-          <span className="mt-3 max-w-[26rem] font-sans text-[13.5px] leading-relaxed text-ivory/95 [text-shadow:0_1px_12px_rgba(14,3,8,0.95)] group-hover:text-gold-pale sm:text-[14px]">
-            {t('diyaSubtitle')}
+          <span className="mt-1.5 max-w-[26rem] font-sans text-[14.5px] leading-relaxed text-ivory sm:text-base">{t('diyaSubtitle')}</span>
+          <span className="mt-1">{diyasRow}</span>
+          <span className="diya-cta mt-4 inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border border-[#FFF1B8] bg-[linear-gradient(180deg,#FFE9A8_0%,#EBC25A_52%,#D09A33_100%)] px-6 py-3 font-sans text-base font-bold text-[#4A0E1B] transition group-hover:brightness-110 group-active:scale-[0.97] sm:px-8 sm:text-lg">
+            <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" aria-hidden="true">
+              <path d="M12 2C16 7.5 18 11 18 14.5A6 6 0 0 1 6 14.5C6 11 8 7.5 12 2Z" fill="#C2410C" />
+              <path d="M12 9.5C13.8 12 14.8 13.6 14.8 15.4A2.8 2.8 0 0 1 9.2 15.4C9.2 13.6 10.2 12 12 9.5Z" fill="#FFE08A" />
+            </svg>
+            {t('diyaAction')}
           </span>
         </button>
-      ) : (
-        <div className="mt-3 flex w-full flex-col items-center px-4 py-2">
-          {diyasRow}
-          <AnimatePresence mode="wait">
-            <motion.p
-              key="blessed-note"
-              role="status"
-              aria-live="polite"
-              initial={justLit && !reduce ? { opacity: 0, y: 5 } : { opacity: 1, y: 0 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduce ? 0.05 : 0.45, delay: justLit && !reduce ? 1.25 : 0, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-3 font-display text-[1.22rem] italic leading-snug text-ivory/95 [text-shadow:0_1px_10px_rgba(16,4,10,0.8)] sm:text-[1.32rem]"
-            >
-              {t('diyaThanks')}
-            </motion.p>
-          </AnimatePresence>
-        </div>
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div className={`relative ${panel}`}>
+      <h3 className="font-display text-[1.6rem] font-semibold leading-tight text-gold-pale sm:text-[2rem]">{t('diyaLitHeading')}</h3>
+      <div className="mt-3">{diyasRow}</div>
+      <motion.p
+        role="status"
+        aria-live="polite"
+        initial={justLit && !reduce ? { opacity: 0, y: 5 } : { opacity: 1, y: 0 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduce ? 0.05 : 0.45, delay: justLit && !reduce ? 1.25 : 0, ease: [0.22, 1, 0.36, 1] }}
+        className="mt-3 font-display text-[1.3rem] italic leading-snug text-ivory sm:text-[1.45rem]"
+      >
+        {t('diyaThanks')}
+      </motion.p>
     </div>
   );
 }
