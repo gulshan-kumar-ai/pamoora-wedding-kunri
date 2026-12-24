@@ -1605,7 +1605,7 @@ html[dir='rtl'] .album-label {
 /* Phone on its side: an open, two-page card (the request and the closing words beside the couples) */
 @media (orientation: landscape) and (max-height: 500px) {
   .inv-card {
-    --inv-base: 12px;
+    --inv-base: 9.8px;
   }
   .inv-grid {
     display: grid;
@@ -1613,8 +1613,8 @@ html[dir='rtl'] .album-label {
     grid-template-areas:
       'head couples'
       'close couples';
-    column-gap: 2.2em;
-    row-gap: 0.9em;
+    column-gap: 1.5em;
+    row-gap: 0.25em;
     align-items: center;
   }
   .inv-head {

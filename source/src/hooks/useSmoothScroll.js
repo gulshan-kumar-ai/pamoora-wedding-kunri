@@ -31,7 +31,9 @@ export function sectionY(id) {
   if (id === 'invitation') {
     const track = el.parentElement.getBoundingClientRect();
     const top = parseFloat(getComputedStyle(el).top) || 0;
-    return Math.max(0, Math.round(track.bottom + window.scrollY - el.offsetHeight - top));
+    const endY = track.bottom + window.scrollY - el.offsetHeight - top;
+    // Land inside the calm reading rest zone (after top-to-down unroll, before leave fade)
+    return Math.max(0, Math.round(endY - window.innerHeight * 0.12));
   }
   return Math.max(0, el.getBoundingClientRect().top + window.scrollY);
 }

@@ -6,14 +6,12 @@ import { useAmbient } from '../../hooks/useAmbient';
 import { useIsSmallScreen, useMediaQuery } from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n';
 import DiyaFlames from '../hero/art/DiyaFlames';
-import { AXIS, PASS, TRAVEL, UNROLL, WINGS_QUERY, clamp01, ramp } from '../hero/heroCamera';
+import { AXIS, PASS, WINGS_QUERY, clamp01, ramp } from '../hero/heroCamera';
+import { getCardViewportBounds, CARD_UNROLL_START, CARD_UNROLL_END, CARD_STICKY_VH } from '../invitation/cardBounds';
 import { useWalk } from '../hero/useWalk';
 import { COURT, COURT_WIDE, PEACOCK_URN, PEACOCK_URN_MD, PILLAR } from './court';
 
-const DOCK = 82; // the menu at the foot of the screen
-
-/** The card's height, and where it hangs: centred between TopBar and the dock. */
-function useCardPlace(ref, stageH, isNarrow) {
+function useCardPlace(ref, stageW, stageH) {
   const [height, setHeight] = useState(0);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -25,8 +23,9 @@ function useCardPlace(ref, stageH, isNarrow) {
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
-  const topMin = isNarrow && stageH >= 680 ? 54 : 12;
-  return { height, top: Math.max(topMin, Math.round((stageH - DOCK + topMin - height) / 2)) };
+  const { topClear, bottomClear } = getCardViewportBounds(stageW, stageH);
+  const top = Math.max(topClear, Math.round((topClear + (stageH - bottomClear) - height) / 2));
+  return { height, top };
 }
 
 /** The golden arch and its flowers, carried by two pillars where the screen is wide enough for them. */
@@ -81,7 +80,7 @@ export default function GardenCourtyardScene({ wedding }) {
   const { W, H, L } = camera;
   const isNarrow = useMediaQuery('(max-width: 639px)');
   const small = useIsSmallScreen();
-  const card = useCardPlace(cardRef, H, isNarrow);
+  const card = useCardPlace(cardRef, W, H);
   const place = useRef(card);
   place.current = card;
   const wide = useMediaQuery(WINGS_QUERY);
@@ -96,22 +95,29 @@ export default function GardenCourtyardScene({ wedding }) {
   const courtVisibility = useTransform(follow((v) => (!still && v < PASS ? 'hidden' : 'visible')));
   const veil = useTransform(follow((v) => (still ? 0 : 1 - ramp(v, PASS, 0.815))));
 
-  // The invitation: small in the doorway, then before the guest
+  // The invitation: small coiled preview in the doorway, then unrolling top-to-down in full view
   const cardWidth = Math.min(W - 24, 680);
   const cardScale = useTransform(follow((v, cam) => (still ? 1 : cam.cardScale(v, cardWidth))));
   const cardY = useTransform(follow((v, cam) => (still ? 0 : cam.cardDrop(v, cardWidth, place.current.top))));
   const cardOpacity = useTransform(follow((v) => (still ? ramp(v, 0.5, 0.8) : ramp(v, PASS + 0.01, 0.8))));
-  const unrolled = useTransform(follow((v) => (still ? 1 : clamp01((v - UNROLL[0]) / (UNROLL[1] - UNROLL[0])))));
-  const eased = useSpring(unrolled, { stiffness: 420, damping: 42, restDelta: 0.0005 }); // takes the steps out of a mouse wheel
+  const unrolled = useTransform(follow((_v, cam, y) => {
+    if (still) return 1;
+    const start = cam.H * CARD_UNROLL_START;
+    const end = cam.H * CARD_UNROLL_END;
+    const prog = clamp01((y - start) / Math.max(1, end - start));
+    // Smooth top-to-down unroll curve so guests clearly watch the crimson scroll open downward
+    return prog * prog * (3 - 2 * prog);
+  }));
+  const eased = useSpring(unrolled, { stiffness: 260, damping: 32, restDelta: 0.0005 });
   const open = useTransform(eased, (v) => (v > 0.996 ? 1 : v)); // flat and sharp the moment it is open
 
   const cardLayer = useTransform(open, (v) => (v >= 1 ? 'auto' : 'transform')); // painted once until it is open
 
-  // Leaving: from the card at rest to the card gone, the court darkens into the burgundy hall
+  // Leaving: begins only once the sticky showcase hold (118svh) releases and the card scrolls up
   const leaving = (v, cam, y) => {
     const { height, top } = place.current;
-    const rest = TRAVEL * cam.H + Math.max(0, top + height / 2 - cam.H / 2);
-    return clamp01((y - rest) / Math.max(1, TRAVEL * cam.H + top + height - rest));
+    const holdEnd = cam.H * CARD_STICKY_VH;
+    return clamp01((y - holdEnd) / Math.max(1, top + height * 0.85));
   };
   const dimMax = isNarrow ? 0.26 : 0.18;
   const dim = useTransform(follow((v, cam, y) => dimMax * (still ? 1 : ramp(v, 0.84, 1)) * (1 - ramp(leaving(v, cam, y), 0.5, 0.9))));
@@ -208,7 +214,7 @@ export default function GardenCourtyardScene({ wedding }) {
               </motion.div>
             </motion.div>
           </div>
-          <div aria-hidden="true" className="h-[75svh]" />
+          <div aria-hidden="true" className="h-[118svh]" />
         </div>
       </div>
     </section>

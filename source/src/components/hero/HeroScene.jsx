@@ -134,8 +134,8 @@ export default function HeroScene({ wedding, onReady }) {
     };
   }, [animateBig, isDesktopHero]);
 
-  // Through the doorway, to the open invitation
-  const enter = () => scrollToY(TRAVEL * camera.H, 3.2);
+  // Through the doorway and unroll the invitation card smoothly into view
+  const enter = () => scrollToY(Math.round((TRAVEL + 0.30) * camera.H), 3.4);
 
   const { unit } = camera;
   const place = (x, y, width, height) => ({ left: (x - AXIS) * unit, top: (y - DOOR_Y) * unit, width: width * unit, height: height * unit });

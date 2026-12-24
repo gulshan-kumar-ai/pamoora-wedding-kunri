@@ -120,9 +120,9 @@ function Tassel() {
 
 /* ── Gold rod (top, with the tassel, and bottom) ─────────────────── */
 function Rod({ tassel = false }) {
-  /* Cap scales with viewport so it looks proportional on any phone */
-  const capSize = 'clamp(28px, 9vw, 44px)';
-  const rodHeight = 'clamp(14px, 3.5vw, 20px)';
+  /* Cap scales with viewport so it looks proportional on any phone or landscape viewport */
+  const capSize = 'clamp(22px, min(8vw, 5.2vh), 44px)';
+  const rodHeight = 'clamp(11px, min(3.2vw, 2.4vh), 20px)';
   const capStyle = {
     width: capSize, height: capSize,
     borderRadius: '50%',
