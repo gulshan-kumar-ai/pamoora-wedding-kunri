@@ -6,7 +6,7 @@
  *     updates its own row instead of adding a new one
  *   · every visit to the invitation (one row each time someone opens the link)
  * and the "Summary" tab counts them live: link opens, different phones,
- * replies, accepted, declined, head count per wedding, pick-ups.
+ * replies, accepted, declined, head count per wedding.
  * The "Invitations" tab lists each personal link: how often it was opened
  * and whether that guest has replied.
  *
@@ -37,8 +37,6 @@ const NOTIFY_EMAIL = ''; // e.g. 'family@example.com'
 // The two weddings, exactly as the website writes them in the Weddings column
 // (wedding.js: couples[].groom & couples[].bride, in the order of rsvp.weddings)
 const WEDDINGS = ['Grouve & Payal', 'Gulshan & Prena'];
-// The pick-up towns, exactly as in wedding.js (rsvp.pickupFrom[].label)
-const PICKUPS = ['Mirpurkhas', 'Hyderabad'];
 
 const SUMMARY_SHEET = 'Summary';
 const RSVP_SHEET = 'RSVPs';
@@ -53,7 +51,6 @@ const RSVP_COLUMNS = [
   ['weddings', 'Weddings'],
   ['guests', 'Guests'],
   ['arrivalDate', 'Arriving'],
-  ['pickup', 'Pick-up'],
   ['note', 'Message / blessings'],
   ['invitedAs', 'Invitation name'],
   ['language', 'Language'],
@@ -178,8 +175,6 @@ function buildSummary_(book) {
     ...WEDDINGS.map((w) => [`    ${w}`, `=SUMPRODUCT((${attending}="Yes")*ISNUMBER(SEARCH("${w}",${rsvpRange_('weddings')}))*${guests})`]),
     ['', ''],
     ['Arrival date given', `=COUNTIF(${rsvpRange_('arrivalDate')},"?*")`],
-    ['Need a pick-up', ''],
-    ...PICKUPS.map((town) => [`    From ${town}`, `=COUNTIFS(${attending},"Yes",${rsvpRange_('pickup')},"${town}")`]),
     ['', ''],
     ['Last opened', `=IFERROR(1/(1/MAX(${visitRange_('at')})),"")`],
     ['Last reply', `=IFERROR(1/(1/MAX(${rsvpRange_('updatedAt')})),"")`],

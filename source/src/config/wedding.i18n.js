@@ -4,7 +4,7 @@
  *
  *  Each language only lists the text that changes; everything
  *  else (names, dates, times, map pins, photos) comes from
- *  wedding.js. Lists of events, venues and pickup cities are
+ *  wedding.js. Lists of events and venues are
  *  matched by `id`; other lists (stories' galleries, guide
  *  points, coordinators) by position.
  *
@@ -130,10 +130,6 @@ export const weddingTranslations = {
     ],
     rsvp: {
       deadline: 'براہ کرم 10 جنوری 2027 تک جواب دیں',
-      pickupFrom: [
-        { id: 'mirpurkhas', label: 'میرپورخاص' },
-        { id: 'hyderabad', label: 'حیدرآباد' },
-      ],
     },
     guide: {
       attire: {
@@ -148,7 +144,7 @@ export const weddingTranslations = {
       hospitality: {
         title: 'آشیرواد اور مہمان نوازی',
         intro: 'سفر، قیام یا کسی بھی ضرورت کے لیے رابطہ کریں:',
-        coordinators: [{ role: 'خاندانی رابطہ · سفر، قیام اور ہر طرح کی مدد' }],
+        coordinators: [{ role: 'والد · سفر، قیام اور ہر طرح کی مدد' }],
       },
     },
     finale: {
@@ -281,10 +277,6 @@ export const weddingTranslations = {
     ],
     rsvp: {
       deadline: 'مهرباني ڪري 10 جنوري 2027 تائين جواب ڏيو',
-      pickupFrom: [
-        { id: 'mirpurkhas', label: 'ميرپورخاص' },
-        { id: 'hyderabad', label: 'حيدرآباد' },
-      ],
     },
     guide: {
       attire: {
@@ -299,7 +291,7 @@ export const weddingTranslations = {
       hospitality: {
         title: 'آشيرواد ۽ مهمان نوازي',
         intro: 'سفر، رهائش يا ڪنهن به ضرورت لاءِ رابطو ڪريو:',
-        coordinators: [{ role: 'خانداني رابطو · سفر، رهائش ۽ هر قسم جي مدد' }],
+        coordinators: [{ role: 'والد · سفر، رهائش ۽ هر قسم جي مدد' }],
       },
     },
     finale: {

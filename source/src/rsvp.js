@@ -20,7 +20,6 @@ export const emptyValues = (guest) => ({
   weddings: [], // rsvp.weddings ids
   guests: guest?.n ?? 1,
   arrivalDate: '', // one of rsvp.arrivalDates, or '' (not travelling, or not sure yet)
-  pickup: 'none', // 'none' | a rsvp.pickupFrom id
   note: '',
 });
 
@@ -65,7 +64,6 @@ export function normalizeSaved(saved, guest) {
       : weddingsOfEvents(old.events),
     guests: Number.isFinite(guests) ? Math.max(1, Math.min(rsvp.maxGuests, Math.round(guests))) : base.guests,
     arrivalDate: rsvp.arrivalDates.includes(old.arrivalDate) ? old.arrivalDate : '',
-    pickup: rsvp.pickupFrom.some((p) => p.id === old.pickup) ? old.pickup : 'none',
     note: typeof old.note === 'string' ? old.note : '',
   };
   return saved.values ? { ...saved, values } : { id: newId(), delivered: null, values };
@@ -96,7 +94,6 @@ export const weddingNames = (ids, wedding, t) =>
 /** One row for the Google Sheet, always in English so the sheet stays consistent. */
 export function sheetPayload({ id, values: v, guest, language, honeypot = '' }) {
   const yes = v.attending === 'yes';
-  const pickup = english.rsvp.pickupFrom.find((p) => p.id === v.pickup);
   const enLabels = {
     kunri: 'Kunri Celebrations',
     mithi: 'Mithi Baraat',
@@ -110,7 +107,6 @@ export function sheetPayload({ id, values: v, guest, language, honeypot = '' }) 
     weddings: yes ? v.weddings.map((id) => enLabels[id] || id).join(', ') : '',
     guests: yes ? v.guests : 0,
     arrivalDate: yes && v.arrivalDate ? formatShortDay(v.arrivalDate, 'en') : '',
-    pickup: yes ? (pickup ? pickup.label : 'None') : '',
     note: v.note.trim(),
     invitedAs: guest?.to ?? '',
     language,
@@ -127,12 +123,10 @@ export function sheetPayload({ id, values: v, guest, language, honeypot = '' }) 
  *   Weddings: Grouve & Payal, Gulshan & Prena
  *   Guests: 3
  *   Arriving: Sat 16 Jan
- *   Pickup: Hyderabad
  *   Message: …
  */
 export function whatsAppText({ values: v, wedding, t, language }) {
   const yes = v.attending === 'yes';
-  const pickup = wedding.rsvp.pickupFrom.find((p) => p.id === v.pickup);
   const hashtag = wedding.footer?.hashtag;
   return [
     `🙏 ${t('waTitle')}${hashtag ? ` — ${hashtag}` : ''}`,
@@ -141,7 +135,6 @@ export function whatsAppText({ values: v, wedding, t, language }) {
     yes && `${t('sumWeddings')}: ${weddingNames(v.weddings, wedding, t).join(t('comma'))}`,
     yes && `${t('sumGuests')}: ${v.guests}`,
     yes && v.arrivalDate && `${t('sumArrival')}: ${formatShortDay(v.arrivalDate, language)}`,
-    yes && `${t('sumPickup')}: ${pickup ? pickup.label : t('pickupNoneShort')}`,
     v.note.trim() && `${t('waMessage')}: ${v.note.trim()}`,
   ]
     .filter(Boolean)

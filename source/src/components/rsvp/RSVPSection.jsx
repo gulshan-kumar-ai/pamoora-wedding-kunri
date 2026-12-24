@@ -1,10 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 import RoyalScroll from './RoyalScroll';
 import SectionHeading from '../ui/SectionHeading';
 import { OmMedallion } from '../ui/SacredEmblem';
 import Ornament from '../ui/Ornament';
+import { scrollToSection } from '../../hooks/useSmoothScroll';
 import { RSVP_OPEN, readRsvp, saveRsvp } from '../../guest';
 import { emptyValues, newId, normalizeSaved, postToEndpoint, sheetPayload, validate, weddingNames, whatsAppLink, whatsAppText } from '../../rsvp';
 import { formatDayRange, formatShortDay } from '../events/calendar';
@@ -132,13 +134,11 @@ function Confirmation({ values, delivered, justSent, popupBlocked, contacts, waT
   const yes = values.attending === 'yes';
   const full = values.name.trim().replace(/\s+/g, ' ');
   const name = full.length <= 24 ? full : full.split(' ')[0];
-  const pickup = wedding.rsvp.pickupFrom.find((p) => p.id === values.pickup);
   const rows = yes
     ? [
         [t('sumWeddings'), weddingNames(values.weddings, wedding, t).join(t('comma'))],
         [t('sumGuests'), values.guests],
         values.arrivalDate && [t('sumArrival'), formatShortDay(values.arrivalDate, language)],
-        [t('sumPickup'), pickup ? t('pickupFrom', { city: pickup.label }) : t('pickupNoneShort')],
       ].filter(Boolean)
     : [[t('sumAttending'), t('decline')]];
 
@@ -240,7 +240,8 @@ function Confirmation({ values, delivered, justSent, popupBlocked, contacts, waT
 /**
  * "Confirm Your Presence": name, accept or decline, which weddings, guests and travel, then the
  * reply goes to the family's WhatsApp (or, once rsvp.endpoint is set, to their Google Sheet).
- * The form opens from its button, from the dock's RSVP button and on #rsvp links.
+ * The form stays closed until the guest asks for it: with its own button, or with an RSVP button
+ * elsewhere on the page (the dock, Quick Details).
  */
 export default function RSVPSection({ wedding, guest }) {
   const { couples, rsvp } = wedding;
@@ -255,6 +256,7 @@ export default function RSVPSection({ wedding, guest }) {
   const [justSent, setJustSent] = useState(false);
   const [popupBlocked, setPopupBlocked] = useState(false);
   const [copiedFallback, setCopiedFallback] = useState(false);
+  const [open, setOpen] = useState(false);
   const [errors, setErrors] = useState({});
   const [honeypot, setHoneypot] = useState('');
   const undelivered = !!initial && !initial.delivered && status !== 'done';
@@ -278,9 +280,10 @@ export default function RSVPSection({ wedding, guest }) {
   };
   const setGuests = (n) => setValue('guests', Math.max(1, Math.min(rsvp.maxGuests, n)));
 
-  // Focus the name input when navigated via RSVP shortcut
+  // An RSVP shortcut opens the form (at once, so the page has its full height to scroll) and focuses the name
   useEffect(() => {
     const onOpen = () => {
+      flushSync(() => setOpen(true));
       document.getElementById(`${uid}-name`)?.focus({ preventScroll: true });
     };
     window.addEventListener(RSVP_OPEN, onOpen);
@@ -292,6 +295,11 @@ export default function RSVPSection({ wedding, guest }) {
   const contacts = rsvp.contacts?.length ? rsvp.contacts : [{ name: t('whatsapp'), whatsapp: rsvp.whatsapp }];
   const c1 = `${couples[0].groom} & ${couples[0].bride}`;
   const c2 = `${couples[1].groom} & ${couples[1].bride}`;
+
+  const toggleForm = () => {
+    flushSync(() => setOpen(!open));
+    if (!open) requestAnimationFrame(() => requestAnimationFrame(() => scrollToSection('rsvp-form-panel')));
+  };
 
   const finish = (how, blocked = false) => {
     saveRsvp({ id: idRef.current, values, delivered: how, submittedAt: new Date().toISOString() });
@@ -362,7 +370,37 @@ export default function RSVPSection({ wedding, guest }) {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading id="rsvp-heading" eyebrow={t('rsvpEyebrow')} title={t('rsvpTitle')} intro={rsvp.deadline} />
 
-        <div id="rsvp-form-panel" className="-mx-4 px-4 sm:-mx-6 sm:px-6">
+        <div className="mx-auto mt-5 flex max-w-xl flex-col items-center gap-5 text-center">
+          {status !== 'done' && (
+            <p className="font-display text-xl italic leading-relaxed text-charcoal sm:text-[1.4rem]">
+              {t('rsvpIntro', { g1: couples[0].groom, g2: couples[1].groom })}
+            </p>
+          )}
+          {undelivered && (
+            <p className="rounded-xl border border-saffron/50 bg-saffron/10 px-4 py-3 font-sans text-[15px] font-medium leading-relaxed text-charcoal" role="alert">
+              {t('undelivered')}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={toggleForm}
+            aria-expanded={open}
+            aria-controls="rsvp-form-panel"
+            className={`inline-flex items-center justify-center gap-2.5 rounded-full border border-gold font-sans font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory ${
+              open
+                ? 'min-h-[44px] bg-ivory px-5 py-2.5 text-[14px] text-crimson hover:bg-gold-pale'
+                : 'min-h-[54px] bg-sindoor px-8 py-3.5 text-base text-ivory shadow-[0_12px_28px_rgba(158,27,50,0.3)] hover:brightness-110'
+            }`}
+          >
+            {open ? t('rsvpCloseForm') : status === 'done' ? t('rsvpViewReply') : t('rsvpOpenForm')}
+            <svg viewBox="0 0 16 16" className={`h-4 w-4 shrink-0 ${open ? 'rotate-180' : ''}`} aria-hidden="true">
+              <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="rsvp-form-panel" hidden={!open} className="-mx-4 scroll-mt-20 px-4 sm:-mx-6 sm:px-6">
+        {open && <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
         <RoyalScroll className="mt-8 sm:mt-10">
           <AnimatePresence mode="wait" initial={false}>
             {status === 'done' ? (
@@ -383,14 +421,6 @@ export default function RSVPSection({ wedding, guest }) {
               />
             ) : (
               <motion.form key="form" noValidate onSubmit={onSubmit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="space-y-5">
-                <p className="text-center font-display text-lg italic text-charcoal sm:text-xl">{t('rsvpIntro', { c1, c2 })}</p>
-
-                {undelivered && (
-                  <p className="rounded-xl border border-saffron/50 bg-saffron/10 px-4 py-3 font-sans text-[15px] font-medium leading-relaxed text-charcoal" role="alert">
-                    {t('undelivered')}
-                  </p>
-                )}
-
                 <div>
                   <label htmlFor={`${uid}-name`} className={labelCls}>
                     {t('fullName')}
@@ -493,17 +523,6 @@ export default function RSVPSection({ wedding, guest }) {
                         </div>
                       </div>
                     </div>
-
-                    <ChoiceGroup id={`${uid}-pickup`} legend={t('pickupQ')} className="sm:grid-cols-3">
-                      <Choice name={`${uid}-pickup-radio`} checked={values.pickup === 'none'} onChange={() => setValue('pickup', 'none')}>
-                        {t('pickupNone')}
-                      </Choice>
-                      {rsvp.pickupFrom.map((p) => (
-                        <Choice key={p.id} name={`${uid}-pickup-radio`} checked={values.pickup === p.id} onChange={() => setValue('pickup', p.id)}>
-                          {t('pickupFrom', { city: p.label })}
-                        </Choice>
-                      ))}
-                    </ChoiceGroup>
                   </motion.div>
                 )}
 
@@ -576,6 +595,7 @@ export default function RSVPSection({ wedding, guest }) {
             )}
           </AnimatePresence>
         </RoyalScroll>
+        </motion.div>}
         </div>
       </div>
     </section>

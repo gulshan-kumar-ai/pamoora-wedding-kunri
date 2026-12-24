@@ -180,9 +180,8 @@ placeholder instead of the map.
 ## RSVP delivery
 
 Guests give their name and accept or decline. Guests who are coming also choose which wedding(s) they
-will attend (`rsvp.weddings`), the number of guests (up to `rsvp.maxGuests`), their arrival date
-(`rsvp.arrivalDates`, optional) and whether they need a pick-up (`rsvp.pickupFrom`); everyone can add a
-message. The deadline (`rsvp.deadline`) is shown above the form. Every reply reaches the family by one
+will attend (`rsvp.weddings`), the number of guests (up to `rsvp.maxGuests`), and their arrival date
+(`rsvp.arrivalDates`, optional); everyone can add a message. The deadline (`rsvp.deadline`) is shown above the form. Every reply reaches the family by one
 of three routes:
 
 | `rsvp.endpoint` | `rsvp.whatsapp` | What happens |
@@ -203,7 +202,6 @@ Attending: Yes
 Weddings: Grouve & Payal, Gulshan & Prena
 Guests: 3
 Arriving: Sat 16 Jan
-Pickup: Hyderabad
 Message: …
 ```
 
@@ -222,13 +220,13 @@ counted. The Sheet's tabs:
 
 | Tab | What it shows |
 | --- | --- |
-| Summary | Live counts: invitation opens, different phones, personal links opened, replies, accepted, declined, guests coming, head count per wedding, pick-ups per town, last open / reply |
+| Summary | Live counts: invitation opens, different phones, personal links opened, replies, accepted, declined, guests coming, head count per wedding, last open / reply |
 | RSVPs | One row per guest reply |
 | Visits | One row per visit |
 | Invitations | Each personal link: how often it was opened, when, and whether that guest has replied |
 
-The couple names in the script (`WEDDINGS`) and the pick-up towns (`PICKUPS`) must match `wedding.js`
-(`couples[].groom & couples[].bride`, and `rsvp.pickupFrom[].label`).
+The couple names in the script (`WEDDINGS`) must match `wedding.js`
+(`couples[].groom & couples[].bride`).
 
 A hidden form field catches spam bots. A reply saved by an older version of the page (which only
 stored it on the guest's phone) is detected and the guest is asked to send it again.

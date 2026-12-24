@@ -413,7 +413,7 @@ export const wedding = {
     // With none of them set, the reply opens in WhatsApp and the guest picks who to send
     // it to (usually whoever sent them the invitation), so it still reaches you.
     endpoint: null, // TODO: paste the Apps Script web-app URL here
-    whatsapp: '923003300546', // the family contact in guide.hospitality.coordinators (+92 300 3300546)
+    whatsapp: '923003300546', // the father's number, as in guide.hospitality.coordinators (+92 300 3300546)
     contacts: [
       { name: 'Dr. Gaurav', whatsapp: '923353300543' },
       { name: 'Engr. Gulshan', whatsapp: '393474216258' },
@@ -429,10 +429,6 @@ export const wedding = {
     ],
     // Travel questions for guests coming from outside Kunri
     arrivalDates: ['2027-01-16', '2027-01-17', '2027-01-18', '2027-01-19'],
-    pickupFrom: [
-      { id: 'mirpurkhas', label: 'Mirpurkhas' },
-      { id: 'hyderabad', label: 'Hyderabad' },
-    ],
   },
 
   /* ── Guest guide ─────────────────────────────────────────── */
@@ -455,7 +451,7 @@ export const wedding = {
       // Use full international numbers (+92 …), so the Call and WhatsApp buttons work from abroad too.
       // To add another contact, add a line here and its translated role in wedding.i18n.js (same position).
       coordinators: [
-        { name: 'Prem U. Pamoora', role: 'Family contact · travel, stays and any help', phone: '+92 300 3300546' },
+        { name: 'Prem U. Pamoora', role: 'Father · travel, stays and any help', phone: '+92 300 3300546', photo: { webp: 'photos/prem-pamoora.webp', fallback: 'photos/prem-pamoora.jpg' } },
       ],
     },
   },

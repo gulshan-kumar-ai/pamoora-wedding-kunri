@@ -98,31 +98,54 @@ const initialsOf = (name = '') => {
   return ((words[0]?.[0] || '') + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
 };
 
-function Coordinator({ c }) {
+/**
+ * One contact as a single slim card: photo, name and number on one side, the two buttons on the
+ * other. The halves sit side by side where there is room and stack where there isn't.
+ */
+function Coordinator({ c, eyebrow }) {
   const { t } = useLanguage();
   const digits = c.phone.replace(/\D/g, '');
+  const tel = `tel:${c.phone.replace(/\s/g, '')}`;
+  const button =
+    'inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 font-sans text-[14px] font-semibold text-white transition hover:brightness-110 active:scale-[0.98]';
   return (
-    <li className="overflow-hidden rounded-2xl border border-gold/50 bg-white/80 text-start shadow-[0_10px_26px_-14px_rgba(110,40,15,0.35)]">
-      <div className="flex items-center gap-3.5 px-4 pt-4 sm:px-5 sm:pt-5">
-        <span
-          aria-hidden="true"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#9B1F33,#5E0F1E)] font-display text-[1.15rem] font-semibold tracking-wide text-gold-light ring-2 ring-gold/70 ring-offset-2 ring-offset-white"
-        >
-          {initialsOf(c.name)}
-        </span>
+    <li className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[1.6rem] border-[1.5px] border-transparent p-4 text-start shadow-[0_20px_44px_-20px_rgba(110,40,15,0.35)] [background:linear-gradient(180deg,#FFFDF8,#FAF1E1)_padding-box,linear-gradient(140deg,#EED79A,#B8913A_38%,#F4E3AE_58%,#A8842F)_border-box] sm:p-5">
+      <div className="flex min-w-0 flex-[2_1_17rem] items-center gap-4 sm:gap-5">
+        {c.photo ? (
+          <picture className="shrink-0">
+            <source srcSet={c.photo.webp} type="image/webp" />
+            <img
+              src={c.photo.fallback}
+              alt={c.name}
+              width="360"
+              height="360"
+              loading="lazy"
+              decoding="async"
+              className="h-[5.5rem] w-[5.5rem] rounded-full object-cover ring-2 ring-gold/70 ring-offset-2 ring-offset-white sm:h-24 sm:w-24"
+            />
+          </picture>
+        ) : (
+          <span
+            aria-hidden="true"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#9B1F33,#5E0F1E)] font-display text-[1.25rem] font-semibold tracking-wide text-gold-light ring-2 ring-gold/70 ring-offset-2 ring-offset-white"
+          >
+            {initialsOf(c.name)}
+          </span>
+        )}
         <div className="min-w-0">
-          <p className="font-display text-[1.35rem] font-semibold leading-tight text-charcoal">{c.name}</p>
-          <p className="mt-0.5 font-sans text-[13px] leading-snug text-charcoal-soft">{c.role}</p>
+          {eyebrow && <h3 className="font-sans text-[12.5px] font-semibold leading-snug text-saffron-dark">{eyebrow}</h3>}
+          <p className="font-display text-[1.45rem] font-semibold leading-tight text-crimson sm:text-[1.65rem]">{c.name}</p>
+          <p className="mt-0.5 font-sans text-[13.5px] leading-snug text-charcoal-soft">{c.role}</p>
+          <p className="mt-1 whitespace-nowrap font-sans text-[1.05rem] font-semibold tracking-[0.04em] text-charcoal">
+            <bdi dir="ltr">{c.phone}</bdi>
+          </p>
         </div>
       </div>
-      <p className="mx-4 mt-3.5 rounded-xl border border-gold/55 bg-ivory px-3 py-2 text-center font-sans text-[1.08rem] font-semibold tracking-[0.06em] text-crimson sm:mx-5">
-        <bdi dir="ltr">{c.phone}</bdi>
-      </p>
-      <div className="grid grid-cols-2 gap-2.5 p-4 sm:px-5 sm:pb-5">
+      <div className="grid flex-[1_1_16rem] grid-cols-2 gap-2.5">
         <a
-          href={`tel:${c.phone.replace(/\s/g, '')}`}
+          href={tel}
           aria-label={`${t('call')} ${c.name}, ${c.phone}`}
-          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[linear-gradient(180deg,#B3253D,#8A1A2C)] px-3 font-sans text-[14px] font-semibold text-white shadow-[0_8px_16px_-8px_rgba(138,26,44,0.8)] transition hover:brightness-110 active:scale-[0.98]"
+          className={`${button} bg-[linear-gradient(180deg,#B3253D,#8A1A2C)] shadow-[0_8px_16px_-8px_rgba(138,26,44,0.8)]`}
         >
           <PhoneIcon />
           {t('call')}
@@ -131,7 +154,7 @@ function Coordinator({ c }) {
           href={`https://wa.me/${digits}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[linear-gradient(180deg,#25935D,#1A6B43)] px-3 font-sans text-[14px] font-semibold text-white shadow-[0_8px_16px_-8px_rgba(26,107,67,0.8)] transition hover:brightness-110 active:scale-[0.98]"
+          className={`${button} bg-[linear-gradient(180deg,#25935D,#1A6B43)] shadow-[0_8px_16px_-8px_rgba(26,107,67,0.8)]`}
         >
           <ChatIcon />
           {t('whatsapp')}
@@ -232,10 +255,20 @@ function Contacts({ hospitality, familyWhatsApp }) {
 export default function GuestGuide({ wedding }) {
   const { travel, hospitality } = wedding.guide;
   const { t } = useLanguage();
+  const contacts = hospitality.coordinators.filter((c) => isRealNumber(c.phone));
+  // With no travel column the contact needs no framed column around it: its own card is enough.
+  const slim = !travel && contacts.length > 0;
   return (
     <section className="relative bg-ivory-deep px-5 py-7 sm:px-8 sm:py-9" aria-labelledby="guide-heading">
       <div className="mx-auto max-w-6xl">
         <SectionHeading id="guide-heading" eyebrow={t('guideEyebrow')} title={t('guideTitle')} intro="" />
+        {slim ? (
+          <ul className="mx-auto mt-5 max-w-3xl space-y-3">
+            {contacts.map((c, i) => (
+              <Coordinator key={c.phone} c={c} eyebrow={i === 0 ? hospitality.title : undefined} />
+            ))}
+          </ul>
+        ) : (
         <div className={`mx-auto mt-6 grid gap-5 md:items-start ${travel ? 'max-w-4xl md:grid-cols-2' : 'max-w-[28rem]'}`}>
           {travel && (
             <Column icon={<TravelIcon />} title={travel.title} index={0}>
@@ -246,6 +279,7 @@ export default function GuestGuide({ wedding }) {
             <Contacts hospitality={hospitality} familyWhatsApp={wedding.rsvp.whatsapp} />
           </Column>
         </div>
+        )}
       </div>
     </section>
   );
