@@ -1,8 +1,6 @@
-import { useEffect, useRef } from 'react';
-import { animate, motion, useMotionTemplate, useMotionValue, useTransform } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useTransform } from 'framer-motion';
 import { useElementSize } from '../../hooks/useElementSize';
-import { holdPageAt, isGuided, sectionY } from '../../hooks/useSmoothScroll';
-import { useIntro } from '../../intro';
 
 /* ── Corner ornament ─────────────────────────────────────────────── */
 /* Rotated 0°/90°/180°/270° for each corner; `s` = arm length */
@@ -152,79 +150,23 @@ function Rod({ tassel = false }) {
   );
 }
 
-const UNROLL_SECONDS = 2.2;
-const GLIDE_MS = 700; // the page's glide to the card
-const OPEN_DELAY = 0.35; // the card starts to open as the glide settles
-
 /**
  * Royal red scroll banner — a hanging scroll with a golden cylindrical rod,
  * decorative gold border with corner ornaments, a tassel and a crimson fabric body.
- * It starts rolled up under the top rod and unrolls downwards, once, when the guest reaches it: the
- * page glides to it and holds there until it is open, so nobody scrolls past the invitation unseen
- * (a jump from the menu still goes where it is told). The
- * card keeps its full height throughout, so nothing on the page moves. It opens this way even with
- * animations turned off in the device's settings: the hosts want every guest to see it, and it is
- * short and plays once.
- * Replaces the ivory ScallopedFrame for the invitation card.
+ * `open` (a motion value, 0 rolled up under the top rod → 1 fully open) unrolls it: the guest's own
+ * scrolling drives it, both ways. The card keeps its full height throughout, so nothing on the page
+ * moves.
  */
-export default function ScrollBanner({ children, contentClassName = '', sheenStyle }) {
+export default function ScrollBanner({ children, open, contentClassName = '', sheenStyle }) {
   const bodyRef = useRef(null);
   const { width: w, height: h } = useElementSize(bodyRef);
-  const { opened } = useIntro();
-  const open = useMotionValue(0); // 0 rolled up, 1 fully open
-  useEffect(() => {
-    if (!opened || open.get() > 0) return undefined; // not behind the closed doors
-    let started = false;
-    let run;
-    let release;
-    let safety = 0;
-    let recheck = 0;
-    let lastY = window.scrollY;
 
-    const start = () => {
-      started = true;
-      window.removeEventListener('scroll', check);
-      const y = sectionY('invitation');
-      if (y != null) release = holdPageAt(y, GLIDE_MS);
-      const done = () => {
-        window.clearTimeout(safety);
-        release?.();
-      };
-      run = animate(open, 1, { duration: UNROLL_SECONDS, delay: OPEN_DELAY, ease: [0.45, 0.05, 0.25, 1], onComplete: done });
-      // Whatever happens, the page is never held for long
-      safety = window.setTimeout(done, (UNROLL_SECONDS + OPEN_DELAY) * 1000 + 1500);
-    };
-
-    function check() {
-      if (started || !bodyRef.current) return;
-      const up = window.scrollY < lastY;
-      lastY = window.scrollY;
-      // On its way somewhere from the menu: look again once it has arrived
-      if (isGuided()) {
-        window.clearTimeout(recheck);
-        recheck = window.setTimeout(check, 400);
-        return;
-      }
-      const { top, bottom } = bodyRef.current.getBoundingClientRect();
-      const vh = window.innerHeight;
-      // Coming down, also when a quick flick has just carried the guest past it
-      if (top < vh * 0.8 && bottom > (up ? vh * 0.35 : -vh)) start();
-    }
-
-    window.addEventListener('scroll', check, { passive: true });
-    recheck = window.setTimeout(check, 1000); // a link straight to #invitation, once the doors have swung
-    return () => {
-      window.removeEventListener('scroll', check);
-      window.clearTimeout(recheck);
-      window.clearTimeout(safety);
-      run?.stop();
-      release?.();
-      if (started) open.set(1);
-    };
-  }, [opened, open]);
-
-  const hiddenPart = useTransform(open, (v) => (v >= 1 ? '-2px' : `${(1 - v) * 100}%`));
-  const clipPath = useMotionTemplate`inset(-2px -2px ${hiddenPart} -2px)`;
+  // The cloth is uncovered by a window sliding down over it while the cloth stays put: two plain moves
+  // on the GPU, so the card is painted once and never again while it unrolls. (The window reaches 2 px
+  // past the cloth on every side, for its gold edge.) Once open, all of it is let go, and lies flat.
+  const windowY = useTransform(open, (v) => (v >= 1 ? '0%' : `${(v - 1) * 100}%`));
+  const clothY = useTransform(open, (v) => (v >= 1 ? '0%' : `${(1 - v) * 100}%`));
+  const layer = useTransform(open, (v) => (v >= 1 ? 'auto' : 'transform'));
   const rollerY = useTransform(open, (v) => `${(v - 1) * 100}%`);
   const rollScale = useTransform(open, [0, 1], [1, 0.4]); // the roll gets thinner as the cloth leaves it
   const shadow = useTransform(open, [0, 0.3], [0, 1]);
@@ -237,25 +179,26 @@ export default function ScrollBanner({ children, contentClassName = '', sheenSty
         <Rod tassel />
       </div>
 
-      <div className="relative" style={{ marginTop: '-2px' }}>
-      {/* Warm lamplight behind the card, lifting it off the busy garden. It and the shadow grow down
+      <div className="relative flow-root" style={{ marginTop: '-2px' }}>
+      {/* Warm lamplight behind the card, lifting it off the court. It and the shadow grow down
           with the cloth, so nothing shows below the rod before the scroll gets there. */}
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-3 bottom-[3%] top-0 rounded-[48px]"
-        style={{ scaleY: open, originY: 0, opacity: shadow, background: 'rgba(255,242,214,0.9)', boxShadow: '0 0 110px 80px rgba(255,242,214,0.82)' }}
+        style={{ scaleY: open, originY: 0, opacity: shadow, willChange: layer, background: 'rgba(255,214,140,0.5)', boxShadow: '0 0 90px 30px rgba(255,206,128,0.42)' }}
       />
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
-        style={{ scaleY: open, originY: 0, opacity: shadow, boxShadow: '0 34px 80px rgba(40,4,4,0.55), 0 10px 24px rgba(40,4,4,0.35)' }}
+        style={{ scaleY: open, originY: 0, opacity: shadow, willChange: layer, boxShadow: '0 34px 80px rgba(40,4,4,0.55), 0 10px 24px rgba(40,4,4,0.35)' }}
       />
       {/* Scroll body, uncovered from the top down */}
-      <motion.div
+      <motion.div className="relative -m-[2px] overflow-hidden" style={{ y: windowY, willChange: layer }}>
+      <motion.div className="p-[2px]" style={{ y: clothY, willChange: layer }}>
+      <div
         ref={bodyRef}
         className="relative overflow-hidden"
         style={{
-          clipPath,
           background: `${DAMASK}, linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,225,190,0.07) 46%, rgba(255,255,255,0) 60%), radial-gradient(ellipse at 50% 16%, #C8323A 0%, #9A1B22 42%, #6A0E14 78%, #4A080D 100%)`,
           backgroundSize: '64px 64px, 100% 100%, 100% 100%',
           boxShadow: '0 0 0 1px rgba(227,195,113,0.55), inset 0 0 90px rgba(0,0,0,0.42)',
@@ -280,15 +223,18 @@ export default function ScrollBanner({ children, contentClassName = '', sheenSty
         <div className={`relative z-20 ${contentClassName}`}>
           {children}
         </div>
+      </div>
+      </motion.div>
       </motion.div>
 
       {/* Bottom rod with the cloth still rolled on it: travels down as the scroll opens, then stays */}
-      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20" style={{ y: rollerY }}>
+      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20" style={{ y: rollerY, willChange: layer }}>
         <div className="absolute inset-x-0 bottom-0 translate-y-1/2">
           <motion.div
             className="absolute inset-x-[2px] top-1/2 -mt-[21px] h-[42px] rounded-[10px]"
             style={{
               scaleY: rollScale,
+              willChange: layer,
               background: 'linear-gradient(to bottom, #5A0B11 0%, #C8323A 32%, #9A1B22 55%, #3E060A 100%)',
               boxShadow: '0 10px 18px rgba(40,4,4,0.45)',
             }}

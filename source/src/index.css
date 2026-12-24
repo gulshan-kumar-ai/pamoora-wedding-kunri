@@ -785,6 +785,37 @@ html.lenis body {
       radial-gradient(ellipse 62% 56% at 50% 52%, rgba(246, 206, 138, 0.18) 0%, rgba(246, 206, 138, 0) 100%);
   }
 
+  /* Approved temple-entrance warm ivory, champagne and soft peach backdrop */
+  .hero-ivory-bg {
+    background:
+      radial-gradient(ellipse 88% 40% at 50% 39%, rgba(255, 247, 232, 0.94) 0%, rgba(255, 240, 216, 0) 76%),
+      radial-gradient(ellipse 56% 28% at 12% 4%, rgba(246, 212, 173, 0.72) 0%, transparent 72%),
+      radial-gradient(ellipse 56% 28% at 88% 4%, rgba(246, 212, 173, 0.72) 0%, transparent 72%),
+      linear-gradient(180deg, #F8D8B5 0%, #FCE6CA 16%, #FFF0D8 37%, #FDE9CE 55%, #F7DBB8 100%);
+  }
+
+  /* Restrained diffuse radial warmth behind Ganesh Ji (no sharp circular border) */
+  .hero-ganesha-glow {
+    background: radial-gradient(
+      ellipse 70% 66% at 50% 50%,
+      rgba(255, 248, 232, 0.54) 0%,
+      rgba(252, 226, 176, 0.18) 44%,
+      rgba(246, 190, 88, 0.05) 62%,
+      rgba(255, 240, 216, 0) 76%
+    );
+  }
+
+  /* Subtle warm sandstone extension for wide desktop courtyard edges */
+  .hero-courtyard-extend {
+    background: linear-gradient(
+      180deg,
+      rgba(247, 219, 184, 0) 0%,
+      rgba(235, 190, 140, 0.35) 38%,
+      rgba(222, 168, 114, 0.72) 72%,
+      rgba(210, 152, 98, 0.9) 100%
+    );
+  }
+
   /* Under a mouse, each layer of the palace drifts against the pointer by its depth (HeroScene sets
      the transforms); here they are eased, and kept on the GPU. Phones never move them. */
   @media (hover: hover) and (pointer: fine) {

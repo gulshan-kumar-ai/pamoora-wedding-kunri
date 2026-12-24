@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import SacredEmblem from '../ui/SacredEmblem';
 import { brideFormal, brideFull, groomFormal, groomFull } from '../ui/names';
 import { useLanguage } from '../../i18n';
 import { useIntro } from '../../intro';
@@ -8,119 +7,87 @@ const isDevanagari = (s) => /[ऀ-ॿ]/.test(s);
 
 const container = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
+  show: { transition: { staggerChildren: 0.08, delayChildren: 0.04 } },
 };
 
 const rise = {
-  hidden: { opacity: 0.9, y: 10 },
+  hidden: { opacity: 0.9, y: 8 },
   show: { opacity: 1, y: 0, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } },
 };
 
-/** A hairline of antique gold, fading out from a tiny diamond at its inner end (`side` it lies on). */
-function Hairline({ side = 'left', className = '' }) {
+/** Upright burgundy serif name with italic honorific (Dr., Engr.) from the same family. */
+function CoupleName({ title, name }) {
   return (
-    <span aria-hidden="true" className={`inline-flex items-center ${side === 'left' ? 'flex-row' : 'flex-row-reverse'} ${className}`}>
-      <span className={`h-px flex-1 ${side === 'left' ? 'bg-gradient-to-r' : 'bg-gradient-to-l'} from-transparent to-royal-gold`} />
-      <span className="mx-[0.3em] h-[0.3em] w-[0.3em] rotate-45 bg-royal-gold" />
+    <span className="inline-block max-w-full font-display font-bold leading-[1.0] tracking-[-0.015em] text-[#800D23] min-[318px]:whitespace-nowrap [@media(min-width:640px)_and_(min-height:501px)]:tracking-[0.005em]">
+      {title && (
+        <span className="mr-[0.13em] font-semibold italic tracking-normal text-[#800D23] [@media(min-width:640px)_and_(min-height:501px)]:mr-[0.2em]">
+          {title}
+        </span>
+      )}
+      <span>{name}</span>
     </span>
   );
 }
 
-/** Honorific (Dr., Engr.) in antique gold before the full name; names stay left-to-right in every language. */
-function Name({ title, name }) {
+/** Graceful antique-gold calligraphic ampersand framed by a tiny diamond above and below. */
+function CentralAmpersand() {
   return (
-    <span dir="ltr" className="royal-halo max-w-full text-balance font-display font-semibold leading-[1.08] tracking-[0.005em] text-royal-burgundy md:whitespace-nowrap short:whitespace-nowrap">
-      {title && <span className="mr-[0.24em] text-[0.8em] font-semibold italic tracking-normal text-royal-burgundy">{title}</span>}
-      {name}
+    <span aria-hidden="true" className="col-start-2 row-start-2 flex flex-col items-center justify-center px-[0.04em] [@media(min-width:640px)_and_(min-height:501px)]:px-[0.35em]">
+      <span className="mb-[0.1em] h-[0.2em] w-[0.2em] rotate-45 bg-[#BD8B24]" />
+      <span className="font-display text-[1.42em] font-medium italic leading-none text-[#BD8B24] [@media(min-width:640px)_and_(min-height:501px)]:text-[1.55em]">&amp;</span>
+      <span className="mt-[0.1em] h-[0.2em] w-[0.2em] rotate-45 bg-[#BD8B24]" />
     </span>
   );
 }
 
-/** One couple: groom, a gold-ruled "weds", bride (revealed together with equal prominence). */
-function Couple({ couple, weds }) {
+/** Symmetrical golden lotus outline divider, scaling cleanly for desktop and mobile. */
+function LotusDivider() {
   return (
-    <span className="flex min-w-0 flex-col items-center">
-      <Name title={couple.groomTitle} name={groomFull(couple)} />
-      <span className="royal-halo my-[0.1em] flex w-[8.5em] max-w-full items-center justify-center font-display text-[0.52em] font-medium italic leading-tight text-royal-gold-deep md:text-[0.46em] rtl:text-[0.58em]">
-        <Hairline side="left" className="flex-1" />
-        <span className="px-[0.55em]">{weds}</span>
-        <Hairline side="right" className="flex-1" />
-      </span>
-      <Name title={couple.brideTitle} name={brideFull(couple)} />
-    </span>
+    <div aria-hidden="true" className="flex w-[min(78vw,315px)] items-center justify-center gap-3 [@media(min-width:640px)_and_(min-height:501px)]:w-[min(64vw,540px)] [@media(min-width:640px)_and_(min-height:501px)]:gap-4">
+      <span className="h-[1.3px] flex-1 bg-gradient-to-r from-[#BD8B24]/25 via-[#BD8B24] to-[#BD8B24]" />
+      <svg viewBox="0 0 46 28" className="h-[clamp(14px,2.0svh,22px)] w-auto shrink-0 text-[#BD8B24]" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M23 3 C18.5 9 18.5 18.5 23 23 C27.5 18.5 27.5 9 23 3 Z" />
+        <path d="M23 23 C17.5 20.5 13 14.5 12 7.5 C16.5 9.5 19.5 14 21 19" />
+        <path d="M23 23 C28.5 20.5 33 14.5 34 7.5 C29.5 9.5 26.5 14 25 19" />
+        <path d="M23 23 C15 23 7 19.5 4 14.5 C9 14.5 13 16.5 16 19.5" />
+        <path d="M23 23 C31 23 39 19.5 42 14.5 C37 14.5 33 16.5 30 19.5" />
+        <path d="M16 25 Q23 23.5 30 25" strokeWidth="1.3" />
+      </svg>
+      <span className="h-[1.3px] flex-1 bg-gradient-to-l from-[#BD8B24]/25 via-[#BD8B24] to-[#BD8B24]" />
+    </div>
   );
 }
 
 /**
- * The ampersand joining the two couples, in gold leaf: between gold rules running down between
- * the columns (side by side), or across between the couples (stacked on a phone).
+ * Approved entrance typography:
+ *  1. Clear calligraphic bronze mantra directly on warm ivory (with legible word spacing)
+ *  2. Equal side-by-side 3-column shared-row couple grid + central golden ampersand
+ *  3. Delicate golden lotus outline divider
+ *  4. Two unified antique-bronze italic lines for Celebrations Begin & date/location
  */
-function Ampersand() {
-  return (
-    <span aria-hidden="true" className="flex items-center justify-center md:h-full md:flex-col short:h-full short:flex-col">
-      <span className="h-px w-[2.2em] bg-gradient-to-r from-transparent to-royal-gold/80 md:h-auto md:min-h-[0.25em] md:w-px md:flex-1 md:bg-gradient-to-b short:h-auto short:min-h-[0.2em] short:w-px short:flex-1 short:bg-gradient-to-b" />
-      <span className="mx-[0.4em] h-[0.16em] w-[0.16em] rotate-45 bg-royal-gold md:mx-0 md:my-[0.16em] short:mx-0 short:my-[0.1em]" />
-      <span className="royal-foil px-[0.12em] font-display text-[1.15em] font-medium italic leading-none md:text-[1.2em] short:text-[1.1em]">&amp;</span>
-      <span className="mx-[0.4em] h-[0.16em] w-[0.16em] rotate-45 bg-royal-gold md:mx-0 md:my-[0.16em] short:mx-0 short:my-[0.1em]" />
-      <span className="h-px w-[2.2em] bg-gradient-to-l from-transparent to-royal-gold/80 md:h-auto md:min-h-[0.25em] md:w-px md:flex-1 md:bg-gradient-to-t short:h-auto short:min-h-[0.2em] short:w-px short:flex-1 short:bg-gradient-to-t" />
-    </span>
-  );
-}
-
-/** A small lotus-quarter of gold in each corner of the details panel. */
-function PanelCorners() {
-  const corner = 'pointer-events-none absolute h-3.5 w-3.5 text-royal-gold';
-  const mark = (
-    <svg viewBox="0 0 14 14" className="h-full w-full" aria-hidden="true">
-      <path d="M1 13 V5 Q1 1 5 1 H13" fill="none" stroke="currentColor" strokeWidth="1" />
-      <path d="M4 10 Q4 4 10 4" fill="none" stroke="currentColor" strokeWidth="0.7" strokeOpacity="0.8" />
-      <circle cx="4.2" cy="4.2" r="1.2" fill="currentColor" />
-    </svg>
-  );
-  return (
-    <>
-      <span className={`${corner} left-1.5 top-1.5`}>{mark}</span>
-      <span className={`${corner} right-1.5 top-1.5 -scale-x-100`}>{mark}</span>
-      <span className={`${corner} bottom-1.5 left-1.5 -scale-y-100`}>{mark}</span>
-      <span className={`${corner} bottom-1.5 right-1.5 -scale-100`}>{mark}</span>
-    </>
-  );
-}
-
-/** Emblem, invocation, the two couples' names, and a small panel with where and when. */
-export default function HeroTitle({ wedding, style, animate = true }) {
-  const { t } = useLanguage();
+export default function HeroTitle({ wedding, style }) {
+  const { t, language } = useLanguage();
   const { opened } = useIntro();
-  const { invocation, couples, startLine, emblem } = wedding;
+  const { invocation, couples } = wedding;
   const [first, second] = couples;
+  const rtl = language === 'ur' || language === 'sd';
 
   return (
     <motion.div
       data-hero-title=""
       style={style}
-      className="absolute inset-x-0 top-0 z-20 flex w-full max-w-full flex-col items-center overflow-x-clip px-3 pt-[max(3.6rem,8svh)] text-center sm:px-5 sm:pt-[clamp(60px,9.5svh,104px)] short:pt-[12svh]"
+      className="relative z-20 flex w-full max-w-full flex-col items-center px-1 text-center min-[380px]:px-2 sm:px-6"
     >
-      {/* Golden light gathered round the title: lamplight, not a white wash over the scene */}
-      <div
-        aria-hidden="true"
-        className={`royal-title-glow pointer-events-none absolute left-1/2 top-[6svh] -z-10 h-[64svh] w-[min(1180px,135vw)] -translate-x-1/2 ${animate ? 'amb amb-breathe' : ''}`}
-        style={animate ? { '--dur': '9s' } : undefined}
-      />
-
       <motion.div variants={container} initial="hidden" animate={opened ? 'show' : 'hidden'} className="flex w-full max-w-full flex-col items-center">
-        <motion.div variants={rise}>
-          <SacredEmblem om={emblem.om} swastika={emblem.swastika} animate={animate} />
-        </motion.div>
-
-        {/* On its own burgundy plaque: straight on the temple's stonework the line could not be read */}
+        {/* Calligraphic bronze mantra directly on warm ivory */}
         {invocation && (
           <motion.p
             variants={rise}
             dir="ltr"
-            className={`mt-[1svh] whitespace-nowrap rounded-full border-[1.5px] border-[#E3C25C] bg-[linear-gradient(180deg,#8E1C30,#5E0F1E)] px-[1.15em] py-[0.32em] leading-tight text-[#FBEFC8] shadow-[0_6px_16px_-5px_rgba(60,10,20,0.65),0_0_0_3px_rgba(255,246,220,0.55)] short:mt-0.5 short:py-[0.1em] short:text-[0.9rem] ${
+            className={`max-w-[92vw] whitespace-nowrap leading-[1.1] text-[#783E10] ${
               isDevanagari(invocation)
-                ? 'font-deva text-[clamp(1.05rem,2.6svh,1.4rem)] font-semibold tracking-wide'
-                : 'font-display text-[clamp(1.15rem,min(5.4vw,3svh),1.6rem)] font-bold tracking-[0.04em]'
+                ? 'font-deva text-[clamp(1.05rem,4vw,1.4rem)] font-semibold tracking-wide'
+                : 'font-script tracking-[0.02em] [word-spacing:0.18em] text-[clamp(1.08rem,min(4.3vw,2.4svh),1.35rem)] [@media(min-width:900px)_and_(orientation:landscape)]:text-[clamp(1.42rem,min(1.8vw,2.55svh),1.92rem)]'
             }`}
             lang={isDevanagari(invocation) ? 'sa' : undefined}
           >
@@ -128,27 +95,83 @@ export default function HeroTitle({ wedding, style, animate = true }) {
           </motion.p>
         )}
 
-        {/* Both couples reveal together in one coordinated entrance */}
+        {/* Both couples side-by-side in a tightly grouped 3-row CSS grid */}
         <motion.h1
           variants={rise}
-          className="mt-[1.8svh] grid w-full max-w-[min(96vw,1180px)] grid-cols-1 justify-items-center gap-y-[0.3em] text-[clamp(1.28rem,min(6.3vw,3.9svh),2.3rem)] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-stretch md:gap-x-[0.6em] md:text-[clamp(1.5rem,min(3.1vw,5.3svh),3.25rem)] short:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] short:items-stretch short:gap-x-[0.6em] short:gap-y-0 short:text-[clamp(1rem,5.4svh,1.6rem)]"
+          className="mt-[clamp(1px,0.35svh,5px)] w-full max-w-[min(98vw,1060px)] [@media(min-width:900px)_and_(orientation:landscape)]:max-w-[min(82vw,1020px)]"
         >
           <span className="sr-only">
             {groomFormal(first)} {t('weds')} {brideFormal(first)}, {groomFormal(second)} {t('weds')} {brideFormal(second)}
           </span>
-          <span aria-hidden="true" className="contents">
-            <Couple couple={first} weds={t('weds')} />
-            <Ampersand />
-            <Couple couple={second} weds={t('weds')} />
+          <span
+            aria-hidden="true"
+            dir="ltr"
+            className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-baseline gap-x-[clamp(0.1rem,0.9vw,2.2rem)] text-[clamp(0.82rem,min(3.98vw,2.45svh),1.28rem)] [@media(min-width:640px)_and_(min-height:501px)]:text-[clamp(1.38rem,min(3.3vw,2.75svh),1.95rem)] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:text-[clamp(2.15rem,min(2.75vw,4.35svh),3.0rem)] short:text-[clamp(0.78rem,3.6svh,1.08rem)]"
+          >
+            {/* Row 1: Both grooms share the exact same baseline */}
+            <span className="col-start-1 row-start-1 justify-self-center px-0.5">
+              <CoupleName title={first.groomTitle} name={groomFull(first)} />
+            </span>
+            <span className="col-start-3 row-start-1 justify-self-center px-0.5">
+              <CoupleName title={second.groomTitle} name={groomFull(second)} />
+            </span>
+
+            {/* Row 2: Both "weds" labels hug closely between groom & bride */}
+            <span
+              dir={rtl ? 'rtl' : 'ltr'}
+              lang={language}
+              className={`col-start-1 row-start-2 -my-[0.06em] self-center justify-self-center text-[#783E10] ${
+                rtl
+                  ? 'font-display text-[0.9em] font-medium leading-normal'
+                  : 'font-display text-[0.66em] font-medium italic leading-none'
+              }`}
+            >
+              {t('weds')}
+            </span>
+            <CentralAmpersand />
+            <span
+              dir={rtl ? 'rtl' : 'ltr'}
+              lang={language}
+              className={`col-start-3 row-start-2 -my-[0.06em] self-center justify-self-center text-[#783E10] ${
+                rtl
+                  ? 'font-display text-[0.9em] font-medium leading-normal'
+                  : 'font-display text-[0.66em] font-medium italic leading-none'
+              }`}
+            >
+              {t('weds')}
+            </span>
+
+            {/* Row 3: Both brides share the exact same baseline */}
+            <span className="col-start-1 row-start-3 justify-self-center px-0.5">
+              <CoupleName title={first.brideTitle} name={brideFull(first)} />
+            </span>
+            <span className="col-start-3 row-start-3 justify-self-center px-0.5">
+              <CoupleName title={second.brideTitle} name={brideFull(second)} />
+            </span>
           </span>
         </motion.h1>
 
-        {/* When and where the celebrations begin: a small ivory-and-gold panel */}
-        <motion.div variants={rise} className="mt-[2.2svh] flex w-full max-w-full justify-center px-1 [@media(max-height:720px)]:mt-[1.6svh] short:mt-[1.2svh]">
-          <div className="royal-panel relative max-w-[min(94vw,760px)] px-[clamp(1.1rem,4vw,2.2rem)] py-[clamp(0.5rem,1.5svh,0.9rem)] text-[clamp(0.8rem,min(3.5vw,1.95svh),1.02rem)] rtl:text-[clamp(0.9rem,2svh,1.1rem)] short:px-[1.4rem] short:py-[0.3rem] short:text-[0.78rem]">
-            <PanelCorners />
-            <p className="text-balance font-display text-[1.2em] font-medium italic leading-snug text-royal-burgundy">{startLine}</p>
-          </div>
+        {/* Golden lotus outline divider */}
+        <motion.div variants={rise} className="mt-[clamp(1px,0.35svh,5px)] flex w-full justify-center short:mt-0.5">
+          <LotusDivider />
+        </motion.div>
+
+        {/* Celebrations begin + date & location: legible dark antique-bronze italic serif */}
+        <motion.div
+          variants={rise}
+          className="mt-[clamp(1px,0.22svh,3px)] flex w-full max-w-[92vw] flex-col items-center text-center text-[#6F380E] short:mt-0.5"
+        >
+          <p
+            lang={language}
+            className={`font-display font-semibold ${
+              rtl
+                ? 'text-[clamp(0.86rem,min(3.4vw,1.95svh),1.12rem)] leading-[1.48] [@media(min-width:640px)_and_(min-height:501px)]:text-[clamp(1.1rem,min(1.55vw,2.1svh),1.32rem)]'
+                : 'text-[clamp(0.75rem,min(3.3vw,1.72svh),0.94rem)] uppercase italic leading-[1.16] tracking-[0.09em] [@media(min-width:640px)_and_(min-height:501px)]:tracking-[0.13em] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:text-[clamp(1.08rem,min(1.36vw,2.08svh),1.42rem)] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:tracking-[0.15em]'
+            }`}
+          >
+            <span className="block">{t('heroBeginHeading')}</span>
+            <span className="block">{t('heroBeginDetail')}</span>
+          </p>
         </motion.div>
       </motion.div>
     </motion.div>

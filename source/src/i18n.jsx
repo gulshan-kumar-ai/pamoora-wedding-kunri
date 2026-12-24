@@ -164,11 +164,13 @@ export function LanguageMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={`${t('languageLabel')}: ${current.label}`}
-        className="flex h-11 items-center gap-1.5 rounded-full border border-gold/70 bg-ivory/95 px-3 text-crimson shadow-[0_4px_18px_rgba(169,50,38,0.16)] transition-colors md:bg-ivory/85 md:backdrop-blur-md hover:bg-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
+        className="group flex min-h-[44px] min-w-[44px] items-center justify-center focus:outline-none"
       >
-        <GlobeIcon />
-        <span lang={current.code} className="font-sans text-[13px] font-semibold text-charcoal">
-          {current.short}
+        <span className="flex h-8 items-center gap-1 rounded-full border border-[#DDB65D]/80 bg-[#FFF8EE]/95 px-2 text-[#800D23] shadow-[0_4px_14px_rgba(95,45,15,0.14)] transition-colors group-hover:bg-[#FFFDF8] group-focus-visible:ring-2 group-focus-visible:ring-[#BD8B24] min-[370px]:h-10 min-[370px]:gap-1.5 min-[370px]:px-2.5 md:bg-[#FFF8EE]/88 md:backdrop-blur-md sm:h-11 sm:px-3">
+          <GlobeIcon />
+          <span lang={current.code} className="font-sans text-[12px] font-semibold text-[#800D23] sm:text-[13px]">
+            {current.short}
+          </span>
         </span>
       </button>
       <AnimatePresence>

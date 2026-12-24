@@ -2,28 +2,32 @@ import { useMemo } from 'react';
 import { seeded } from '../../layout/random';
 
 const COLORS = [
-  ['#B8322A', '#E0685A'],
-  ['#E8791C', '#FFB45A'],
-  ['#F2A71E', '#FFD678'],
-  ['#9E2A22', '#CF5A4A'],
+  ['#C83A52', '#F08898'],
+  ['#D94B64', '#F6A5B2'],
+  ['#E89224', '#F9C95A'],
+  ['#B8253A', '#E6687A'],
 ];
 
 /**
- * Restrained opening burst of rose and marigold petals over the temple scene
- * (2 gentle passes, then rests cleanly so text & performance stay undisturbed).
+ * Gentle rose and marigold petals drifting along the outer flanks of the scene
+ * so the central couple names and Ganesh Ji remain completely unobstructed.
  */
 export default function PetalShower({ count = 6 }) {
   const petals = useMemo(() => {
-    const rand = seeded(7);
-    return Array.from({ length: count }, () => ({
-      left: 6 + rand() * 88,
-      size: 8 + rand() * 6,
-      duration: 9 + rand() * 5,
-      delay: rand() * 4.5,
-      sway: 24 + rand() * 36,
-      spin: (rand() > 0.5 ? 1 : -1) * (120 + rand() * 180),
-      color: COLORS[Math.floor(rand() * COLORS.length)],
-    }));
+    const rand = seeded(11);
+    return Array.from({ length: count }, (_, idx) => {
+      const rightSide = idx % 2 === 1;
+      const lane = 3 + rand() * 15;
+      return {
+        left: rightSide ? 100 - lane : lane,
+        size: 7 + rand() * 5,
+        duration: 10 + rand() * 5,
+        delay: rand() * 4.5,
+        sway: (rightSide ? -1 : 1) * (14 + rand() * 22),
+        spin: (rand() > 0.5 ? 1 : -1) * (110 + rand() * 160),
+        color: COLORS[Math.floor(rand() * COLORS.length)],
+      };
+    });
   }, [count]);
 
   return (
@@ -37,7 +41,7 @@ export default function PetalShower({ count = 6 }) {
             left: `${p.left}%`,
             width: p.size,
             height: p.size * 1.4,
-            animationIterationCount: 2,
+            animationIterationCount: 'infinite',
             animationFillMode: 'both',
             '--dur': `${p.duration}s`,
             '--delay': `${p.delay}s`,
@@ -46,8 +50,8 @@ export default function PetalShower({ count = 6 }) {
           }}
         >
           <path d="M10 1 C17 6 19 16 10 27 C1 16 3 6 10 1 Z" fill={p.color[0]} />
-          <path d="M10 3 C14.5 7 15.5 14 10 22 C7 15 7 8 10 3 Z" fill={p.color[1]} opacity="0.55" />
-          <path d="M10 4 C11 12 11 18 10 24" stroke="#000" strokeOpacity="0.12" fill="none" />
+          <path d="M10 3 C14.5 7 15.5 14 10 22 C7 15 7 8 10 3 Z" fill={p.color[1]} opacity="0.6" />
+          <path d="M10 4 C11 12 11 18 10 24" stroke="#000" strokeOpacity="0.1" fill="none" />
         </svg>
       ))}
     </div>

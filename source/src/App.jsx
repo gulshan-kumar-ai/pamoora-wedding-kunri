@@ -2,11 +2,11 @@ import { Suspense, lazy, startTransition, useEffect, useLayoutEffect, useMemo, u
 import { flushSync } from 'react-dom';
 import { AnimatePresence, MotionConfig, motion, useScroll } from 'framer-motion';
 import HeroScene from './components/hero/HeroScene';
+import { ARCHES, CORE, FOOT, FRONT, SHRINE, WINGS, WINGS_QUERY } from './components/hero/heroCamera';
 import TopBar from './components/ui/TopBar';
 import QuickNav from './components/ui/QuickNav';
 import QuickDetailsModal from './components/ui/QuickDetailsModal';
 import OpeningGate from './components/intro/OpeningGate';
-import WelcomeBack from './components/intro/WelcomeBack';
 import { jumpToY, scrollToSection, useSmoothScroll } from './hooks/useSmoothScroll';
 import { usePauseOffscreen } from './hooks/usePauseOffscreen';
 import { useScrollingFlag } from './hooks/useScrollingFlag';
@@ -17,7 +17,35 @@ import { AudioProvider, useAudio } from './audio';
 import { IntroContext } from './intro';
 import { RSVP_OPEN, getBoot, markOpened } from './guest';
 import { logVisit } from './analytics';
+import { courtArtwork } from './components/garden/court';
 import { TWINS_PORTRAIT, preloadPhotos } from './photos';
+
+function getHeroArtwork() {
+  const isDesktop =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
+  const wide = typeof window !== 'undefined' && window.matchMedia(WINGS_QUERY).matches;
+  return [
+    { fallback: 'art/hero/ganesha.webp' },
+    { fallback: CORE.src },
+    ...(wide ? WINGS.map(({ src }) => ({ fallback: src })) : []),
+    { fallback: FRONT.src },
+    { fallback: FOOT.src },
+    { fallback: 'art/hero/bell.webp' },
+    { fallback: 'art/hero/kalash-left.webp' },
+    { fallback: 'art/hero/kalash-right.webp' },
+    ...(isDesktop
+      ? [
+          { fallback: 'art/hero/arch-desktop.webp' },
+        ]
+      : [
+          { fallback: 'art/hero/golden-arch.webp' },
+          { fallback: 'art/hero/floral-corner-left.webp' },
+        ]),
+    // Then what the doorway opens on
+    ...[ARCHES.src, SHRINE.src, ...courtArtwork(wide)].map((src) => ({ fallback: src })),
+  ];
+}
 
 const loadGardenCourtyardScene = () => import('./components/garden/GardenCourtyardScene');
 const loadMandapPassage = () => import('./components/mandap/MandapPassage');
@@ -82,7 +110,6 @@ function AppContent() {
   const [gate, setGate] = useState(boot.showGate);
   const [opened, setOpened] = useState(!boot.showGate);
   const [wantBelowFold, setWantBelowFold] = useState(!boot.showGate || !!boot.hash);
-  const [welcome, setWelcome] = useState(boot.returning);
   const [quickDetailsOpen, setQuickDetailsOpen] = useState(false);
   const pendingHash = useRef(boot.hash);
   const [built, setBuilt] = useState(!boot.showGate || boot.hash ? LATER_PARTS : 0);
@@ -127,9 +154,10 @@ function AppContent() {
     return () => window.clearTimeout(id);
   }, [built]);
 
-  // Preload couple portrait only after opening/idle starts so cover envelope initial paint never contends for bandwidth
+  // Preload hero artwork immediately during envelope/idle + couple portrait after opening starts
   useEffect(() => {
     if (!wantBelowFold) return undefined;
+    preloadPhotos(getHeroArtwork());
     const id = whenIdle(() => preloadPhotos([TWINS_PORTRAIT]));
     return () => cancelIdle(id);
   }, [wantBelowFold]);
@@ -154,6 +182,7 @@ function AppContent() {
     if (withMusic && !audio.playing) audio.play();
     if (!withMusic) audio.pause(); // "silent" on the doors: the guest turned the music off
     markOpened(guest);
+    preloadPhotos(getHeroArtwork());
     prefetchBelowFold();
     setWantBelowFold(true);
   };
@@ -172,7 +201,6 @@ function AppContent() {
   };
 
   const replay = () => {
-    setWelcome(false);
     setOpened(false);
     setGate(true);
   };
@@ -265,7 +293,6 @@ function AppContent() {
       <IntroContext.Provider value={intro}>
         {page}
         {!gate && <QuickNav />}
-        {welcome && !gate && <WelcomeBack guest={guest} onReplay={replay} />}
         <AnimatePresence>
           {gate && (
             <OpeningGate

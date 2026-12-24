@@ -1,24 +1,25 @@
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 
-/** Gold arrow in a ring: the cue where the words would crowd the text above them. */
+/** Warm ivory circle with antique-gold rim and burgundy chevron matching the approved entrance. */
 function CompactCue({ style, onClick, cue }) {
   return (
     <motion.div
-      className="absolute inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex justify-center short:hidden"
+      data-scroll-cue=""
+      className="absolute inset-x-0 bottom-[max(0.85rem,2.4svh,env(safe-area-inset-bottom))] z-30 flex justify-center short:hidden"
       style={style}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 2.2, duration: 1 }}
+      transition={{ delay: 1.5, duration: 0.75 }}
     >
       <button
         type="button"
         onClick={onClick}
         aria-label={cue}
-        className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/70 bg-ivory/85 text-crimson shadow-[0_4px_18px_rgba(169,50,38,0.2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DDB65D]/75 bg-[#FFF8EE]/95 text-[#98152A] shadow-[0_6px_18px_rgba(64,12,18,0.34)] transition hover:bg-[#FFFDF8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F6BE58] sm:h-11 sm:w-11"
       >
-        <svg viewBox="0 0 24 24" className="amb amb-nudge h-5 w-5" style={{ '--dur': '1.8s' }} aria-hidden="true">
-          <path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <svg viewBox="0 0 24 24" className="amb amb-nudge h-5 w-5" style={{ '--dur': '1.9s' }} aria-hidden="true">
+          <path d="M6.5 9.5L12 15l5.5-5.5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
     </motion.div>

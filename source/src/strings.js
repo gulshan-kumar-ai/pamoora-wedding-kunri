@@ -33,6 +33,8 @@ export const strings = {
     welcomeBack: 'Welcome back', replayEntrance: 'Replay Invitation',
 
     weds: 'weds', with: 'with', at: 'at',
+    heroBeginHeading: 'Celebrations Begin',
+    heroBeginDetail: '17 January 2027 · Kunri, Sindh',
     sonsOf: 'Sons of {name}', daughterOf: 'Daughter of {name}',
     invitationAria: 'Wedding invitation',
     formalInvitation: 'Formal invitation', ganesha: 'Lord Ganesha',
@@ -192,6 +194,8 @@ export const strings = {
     welcomeBack: 'دوبارہ خوش آمدید', replayEntrance: 'دعوت نامہ دوبارہ دیکھیں',
 
     weds: 'ہمراہ', with: 'ہمراہ', at: 'بمقام',
+    heroBeginHeading: 'تقریبات کا آغاز',
+    heroBeginDetail: '17 جنوری 2027 · کنری، سندھ',
     sonsOf: '{name} کے فرزندان', daughterOf: '{name} کی صاحبزادی',
     invitationAria: 'شادی کا دعوت نامہ',
     formalInvitation: 'رسمی دعوت نامہ', ganesha: 'بھگوان گنیش',
@@ -349,6 +353,8 @@ export const strings = {
     welcomeBack: 'ٻيهر ڀليڪار', replayEntrance: 'دعوت نامو ٻيهر ڏسو',
 
     weds: 'سان', with: 'سان', at: 'بمقام',
+    heroBeginHeading: 'تقريبن جي شروعات',
+    heroBeginDetail: '17 جنوري 2027 · ڪنري، سنڌ',
     sonsOf: '{name} جا پٽ', daughterOf: '{name} جي ڌيءَ',
     invitationAria: 'شاديءَ جو دعوت نامو',
     formalInvitation: 'رسمي دعوت نامو', ganesha: 'ڀڳوان گڻيش',

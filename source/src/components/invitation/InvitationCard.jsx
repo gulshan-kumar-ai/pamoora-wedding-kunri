@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import ScrollBanner from '../ui/ScrollBanner';
 import GaneshaEmblem from '../ui/GaneshaEmblem';
 import Ornament from '../ui/Ornament';
@@ -142,8 +142,8 @@ function Couples({ couples }) {
   );
 }
 
-/** Formal invitation card styled as a hanging royal-red scroll. */
-export default function InvitationCard({ wedding }) {
+/** Formal invitation card styled as a hanging royal-red scroll; `open` (0 → 1) unrolls it. */
+export default function InvitationCard({ wedding, open }) {
   const { family, invitation, couples } = wedding;
   const { t, language } = useLanguage();
   const cardRef = useRef(null);
@@ -152,8 +152,7 @@ export default function InvitationCard({ wedding }) {
   useFitToScreen(cardRef, language);
 
   /* 3-D tilt on cursor (desktop) + subtle scroll-linked entrance pitch */
-  const { scrollYProgress } = useScroll({ target: cardRef, offset: ['start end', 'center center'] });
-  const scrollPitch = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [5, 0]);
+  const scrollPitch = useTransform(open, (v) => (reduce ? 0 : 5 * (1 - v)));
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
   const pointerRotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [4.5, -4.5]), { stiffness: 180, damping: 26 });
@@ -189,6 +188,7 @@ export default function InvitationCard({ wedding }) {
         onPointerCancel={handlePointerLeave}
       >
         <ScrollBanner
+          open={open}
           sheenStyle={reduce || isCoarse ? undefined : { background: sheenBg }}
           contentClassName="px-[max(30px,1.2em)] py-[max(40px,1.8em)] sm:px-[max(46px,2.2em)] sm:py-[max(50px,2.3em)] short:px-[max(40px,2em)] short:py-[max(36px,1.3em)]"
         >

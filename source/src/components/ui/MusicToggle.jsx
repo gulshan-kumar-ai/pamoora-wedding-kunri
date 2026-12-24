@@ -44,20 +44,22 @@ export default function MusicToggle() {
         data-music-toggle=""
         aria-pressed={playing}
         aria-label={unavailable ? t('musicUnavailable') : playing ? t('musicPause') : t('musicPlay')}
-        className="group relative flex h-11 items-center gap-2 rounded-full border border-gold/70 bg-ivory/95 pl-[12px] pr-[12px] text-crimson shadow-[0_4px_18px_rgba(169,50,38,0.16)] transition-colors md:bg-ivory/85 md:backdrop-blur-md hover:bg-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+        className="group relative flex min-h-[44px] min-w-[44px] items-center justify-center focus:outline-none"
       >
-        <span className="flex h-5 w-5 items-center justify-center">{playing ? <Bars /> : <NoteIcon />}</span>
-        <AnimatePresence initial={false}>
-          <motion.span
-            key={unavailable ? 'unavail' : playing ? 'on' : 'off'}
-            initial={{ opacity: 0, width: 0 }}
-            animate={{ opacity: 1, width: 'auto' }}
-            exit={{ opacity: 0, width: 0 }}
-            className="hidden overflow-hidden whitespace-nowrap font-sans text-xs font-medium uppercase tracking-[0.16em] text-charcoal sm:inline"
-          >
-            {label}
-          </motion.span>
-        </AnimatePresence>
+        <span className="flex h-8 w-8 items-center justify-center gap-2 rounded-full border border-[#DDB65D]/80 bg-[#FFF8EE]/95 text-[#800D23] shadow-[0_4px_14px_rgba(95,45,15,0.14)] transition-colors group-hover:bg-[#FFFDF8] group-focus-visible:ring-2 group-focus-visible:ring-[#BD8B24] min-[370px]:h-10 min-[370px]:w-10 md:bg-[#FFF8EE]/88 md:backdrop-blur-md sm:h-11 sm:w-auto sm:px-3">
+          <span className="flex h-5 w-5 items-center justify-center">{playing ? <Bars /> : <NoteIcon />}</span>
+          <AnimatePresence initial={false}>
+            <motion.span
+              key={unavailable ? 'unavail' : playing ? 'on' : 'off'}
+              initial={{ opacity: 0, width: 0 }}
+              animate={{ opacity: 1, width: 'auto' }}
+              exit={{ opacity: 0, width: 0 }}
+              className="hidden overflow-hidden whitespace-nowrap font-sans text-xs font-medium uppercase tracking-[0.16em] text-charcoal sm:inline"
+            >
+              {label}
+            </motion.span>
+          </AnimatePresence>
+        </span>
       </button>
   );
 }

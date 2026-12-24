@@ -60,7 +60,7 @@ export default {
         deva: ['"Noto Serif Devanagari"', '"Nirmala UI"', 'serif'],
         // The invitation card: classical capitals for the mantra and dates, a script for the names
         caps: ['Cinzel', '"Noto Naskh Arabic"', 'Georgia', 'serif'],
-        script: ['"Great Vibes"', '"Noto Naskh Arabic"', 'cursive'],
+        script: ['"Great Vibes"', '"Noto Naskh Arabic"', '"Snell Roundhand"', '"Segoe Script"', '"Brush Script MT"', 'Georgia', 'serif'],
       },
       keyframes: {
         glow: {

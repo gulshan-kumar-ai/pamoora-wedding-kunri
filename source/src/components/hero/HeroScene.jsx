@@ -1,123 +1,97 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import ArtLayer from '../layout/ArtLayer';
-import SkyArt from './art/SkyArt';
-import DistantArt from './art/DistantArt';
-import TempleArt from './art/TempleArt';
-import CourtyardArt from './art/CourtyardArt';
-import FloralUrn from './art/FloralUrn';
-import Toran from './art/Toran';
-import Diya from './art/Diya';
+import { useEffect, useRef } from 'react';
+import { motion, useTransform } from 'framer-motion';
 import PetalShower from './art/PetalShower';
-import HazeLayer from './layers/HazeLayer';
 import HeroTitle from './HeroTitle';
 import ScrollIndicator from '../ui/ScrollIndicator';
-import { artwork } from '../../config/artwork';
 import { scrollToY } from '../../hooks/useSmoothScroll';
 import { useAmbient } from '../../hooks/useAmbient';
-import { useIsSmallScreen } from '../../hooks/useMediaQuery';
+import { useIsSmallScreen, useMediaQuery } from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n';
+import {
+  ARCHES, AXIS, CORE, FLAMES, FOOT, FRONT, LIGHT, PASS, SHRINE, TRAVEL, WINGS, WINGS_QUERY, clamp01, ramp,
+} from './heroCamera';
+import { useWalk } from './useWalk';
 
-/*
- * The camera dollies towards the temple doorway as you scroll.
- * Zoom origin = bottom-centre of the front steps (artboard x 720, y 700),
- * i.e. 200 art units up from the bottom edge. `--u` is set by `.stage`.
- */
-const DOOR_ORIGIN = '50% calc(100% - var(--u) * 200)';
-/* Doorway centre once the temple has zoomed in, for the light-burst overlay. */
-const DOOR_GLOW_AT = '50% calc(100% - var(--u) * 460)';
+const DOOR_Y = 420; // the world hangs from the doorway's centre
+
+/** One piece of the courtyard picture, placed in art units. Its own GPU layer, so it is never redrawn. */
+function CourtyardPiece({ src, x, y, width, height, unit }) {
+  return (
+    <img
+      src={src}
+      alt=""
+      draggable="false"
+      decoding="async"
+      className="absolute max-w-none select-none will-change-transform"
+      style={{ left: (x - AXIS) * unit, top: (y - DOOR_Y) * unit, width: width * unit, height: height * unit }}
+    />
+  );
+}
 
 /**
- * Scene 1 — A royal palace entrance at golden hour.
- *
- * Section is 260svh tall; its inner stage is sticky for the first 160svh so the
- * scroll drives a layered parallax "walk-in", ending in a burst of doorway
- * light that hands off to the next (ivory) scene.
- *
- * Depth rates, back → front:
- *   sky 1.12× · horizon 1.5× · temple 3.2× · courtyard 3.6× · urns/toran exit the frame
+ * Scene 1 — the temple entrance: one courtyard, one camera (heroCamera.js).
+ * The page's scroll walks the guest from the opening view along the carpet and through the lit
+ * doorway. The doorway is a real opening in the picture: the inner court (GardenCourtyardScene)
+ * waits behind it, pinned underneath this scene, and is seen through it as the porch passes by.
  */
 export default function HeroScene({ wedding }) {
   const ref = useRef(null);
+  const stageRef = useRef(null);
   const { t } = useLanguage();
   const animate = useAmbient(ref);
   const small = useIsSmallScreen();
-  // Loops inside the full-screen SVG layers force those layers to be redrawn every
-  // frame while they are also being zoomed. On phones, keep them still and let the
-  // small pieces (urn diyas, toran, petals) carry the ambient motion.
+  const isDesktopHero = useMediaQuery('(min-width: 900px) and (orientation: landscape)');
   const animateBig = animate && !small;
 
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const { camera, follow: walk, reduceMotion } = useWalk(stageRef);
+  const showWings = useMediaQuery(WINGS_QUERY);
+  // With motion reduced the camera stands still and the scene simply fades (sceneOpacity)
+  const follow = (fn) => walk((v, cam) => fn(reduceMotion ? 0 : v, cam));
 
-  // Typography & cues (immediately visible at scrollY = 0; fades gently as you walk in)
-  const titleOpacity = useTransform(p, [0, 0.14, 0.52], [1, 1, 0]);
-  const titleY = useTransform(p, [0, 0.55], [0, -90]);
-  const titleScale = useTransform(p, [0, 0.55], [1, 0.96]);
-  const cueOpacity = useTransform(p, [0, 0.18], [1, 0]);
+  // The courtyard: one scale, one height for the doorway
+  const world = useTransform(follow((v, cam) => cam.world(v)));
 
-  // Depth layers — restrained movement
-  const skyY = useTransform(p, [0, 1], ['0%', '6%']);
-  const skyScale = useTransform(p, [0, 1], [1, 1.08]);
-  const distantScale = useTransform(p, [0, 1], [1, 1.28]);
-  const templeScale = useTransform(p, [0, 1], [1, 2.1]);
-  const veilOpacity = useTransform(p, [0, 0.45], [1, 0]);
-  const hazeScale = useTransform(p, [0, 1], [1, 1.65]);
-  const hazeOpacity = useTransform(p, [0.55, 0.9], [1, 0.35]);
-  const floorScale = useTransform(p, [0, 1], [1, 2.25]);
+  // Inside the doorway: the shrine fills with light, then the inner arches open on the court beyond
+  const lightScale = useTransform(follow((v) => 0.12 + 0.88 * ramp(v, ...LIGHT)));
+  const lightOpacity = useTransform(follow((v) => ramp(v, LIGHT[0], LIGHT[0] + 0.04)));
+  const glowOpacity = useTransform(follow((v) => 0.75 * ramp(v, 0.56, 0.74) * (1 - ramp(v, 0.78, 0.9))));
+  const archesScale = useTransform(follow((v) => 1 + 1.3 * ramp(v, PASS, 0.87) ** 1.2));
+  const archesVisibility = useTransform(follow((v) => (v > 0.87 ? 'hidden' : 'visible')));
+  // The painted sky and the shrine step aside unseen: the court lies under the same sky, in the same light
+  const backVisibility = useTransform(follow((v) => (v >= PASS ? 'hidden' : 'visible')));
 
-  // Foreground framing pieces slide gently out of shot
-  const urnLeftX = useTransform(p, [0, 0.85], ['0%', '-65%']);
-  const urnRightX = useTransform(p, [0, 0.85], ['0%', '65%']);
-  const urnY = useTransform(p, [0, 0.85], ['0%', '20%']);
-  const urnScale = useTransform(p, [0, 0.85], [1, 1.4]);
-  const toranY = useTransform(p, [0, 0.5], ['0%', '-110%']);
-  const petalOpacity = useTransform(p, [0, 0.65], [1, 0]);
+  // Things nearer than the temple: the same point of the scene, passed sooner
+  const nearScale = useTransform(follow((v, cam) => cam.nearer(v) ** 1.25));
+  const nearVisibility = useTransform(follow((v, cam) => (cam.nearer(v) > 2.9 ? 'hidden' : 'visible')));
 
-  // Doorway light → ivory hand-off to the next scene
-  const glowOpacity = useTransform(p, small ? [0.45, 0.82] : [0.45, 0.85], [0, 0.95]);
-  const whiteout = useTransform(p, small ? [0.65, 0.95] : [0.72, 0.98], [0, 0.72]);
+  // The arch, Ganesh Ji and the names rise ahead of the temple's crown, so they never meet it
+  const frameRise = isDesktopHero ? 2.3 : 1.7;
+  const upperY = useTransform(follow((v, cam) => -frameRise * cam.crownRise(v)));
+  const titleY = useTransform(follow((v, cam) => -1.6 * cam.crownRise(v)));
+  const titleOpacity = useTransform(follow((v) => 1 - clamp01((v - 0.2) / 0.22)));
+  const upperVisibility = useTransform(follow((v) => (v > 0.55 ? 'hidden' : 'visible')));
+  const cueOpacity = useTransform(walk((v) => 1 - clamp01(v / 0.1)));
+  const cueVisibility = useTransform(walk((v) => (v > 0.1 ? 'hidden' : 'visible')));
+  const petalOpacity = useTransform(follow((v) => 1 - ramp(v, 0.35, 0.65)));
 
-  // On a short phone screen (or with large text) the names and dates can reach down to the
-  // "Scroll to Enter" cue. Measure the layout boxes (not the animated ones): where the words
-  // don't fit, a small gold arrow takes their place; where even that doesn't, no cue.
-  const stageRef = useRef(null);
-  const [cueMode, setCueMode] = useState('full');
-  useEffect(() => {
-    const stage = stageRef.current;
-    const title = stage?.querySelector('[data-hero-title]');
-    const cue = stage?.querySelector('[data-hero-cue-anchor]');
-    if (!title || !cue || !('ResizeObserver' in window)) return undefined;
-    const check = () => {
-      const bottom = title.offsetTop + title.offsetHeight;
-      if (bottom + 12 <= cue.offsetTop) setCueMode('compact');
-      else setCueMode('none');
-    };
-    const ro = new ResizeObserver(check);
-    ro.observe(stage);
-    ro.observe(title);
-    document.fonts?.ready.then(check);
-    return () => ro.disconnect();
-  }, []);
+  const sceneOpacity = useTransform(walk((v) => (reduceMotion ? 1 - ramp(v, 0.2, 0.5) : 1)));
+  const sceneVisibility = useTransform(walk((v, cam) => (v >= (reduceMotion ? 0.5 : cam.through) ? 'hidden' : 'visible')));
 
-  // Under a mouse, each layer drifts a few pixels against the pointer by its depth (data-depth),
-  // the near ones more than the far: a gentle parallax while the page is at rest. The transforms are
-  // set on each layer directly (a CSS variable on the stage would restyle every shape inside it), and
-  // .hero-depth eases them. Full-scene layers are drawn 2% larger (data-zoom) so no edge ever shows.
+  // Subtle pointer-driven depth parallax on fine-pointer desktops
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage || !animateBig || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
     const layers = [...stage.querySelectorAll('[data-depth]')].map((el) => ({
       el,
       depth: Number(el.dataset.depth),
-      zoom: el.dataset.zoom ? ` scale(${el.dataset.zoom})` : '',
     }));
     let frame = 0;
     let mx = 0;
     let my = 0;
     const apply = () => {
       frame = 0;
-      layers.forEach(({ el, depth, zoom }) => {
-        el.style.transform = `translate3d(${(-mx * depth).toFixed(2)}px, ${(-my * depth * 0.6).toFixed(2)}px, 0)${zoom}`;
+      layers.forEach(({ el, depth }) => {
+        el.style.transform = `translate3d(${(-mx * depth).toFixed(2)}px, ${(-my * depth * 0.55).toFixed(2)}px, 0)`;
       });
     };
     const move = (e) => {
@@ -134,120 +108,304 @@ export default function HeroScene({ wedding }) {
         el.style.transform = '';
       });
     };
-  }, [animateBig]);
+  }, [animateBig, isDesktopHero]);
 
-  const enter = () => {
-    const el = ref.current;
-    if (el) scrollToY(el.offsetTop + el.offsetHeight - window.innerHeight, 1.1);
-  };
+  // Through the doorway, to the open invitation
+  const enter = () => scrollToY(TRAVEL * camera.H, 3.2);
 
-  const urnRightImage = artwork.urnRight ?? artwork.urnLeft;
+  const { unit } = camera;
+  const fromPivot = `${camera.centreX}px ${camera.H * 0.62}px`;
 
-  // Compact, purposeful temple walk-in: 112svh on phones, 145svh on desktop
   return (
-    <section ref={ref} className="relative h-[112svh] bg-[#D9A577] sm:h-[145svh]" aria-label={t('invitationAria')}>
-      <div ref={stageRef} className="stage sticky top-0 h-[100svh] w-full overflow-hidden bg-ivory">
-        {/* 1 · Sky */}
-        <div className="hero-depth pointer-events-none absolute inset-0" data-depth="3" data-zoom="1.02">
-          <ArtLayer image={artwork.sky} style={{ y: skyY, scale: skyScale, transformOrigin: '50% 100%' }}>
-            <SkyArt animate={animateBig} />
-          </ArtLayer>
-        </div>
+    <section
+      ref={ref}
+      data-spills
+      data-hero
+      className="pointer-events-none relative z-10 h-[calc(100vh+75svh)]"
+      aria-label={t('invitationAria')}
+    >
+      <motion.div
+        className="stage sticky top-0 h-[100vh] w-full overflow-hidden"
+        style={{ opacity: sceneOpacity, visibility: sceneVisibility }}
+      >
+        {/* 0 · Sky */}
+        <motion.div aria-hidden="true" className="hero-ivory-bg absolute inset-0" style={{ visibility: backVisibility }} />
 
-        {/* 2 · Distant horizon */}
-        <div className="hero-depth pointer-events-none absolute inset-0" data-depth="5" data-zoom="1.02">
-          <ArtLayer image={artwork.distant} style={{ scale: distantScale, transformOrigin: DOOR_ORIGIN }}>
-            <DistantArt />
-          </ArtLayer>
-        </div>
+        {/* Composed for the screen with a phone's address bar showing; the picture runs on below it */}
+        <div ref={stageRef} className="relative h-[100svh] w-full">
 
-        {/* 3 · Palace */}
-        <div className="hero-depth pointer-events-none absolute inset-0" data-depth="8" data-zoom="1.02">
-          <ArtLayer image={artwork.temple} style={{ scale: templeScale, transformOrigin: DOOR_ORIGIN }}>
-            <TempleArt animate={animateBig} />
-          </ArtLayer>
-        </div>
-
-        {/* Evening light passing slowly over the stone (computers only) */}
-        {animateBig && (
-          <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" style={{ opacity: veilOpacity }}>
-            <div className="hero-sheen amb amb-sheen absolute inset-y-0 left-[-30%] w-[160%]" style={{ '--dur': '26s' }} />
+        {/* 1 · The courtyard: temple, stairs, carpet, gardens and diyas in one picture */}
+        <motion.div
+          data-hero-world=""
+          className="absolute left-0 top-0 z-10 h-0 w-0 will-change-transform"
+          style={{ transform: world, transformOrigin: '0 0' }}
+        >
+          {/* Inside the doorway, from the back: the shrine, its light, the inner arches */}
+          <motion.div style={{ visibility: backVisibility }}>
+            <CourtyardPiece {...SHRINE} unit={unit} />
+            <motion.div
+              aria-hidden="true"
+              className="absolute bg-[radial-gradient(ellipse_closest-side,#FFE6AE_70%,rgba(255,222,150,0.55)_84%,rgba(255,214,130,0)_100%)]"
+              style={{ left: -93 * unit, top: -148 * unit, width: 186 * unit, height: 300 * unit, scale: lightScale, opacity: lightOpacity }}
+            />
           </motion.div>
+          <motion.div
+            className="absolute left-0 top-0 h-0 w-0"
+            style={{ scale: archesScale, visibility: archesVisibility, transformOrigin: `0 ${12 * unit}px` }}
+          >
+            <CourtyardPiece {...ARCHES} unit={unit} />
+          </motion.div>
+          <motion.div
+            aria-hidden="true"
+            className="absolute rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,232,150,0.8)_0%,rgba(255,206,100,0.34)_45%,transparent_70%)]"
+            style={{ left: -95 * unit, top: -125 * unit, width: 190 * unit, height: 250 * unit, opacity: glowOpacity }}
+          />
+
+          {showWings && WINGS.map((piece) => <CourtyardPiece key={piece.src} {...piece} unit={unit} />)}
+          <CourtyardPiece {...FOOT} unit={unit} />
+          <CourtyardPiece {...CORE} unit={unit} />
+          <CourtyardPiece {...FRONT} unit={unit} />
+          {animate &&
+            FLAMES.map(([x, y, size], i) => (
+              <span
+                key={x}
+                aria-hidden="true"
+                className="amb amb-glow absolute rounded-full bg-[radial-gradient(circle,rgba(255,226,140,0.5)_0%,rgba(250,196,92,0.16)_45%,transparent_70%)]"
+                style={{
+                  left: (x - AXIS - size / 2) * unit,
+                  top: (y - DOOR_Y - size / 2) * unit,
+                  width: size * unit,
+                  height: size * unit,
+                  '--dur': `${1.8 + (i % 3) * 0.25}s`,
+                  '--delay': `${(i % 4) * 0.3}s`,
+                }}
+              />
+            ))}
+        </motion.div>
+
+        {/* 2 · Foreground Gem-Studded Floral Kalash Pots with Grounded Courtyard Contact Shadows */}
+        <motion.div
+          className="pointer-events-none absolute inset-0 z-20 will-change-transform"
+          style={{ scale: nearScale, transformOrigin: fromPivot, visibility: nearVisibility }}
+        >
+          <div
+            className={
+              isDesktopHero
+                ? 'absolute bottom-[clamp(6px,1.2svh,14px)] left-[clamp(1.2%,2.2vw,4.0%)] w-[clamp(104px,11.6vw,178px)]'
+                : 'absolute bottom-[max(4px,1.1svh)] left-[max(-4px,calc(50%-min(49vw,520px)))] w-[clamp(72px,21vw,120px)] sm:left-[max(10px,3vw)] sm:w-[clamp(120px,17vw,170px)] short:w-[13vw]'
+            }
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-[-3%] left-1/2 h-[11%] w-[78%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(56,22,4,0.5)_0%,rgba(56,22,4,0.22)_48%,transparent_76%)]"
+            />
+            <img
+              src="art/hero/kalash-left.webp"
+              alt=""
+              draggable="false"
+              className="relative h-auto w-full select-none drop-shadow-[0_6px_12px_rgba(62,28,8,0.24)]"
+            />
+          </div>
+
+          <div
+            className={
+              isDesktopHero
+                ? 'absolute bottom-[clamp(6px,1.2svh,14px)] right-[clamp(1.2%,2.2vw,4.0%)] w-[clamp(104px,11.6vw,178px)]'
+                : 'absolute bottom-[max(4px,1.1svh)] right-[max(-4px,calc(50%-min(49vw,520px)))] w-[clamp(72px,21vw,120px)] sm:right-[max(10px,3vw)] sm:w-[clamp(120px,17vw,170px)] short:w-[13vw]'
+            }
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-[-3%] left-1/2 h-[11%] w-[78%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(56,22,4,0.5)_0%,rgba(56,22,4,0.22)_48%,transparent_76%)]"
+            />
+            <img
+              src="art/hero/kalash-right.webp"
+              alt=""
+              draggable="false"
+              className="relative h-auto w-full select-none drop-shadow-[0_6px_12px_rgba(62,28,8,0.24)]"
+            />
+          </div>
+        </motion.div>
+
+        {/* 3 & 4 · Upper Sacred Frame + Florals + Hanging Bells + Ganesh Ji + Wedding Typography */}
+        {isDesktopHero ? (
+          <>
+            <div className="hero-depth pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center" data-depth="7">
+              <motion.div
+                className="relative aspect-[1738/432] w-full max-w-[2600px]"
+                style={{ y: upperY, visibility: upperVisibility }}
+              >
+                <img
+                  src="art/hero/arch-desktop.webp"
+                  alt=""
+                  draggable="false"
+                  className="block h-full w-full select-none drop-shadow-[0_4px_12px_rgba(120,65,12,0.16)]"
+                />
+                <div className="absolute -translate-x-1/2" style={{ left: '33.54%', top: '16.67%', width: '2.35%' }}>
+                  <img
+                    src="art/hero/bell.webp"
+                    alt=""
+                    draggable="false"
+                    className={`h-auto w-full select-none drop-shadow-[0_4px_6px_rgba(90,45,8,0.2)] ${
+                      animate ? 'amb amb-sway' : ''
+                    }`}
+                    style={animate ? { '--dur': '6.4s', '--amp': '1.15deg', transformOrigin: '50% 0%' } : undefined}
+                  />
+                </div>
+                <div className="absolute -translate-x-1/2" style={{ left: '66.46%', top: '16.67%', width: '2.35%' }}>
+                  <img
+                    src="art/hero/bell.webp"
+                    alt=""
+                    draggable="false"
+                    className={`h-auto w-full select-none drop-shadow-[0_4px_6px_rgba(90,45,8,0.2)] ${
+                      animate ? 'amb amb-sway' : ''
+                    }`}
+                    style={animate ? { '--dur': '7.6s', '--amp': '0.95deg', '--delay': '1.7s', transformOrigin: '50% 0%' } : undefined}
+                  />
+                </div>
+              </motion.div>
+            </div>
+
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center">
+              <motion.div
+                className="relative mt-[clamp(6px,0.8svh,14px)] aspect-[508/610] w-[clamp(106px,min(9.5vw,18.2svh),255px)]"
+                style={{ y: upperY, visibility: upperVisibility }}
+              >
+                <div
+                  aria-hidden="true"
+                  className={`hero-ganesha-glow pointer-events-none absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 rounded-full ${
+                    animate ? 'amb amb-breathe' : ''
+                  }`}
+                  style={{
+                    width: '165%',
+                    height: '140%',
+                    ...(animate ? { '--dur': '8s' } : {}),
+                  }}
+                />
+                <img
+                  src="art/hero/ganesha.webp"
+                  alt={t('ganesha')}
+                  draggable="false"
+                  className="relative h-full w-full select-none drop-shadow-[0_8px_16px_rgba(95,48,15,0.18)]"
+                />
+              </motion.div>
+
+              <div className="mt-[clamp(0px,0.2svh,4px)] w-full">
+                <HeroTitle wedding={wedding} style={{ opacity: titleOpacity, y: titleY, visibility: upperVisibility }} />
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="hero-depth pointer-events-none absolute inset-x-0 top-0 z-20" data-depth="7">
+              <motion.div
+                className="absolute left-0 top-0 w-[clamp(90px,33vw,152px)] [@media(min-width:640px)_and_(min-height:501px)]:w-[clamp(148px,24vw,230px)] short:w-[15vw]"
+                style={{ y: upperY, visibility: upperVisibility }}
+              >
+                <img
+                  src="art/hero/floral-corner-left.webp"
+                  alt=""
+                  draggable="false"
+                  className={`h-auto w-full select-none drop-shadow-[0_6px_14px_rgba(92,42,12,0.18)] ${
+                    animate ? 'amb amb-sway' : ''
+                  }`}
+                  style={animate ? { '--dur': '9s', '--amp': '0.55deg', transformOrigin: '0% 0%' } : undefined}
+                />
+              </motion.div>
+              <motion.div
+                className="absolute right-0 top-0 w-[clamp(90px,33vw,152px)] [@media(min-width:640px)_and_(min-height:501px)]:w-[clamp(148px,24vw,230px)] short:w-[15vw]"
+                style={{ y: upperY, visibility: upperVisibility }}
+              >
+                <div className="-scale-x-100">
+                  <img
+                    src="art/hero/floral-corner-left.webp"
+                    alt=""
+                    draggable="false"
+                    className={`h-auto w-full select-none drop-shadow-[0_6px_14px_rgba(92,42,12,0.18)] ${
+                      animate ? 'amb amb-sway' : ''
+                    }`}
+                    style={animate ? { '--dur': '10.2s', '--amp': '0.55deg', '--delay': '1.2s', transformOrigin: '0% 0%' } : undefined}
+                  />
+                </div>
+              </motion.div>
+            </div>
+
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center [@media(min-width:640px)_and_(min-height:501px)]:pt-[max(4px,0.5svh)]">
+              <motion.div
+                className="relative mx-auto aspect-[852/490] w-[min(100vw,calc(23.5svh*1.739))] [@media(min-width:640px)_and_(min-height:501px)]:w-[min(78vw,calc(25.2svh*1.739),560px)] short:w-[min(28vw,130px)]"
+                style={{ y: upperY, visibility: upperVisibility }}
+              >
+                <img
+                  src="art/hero/golden-arch.webp"
+                  alt=""
+                  draggable="false"
+                  className="absolute inset-x-0 top-0 block h-auto w-full select-none drop-shadow-[0_3px_8px_rgba(120,65,12,0.14)]"
+                />
+
+                <div className="absolute -translate-x-1/2" style={{ left: '20.89%', top: '35.6%', width: '8.45%' }}>
+                  <img
+                    src="art/hero/bell.webp"
+                    alt=""
+                    draggable="false"
+                    className={`h-auto w-full select-none drop-shadow-[0_4px_6px_rgba(90,45,8,0.2)] ${
+                      animate ? 'amb amb-sway' : ''
+                    }`}
+                    style={animate ? { '--dur': '6.4s', '--amp': '1.15deg', transformOrigin: '50% 0%' } : undefined}
+                  />
+                </div>
+
+                <div className="absolute -translate-x-1/2" style={{ left: '79.11%', top: '35.6%', width: '8.45%' }}>
+                  <img
+                    src="art/hero/bell.webp"
+                    alt=""
+                    draggable="false"
+                    className={`h-auto w-full select-none drop-shadow-[0_4px_6px_rgba(90,45,8,0.2)] ${
+                      animate ? 'amb amb-sway' : ''
+                    }`}
+                    style={animate ? { '--dur': '7.6s', '--amp': '0.95deg', '--delay': '1.7s', transformOrigin: '50% 0%' } : undefined}
+                  />
+                </div>
+
+                <div
+                  aria-hidden="true"
+                  className={`hero-ganesha-glow pointer-events-none absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 rounded-full ${
+                    animate ? 'amb amb-breathe' : ''
+                  }`}
+                  style={{
+                    width: '86%',
+                    height: '125%',
+                    ...(animate ? { '--dur': '8s' } : {}),
+                  }}
+                />
+
+                <img
+                  src="art/hero/ganesha.webp"
+                  alt={t('ganesha')}
+                  draggable="false"
+                  className="absolute left-1/2 top-[15.2%] w-[41.2%] -translate-x-1/2 select-none drop-shadow-[0_8px_16px_rgba(95,48,15,0.18)]"
+                />
+              </motion.div>
+
+              <div className="mt-[clamp(2px,0.7svh,10px)] w-full short:mt-0.5">
+                <HeroTitle wedding={wedding} style={{ opacity: titleOpacity, y: titleY, visibility: upperVisibility }} />
+              </div>
+            </div>
+          </>
         )}
 
-        {/* 4 · Mist and golden light at the palace's foot */}
-        <div className="hero-depth pointer-events-none absolute inset-0" data-depth="8" data-zoom="1.02">
-          <HazeLayer
-            veilStyle={{ opacity: veilOpacity }}
-            style={{ scale: hazeScale, opacity: hazeOpacity, transformOrigin: DOOR_ORIGIN }}
-          />
-        </div>
-
-        {/* 5 · Courtyard floor, carpet, diya rows */}
-        <div className="hero-depth pointer-events-none absolute inset-0" data-depth="11" data-zoom="1.02">
-          <ArtLayer image={artwork.courtyard} style={{ scale: floorScale, transformOrigin: DOOR_ORIGIN }}>
-            <CourtyardArt animate={animateBig} />
-          </ArtLayer>
-        </div>
-
-        {/* 6 · Foreground urns with brass diyas */}
-        <div className="hero-depth pointer-events-none absolute inset-0" data-depth="18">
-          <ArtLayer
-            image={artwork.urnLeft}
-            className="absolute bottom-[-2svh] left-[-6vw] w-[clamp(120px,22vw,340px)] sm:left-[1vw] short:w-[17vw]"
-            imageClassName="h-auto w-full"
-            style={{ x: urnLeftX, y: urnY, scale: urnScale, transformOrigin: '0% 100%' }}
-          >
-            <FloralUrn className="h-auto w-full" shadow="md:drop-shadow-[0_18px_30px_rgba(80,30,10,0.35)]" seed={3} animate={animate} />
-            <Diya className="absolute bottom-[2%] right-[-38%] hidden w-[44%] md:block" animate={animateBig} seed={4} />
-          </ArtLayer>
-          <ArtLayer
-            image={urnRightImage}
-            className="absolute bottom-[-2svh] right-[-6vw] w-[clamp(120px,22vw,340px)] sm:right-[1vw] short:w-[17vw]"
-            imageClassName={`h-auto w-full ${artwork.urnRight ? '' : '-scale-x-100'}`}
-            style={{ x: urnRightX, y: urnY, scale: urnScale, transformOrigin: '100% 100%' }}
-          >
-            <FloralUrn className="h-auto w-full -scale-x-100" shadow="md:drop-shadow-[0_18px_30px_rgba(80,30,10,0.35)]" seed={8} animate={animate} />
-            <Diya className="absolute bottom-[2%] left-[-38%] hidden w-[44%] md:block" animate={animateBig} seed={9} />
-          </ArtLayer>
-        </div>
-
-        {/* 7 · Toran garland framing the top edge (a little wider than the screen, for the drift) */}
-        <div className="hero-depth pointer-events-none absolute inset-x-[-12px] top-0 z-10" data-depth="6">
-          <ArtLayer
-            image={artwork.toran}
-            className="absolute inset-x-0 top-0 h-[clamp(84px,11vw,152px)] short:h-[68px]"
-            imageClassName="h-full w-full object-cover object-top"
-            style={{ y: toranY }}
-          >
-            <Toran className="h-full w-full" shadow="md:drop-shadow-[0_6px_10px_rgba(80,30,10,0.3)]" animate={animate} />
-          </ArtLayer>
-        </div>
-
+        {/* 5 · Subtle Floating Rose Petals (kept clear of the text center) */}
         {animate && (
-          <motion.div className="absolute inset-0 z-10" style={{ opacity: petalOpacity }}>
+          <motion.div className="pointer-events-none absolute inset-0 z-20" style={{ opacity: petalOpacity, scale: nearScale, transformOrigin: fromPivot, visibility: nearVisibility }}>
             <PetalShower count={small ? 4 : 6} />
           </motion.div>
         )}
 
-        {/* Typography overlay */}
-        <HeroTitle wedding={wedding} animate={animate} style={{ opacity: titleOpacity, y: titleY, scale: titleScale }} />
-
-        {/* Subtle downward chevron only when space permits (no "Scroll to Enter" entrance prompt) */}
-        <div data-hero-cue-anchor="" className="pointer-events-none absolute inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] h-12" />
-        {cueMode !== 'none' && <ScrollIndicator compact style={{ opacity: cueOpacity }} onClick={enter} />}
-
-        {/* Light pouring from the doorway, then fade to ivory */}
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-40"
-          style={{
-            opacity: glowOpacity,
-            background: `radial-gradient(circle at ${DOOR_GLOW_AT}, rgba(255,246,218,0.95) 0%, rgba(255,226,160,0.55) 18%, rgba(253,248,240,0) 55%)`,
-          }}
-        />
-        <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 z-40 bg-ivory" style={{ opacity: whiteout }} />
-      </div>
+        {/* 6 · Bottom Circular Scroll Cue */}
+        <div className="pointer-events-auto">
+          <ScrollIndicator compact style={{ opacity: cueOpacity, visibility: cueVisibility }} onClick={enter} />
+        </div>
+        </div>
+      </motion.div>
     </section>
   );
 }
