@@ -142,12 +142,12 @@ export default function VenuesSection({ wedding }) {
   };
 
   return (
-    <section ref={sectionRef} id="venues" className="relative scroll-mt-20 bg-ivory-deep px-4 py-10 sm:px-8 sm:py-14" aria-labelledby="venues-heading">
+    <section ref={sectionRef} id="venues" className="relative scroll-mt-20 bg-ivory-deep px-4 py-8 sm:px-8 sm:py-11" aria-labelledby="venues-heading">
       <div className="mx-auto max-w-5xl">
         <SectionHeading id="venues-heading" eyebrow={t('kunri')} title={t('venuesTitle')} intro={t('venuesIntro')} />
 
         {/* Confirmed Kunri Venues selector */}
-        <div role="tablist" aria-label={t('locationsAria')} className="mt-5 flex flex-wrap justify-center gap-2.5 sm:gap-3">
+        <div role="tablist" aria-label={t('locationsAria')} className="mt-4 flex flex-wrap justify-center gap-2 sm:gap-3">
           {kunriVenues.map((kv) => {
             const active = kunriVenueId === kv.id;
             return (
@@ -170,8 +170,8 @@ export default function VenuesSection({ wedding }) {
         </div>
 
         {/* Selected Venue Card (single panel, single map) */}
-        <div className="venue-grid mt-5 overflow-hidden rounded-[1.5rem] border border-gold/70 bg-ivory shadow-[0_20px_50px_rgba(80,30,10,0.12)]">
-          <div className="venue-top p-5 pb-4 sm:p-7 sm:pb-5">
+        <div className="venue-grid mt-4 overflow-hidden rounded-[1.5rem] border border-gold/70 bg-ivory shadow-[0_20px_50px_rgba(80,30,10,0.12)]">
+          <div className="venue-top p-4 pb-3.5 sm:p-7 sm:pb-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/60 bg-ivory-deep px-3 py-0.5 font-sans text-[12px] font-semibold text-crimson">
                 <PinIcon className="h-3.5 w-3.5" />
@@ -179,15 +179,15 @@ export default function VenuesSection({ wedding }) {
               </span>
             </div>
 
-            <h3 className="mt-2.5 font-display text-[1.7rem] font-semibold leading-tight text-crimson sm:text-[2rem]">
+            <h3 className="mt-2 font-display text-[1.7rem] font-semibold leading-tight text-crimson sm:text-[2rem]">
               {venue.name}
             </h3>
-            <p className="mt-1.5 flex items-start gap-2 font-sans text-[15px] font-medium leading-relaxed text-charcoal">
+            <p className="mt-1 flex items-start gap-2 font-sans text-[15px] font-medium leading-relaxed text-charcoal">
               <PinIcon className="mt-1 h-4 w-4 shrink-0 text-crimson" />
               <span>{venue.address}</span>
             </p>
 
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-2">
               {directions && (
                 <ActionButton href={directions} primary icon={<DirectionsIcon className="h-4 w-4 rtl:-scale-x-100" />}>
                   {t('directions')}
@@ -203,7 +203,7 @@ export default function VenuesSection({ wedding }) {
           </div>
 
           {/* The selected venue's Google Map */}
-          <div className="venue-map relative min-h-[220px] border-y border-gold/50 sm:min-h-[260px] lg:min-h-0 lg:border-y-0 lg:border-s">
+          <div className="venue-map relative min-h-[200px] border-y border-gold/50 sm:min-h-[260px] lg:min-h-0 lg:border-y-0 lg:border-s">
             {venue.mapQuery ? (
               <iframe
                 key={venue.id}
@@ -223,13 +223,13 @@ export default function VenuesSection({ wedding }) {
           </div>
 
           {/* Relevant events & landmarks */}
-          <div className="venue-bottom p-5 pt-4 sm:p-7 sm:pt-4">
+          <div className="venue-bottom p-4 pt-3.5 sm:p-7 sm:pt-4">
             {relevantEvents.length > 0 && (
               <>
                 <p className="font-sans text-xs font-semibold uppercase tracking-[0.22em] text-saffron-dark rtl:tracking-normal">
                   {t('hosting')}
                 </p>
-                <ul className="mt-2 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
+                <ul className="mt-1.5 divide-y divide-gold/30">
                   {relevantEvents.map((e) => (
                     <li key={e.id}>
                       <a
@@ -240,16 +240,14 @@ export default function VenuesSection({ wedding }) {
                           ev.preventDefault();
                           target.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         }}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-gold/30 bg-white/60 px-3 py-2 text-start transition hover:border-gold hover:bg-gold-pale/40"
+                        className="flex min-h-[44px] items-center gap-2.5 px-1 py-1 text-start transition hover:bg-gold-pale/40"
                       >
-                        <div className="min-w-0">
-                          <p className="truncate font-display text-[1.05rem] font-semibold text-charcoal">{e.short || e.title}</p>
-                          <p className="font-sans text-[12px] text-charcoal-soft">
-                            {formatEventShortDay(dayOf(e), timeZone, language)}
-                            {e.start ? ` · ${formatTime(e.start, timeZone, language)}` : ''}
-                          </p>
-                        </div>
-                        <span aria-hidden="true" className="text-crimson">→</span>
+                        <span className="min-w-0 flex-1 truncate font-display text-[1.05rem] font-semibold text-charcoal">{e.short || e.title}</span>
+                        <span className="shrink-0 whitespace-nowrap font-sans text-[12.5px] tabular-nums text-charcoal-soft">
+                          {formatEventShortDay(dayOf(e), timeZone, language)}
+                          {e.start ? ` · ${formatTime(e.start, timeZone, language)}` : ''}
+                        </span>
+                        <span aria-hidden="true" className="shrink-0 text-crimson rtl:-scale-x-100">→</span>
                       </a>
                     </li>
                   ))}
@@ -258,9 +256,9 @@ export default function VenuesSection({ wedding }) {
             )}
 
             {venue.landmarks?.length > 0 && (
-              <div className="mt-4">
+              <div className="mt-3">
                 <p className="font-sans text-xs font-semibold uppercase tracking-[0.22em] text-saffron-dark rtl:tracking-normal">{t('findingWay')}</p>
-                <ul className="mt-2 flex flex-col gap-1.5">
+                <ul className="mt-1.5 flex flex-col gap-1">
                   {venue.landmarks.map((l) => (
                     <li key={l} className="flex items-start gap-2 font-sans text-[14px] leading-relaxed text-charcoal">
                       <span aria-hidden="true" className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rotate-45 bg-gold" />

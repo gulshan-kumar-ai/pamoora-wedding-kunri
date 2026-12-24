@@ -2,10 +2,11 @@ import { useMemo } from 'react';
 import { useLanguage } from '../../i18n';
 import SectionHeading from '../ui/SectionHeading';
 import { mehrabPath } from '../layout/mehrab';
+import AddToCalendar from './AddToCalendar';
 import CalendarMenu from './CalendarMenu';
+import { toCalendarEvent } from './calendarEvent';
 import {
   calendarDateInZone,
-  downloadIcs,
   eventDateParts,
   formatEventDay,
   formatEventShortDay,
@@ -102,38 +103,13 @@ function DateBadge({ iso, timeZone, language }) {
         <path d="M27 9l1.9 1.9-1.9 1.9-1.9-1.9z" fill="#E2CA82" />
       </svg>
       <div aria-hidden="true" className="absolute inset-x-0 bottom-[10px] flex flex-col items-center leading-none">
-        <span className="font-sans text-[9px] font-semibold uppercase tracking-[0.14em] text-gold-light/90 rtl:text-[10.5px]">{d.weekday}</span>
+        <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-gold-pale rtl:text-[10.5px]">{d.weekday}</span>
         <span className="gold-foil mt-0.5 font-caps text-[23px] font-semibold leading-none">{d.day}</span>
         <span className="mt-0.5 font-caps text-[10.5px] font-semibold uppercase tracking-[0.1em] text-gold-pale rtl:text-[11.5px]">{d.month}</span>
-        <span className="mt-0.5 font-sans text-[8.5px] font-medium uppercase tracking-[0.18em] text-gold-light/70 rtl:text-[10px]">{d.night || d.year}</span>
+        <span className="mt-0.5 font-sans text-[9.5px] font-medium uppercase tracking-[0.12em] text-gold-light rtl:text-[10px]">{d.night || d.year}</span>
       </div>
     </div>
   );
-}
-
-const muhuratText = (event, timeZone, language) =>
-  event.muhurat && (typeof event.muhurat === 'string' ? event.muhurat : formatTimeRange(event.muhurat.start, event.muhurat.end, timeZone, language));
-
-function toCalendarEvent(event, venue, { t, language, timeZone, confirmed }) {
-  const muhurat = muhuratText(event, timeZone, language);
-  return {
-    id: event.id,
-    title: event.title,
-    ...(event.start ? { start: event.start, end: event.end } : { date: event.date }),
-    location: venue ? `${venue.name ?? t('venueTba')}${t('comma')}${venue.address}` : '',
-    tentative: !confirmed || !event.start,
-    details: [
-      event.description,
-      event.hostedBy && t('calHosted', { v: event.hostedBy }),
-      event.dressCode && t('calDress', { v: event.dressCode }),
-      muhurat && t('calMuhurat', { v: muhurat }),
-      event.start && !event.end && event.route && `${t('arrives', { place: event.route.to })}: ${t('timeTba')}`,
-      !event.start && t('calTimeTba'),
-      event.start && !confirmed && t('calProvisional'),
-    ]
-      .filter(Boolean)
-      .join('\n'),
-  };
 }
 
 /** Subtle marker colour by event type: ritual (gold), festive music/haldi (marigold), procession/feast (sindoor-gold). */
@@ -160,18 +136,18 @@ function FeaturedEvent({ event, venue, calEvent, timeZone, confirmed, calendarNa
   return (
     <article
       aria-labelledby="featured-event-title"
-      className="relative mx-auto mt-7 max-w-5xl rounded-[1.75rem] bg-[linear-gradient(135deg,#F6E6A6,#C9A24B_30%,#FBF0C4_52%,#B8913A_76%,#EED79A)] p-[5px] shadow-[0_30px_60px_-22px_rgba(110,40,15,0.6),0_0_0_7px_rgba(212,175,55,0.16)]"
+      className="relative mx-auto mt-5 max-w-5xl rounded-[1.75rem] bg-[linear-gradient(135deg,#F6E6A6,#C9A24B_30%,#FBF0C4_52%,#B8913A_76%,#EED79A)] p-[5px] shadow-[0_30px_60px_-22px_rgba(110,40,15,0.6),0_0_0_7px_rgba(212,175,55,0.16)]"
     >
-      <div className="relative overflow-hidden rounded-[1.5rem] bg-[radial-gradient(90%_130%_at_50%_0%,#FFFDF4_0%,#FBEFCB_60%,#F1D995_100%)] px-5 pb-7 pt-6 sm:px-9 sm:pb-9 sm:pt-8">
+      <div className="relative overflow-hidden rounded-[1.5rem] bg-[radial-gradient(90%_130%_at_50%_0%,#FFFDF4_0%,#FBEFCB_60%,#F1D995_100%)] px-5 pb-5 pt-5 sm:px-9 sm:pb-7 sm:pt-7">
         <span aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-[1.15rem] border border-crimson/25" />
-        <div className="relative flex flex-col items-center gap-6 text-center md:flex-row md:gap-9 md:text-start">
-          <div className="order-2 flex w-[8.5rem] shrink-0 flex-col items-center rounded-[1.4rem] border-2 border-gold bg-[radial-gradient(120%_120%_at_50%_0%,#9B1F33,#5E0F1E)] px-3 py-4 text-gold-pale shadow-[0_16px_30px_-14px_rgba(94,15,30,0.8)] md:order-1 md:w-40 md:py-6">
+        <div className="relative flex flex-col items-center gap-4 text-center md:flex-row md:gap-9 md:text-start">
+          <div className="order-2 flex w-[8.5rem] shrink-0 flex-col items-center rounded-[1.4rem] border-2 border-gold bg-[radial-gradient(120%_120%_at_50%_0%,#9B1F33,#5E0F1E)] px-3 py-3 text-gold-pale shadow-[0_16px_30px_-14px_rgba(94,15,30,0.8)] md:order-1 md:w-40 md:py-6">
             <span className="font-sans text-[14px] font-semibold uppercase tracking-[0.14em] rtl:tracking-normal">{d.weekday}</span>
             <span className="gold-foil my-1 font-caps text-[3.4rem] font-semibold leading-none md:text-[4.4rem]">{d.day}</span>
             <span className="font-sans text-[15px] font-semibold">
               {d.month} {d.year}
             </span>
-            <span className="mt-3 rounded-full bg-gold-pale px-3.5 py-1 font-sans text-[15px] font-bold text-crimson-dark">{time}</span>
+            <span className="mt-2 rounded-full bg-gold-pale px-3.5 py-1 font-sans text-[15px] font-bold text-crimson-dark">{time}</span>
           </div>
           <div className="order-1 min-w-0 flex-1 md:order-2">
             <p className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(180deg,#B3253D,#8A1A2C)] px-4 py-1.5 font-sans text-[13.5px] font-semibold text-white shadow-md">
@@ -187,20 +163,18 @@ function FeaturedEvent({ event, venue, calEvent, timeZone, confirmed, calendarNa
             {event.start && !confirmed && <p className="mt-2 font-sans text-sm font-semibold text-crimson">{t('provisional')}</p>}
           </div>
         </div>
-        <div className="relative mt-6 flex flex-col items-center gap-4 border-t border-crimson/20 pt-5 text-center md:flex-row md:justify-between md:text-start">
+        <div className="relative mt-4 flex flex-col items-center gap-3.5 border-t border-crimson/20 pt-4 text-center md:flex-row md:justify-between md:text-start">
           <div>
             <p className="font-display text-[1.4rem] font-semibold leading-tight text-crimson">{venue?.name ?? t('venueTba')}</p>
             {venue && <p className="mt-0.5 font-sans text-[14.5px] text-charcoal">{venue.address}</p>}
           </div>
-          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
+          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center md:max-w-[26rem] md:justify-end">
             {directions && (
               <a href={directions} target="_blank" rel="noopener noreferrer" aria-label={`${t('directions')}: ${venue.name}`} className={`${button} border-gold bg-[linear-gradient(180deg,#B3253D,#8A1A2C)] text-white shadow-[0_10px_20px_-8px_rgba(138,26,44,0.8)] hover:brightness-110`}>
                 {t('directions')}
               </a>
             )}
-            <button type="button" onClick={() => downloadIcs(calEvent, `${event.id}.ics`, calendarName)} className={`${button} border-crimson/60 bg-white/70 text-crimson hover:bg-white`}>
-              {t('addEventCalendar')}
-            </button>
+            <AddToCalendar event={calEvent} calendarName={calendarName} className={`${button} border-crimson/60 bg-white/70 text-crimson hover:bg-white`} />
           </div>
         </div>
       </div>
@@ -238,10 +212,10 @@ function EventRow({ event, venue, calEvent, timeZone, confirmed, flag, last, cal
       <div
         className={`min-w-0 ${
           event.featured
-            ? 'mb-4 rounded-xl border-[1.5px] border-gold-light bg-[linear-gradient(120deg,rgba(246,230,166,0.26),rgba(212,175,55,0.1))] px-3.5 py-3 shadow-[0_0_22px_-4px_rgba(246,230,166,0.45)]'
+            ? 'mb-3 rounded-xl border-[1.5px] border-gold-light bg-[linear-gradient(120deg,rgba(246,230,166,0.26),rgba(212,175,55,0.1))] px-3.5 py-3 shadow-[0_0_22px_-4px_rgba(246,230,166,0.45)]'
             : last
               ? ''
-              : 'pb-3 sm:pb-3.5'
+              : 'pb-2 sm:pb-2.5'
         }`}
       >
         {event.featured && (
@@ -265,11 +239,11 @@ function EventRow({ event, venue, calEvent, timeZone, confirmed, flag, last, cal
           )}
         </h4>
 
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-sans text-[13px] text-ivory/95">
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0 font-sans text-[13px] text-ivory">
           {event.route ? (
             <span className="inline-flex items-center gap-1.5">
               <DetailIcon kind="venue" />
-              {t('departs', { place: venue?.name ?? event.route.from })} → {event.route.to}
+              {t('departs', { place: venue?.name ?? event.route.from })} {language === 'en' ? '→' : '←'} {event.route.to}
             </span>
           ) : (
             place && (
@@ -285,7 +259,7 @@ function EventRow({ event, venue, calEvent, timeZone, confirmed, flag, last, cal
             )
           )}
           {event.dressCode && (
-            <span className="inline-flex items-center gap-1 text-ivory/90">
+            <span className="inline-flex items-center gap-1 text-ivory">
               <DetailIcon kind="dress" />
               {event.dressCode}
               <DressDots colors={event.dressColors} />
@@ -294,24 +268,23 @@ function EventRow({ event, venue, calEvent, timeZone, confirmed, flag, last, cal
         </div>
 
         {/* Single compact inline action row with 44px touch targets */}
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-0.5">
           {directions && (
             <a
               href={directions}
               target="_blank"
               rel="noopener noreferrer"
-              className="-my-2 inline-flex min-h-[44px] items-center gap-1 py-2 font-sans text-[12.5px] font-medium text-gold-light underline decoration-gold/45 underline-offset-2 transition hover:text-gold-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              className="-my-2 inline-flex min-h-[44px] items-center gap-1 py-2 font-sans text-[13px] font-medium text-gold-light underline decoration-gold/45 underline-offset-2 transition hover:text-gold-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
             >
               {t('directions')}
             </a>
           )}
-          <button
-            type="button"
-            onClick={() => downloadIcs(calEvent, `${event.id}.ics`, calendarName)}
-            className="-my-2 inline-flex min-h-[44px] items-center gap-1 py-2 font-sans text-[12.5px] font-medium text-gold-light underline decoration-gold/45 underline-offset-2 transition hover:text-gold-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-          >
-            {t('addEventCalendar')}
-          </button>
+          <AddToCalendar
+            dark
+            event={calEvent}
+            calendarName={calendarName}
+            className="-my-2 inline-flex min-h-[44px] items-center gap-1 py-2 font-sans text-[13px] font-medium text-gold-light underline decoration-gold/45 underline-offset-2 transition hover:text-gold-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          />
         </div>
       </div>
     </li>
@@ -331,14 +304,14 @@ function DayPanel({ day, venueById, calById, timeZone, confirmed, pointer, calen
   ].filter((town) => !routes.some((r) => r.from === town));
 
   return (
-    <article aria-labelledby={`events-day-${day.day}`} className="event-card relative h-full rounded-[16px] border border-gold/70 p-4 sm:p-5">
+    <article aria-labelledby={`events-day-${day.day}`} className="event-card relative h-full rounded-[16px] border border-gold/70 px-4 py-3.5 sm:px-5 sm:py-4">
       <span aria-hidden="true" className="pointer-events-none absolute inset-[5px] rounded-[12px] border border-gold/30" />
       <Corner className="start-[3px] top-[3px] rtl:-scale-x-100" />
       <Corner className="end-[3px] top-[3px] -scale-x-100 rtl:scale-x-100" />
       <Corner className="bottom-[3px] start-[3px] -scale-y-100 rtl:-scale-100" />
       <Corner className="bottom-[3px] end-[3px] -scale-100 rtl:-scale-y-100" />
 
-      <header className="relative flex items-center gap-3.5 border-b border-gold/30 pb-3.5 sm:gap-4">
+      <header className="relative flex items-center gap-3.5 border-b border-gold/30 pb-2.5 sm:gap-4">
         <DateBadge iso={dayOf(day.items[0].event)} timeZone={timeZone} language={language} />
         <div className="min-w-0">
           <p className="font-caps text-[12px] font-bold tracking-[0.22em] text-gold rtl:font-sans rtl:text-[13px] rtl:tracking-normal">{t('dayN', { n: day.n })}</p>
@@ -346,7 +319,7 @@ function DayPanel({ day, venueById, calById, timeZone, confirmed, pointer, calen
             {day.label}
           </h3>
           {towns.length > 0 && (
-            <p className="mt-0.5 flex items-start gap-1.5 font-sans text-[13px] font-medium text-ivory/80">
+            <p className="mt-0.5 flex items-start gap-1.5 font-sans text-[13px] font-medium text-ivory/95">
               <DetailIcon kind="venue" />
               <span>{towns.join(' · ')}</span>
             </p>
@@ -354,7 +327,7 @@ function DayPanel({ day, venueById, calById, timeZone, confirmed, pointer, calen
         </div>
       </header>
 
-      <ol className="relative mt-4" aria-labelledby={`events-day-${day.day}`}>
+      <ol className="relative mt-3" aria-labelledby={`events-day-${day.day}`}>
         {day.items.map(({ event }, i) => (
           <EventRow
             key={event.id}
@@ -428,7 +401,7 @@ export default function EventsSection({ wedding }) {
   }, [events, timeZone, language]);
 
   return (
-    <section id="events" className="relative scroll-mt-20 bg-ivory px-4 py-10 sm:px-8 sm:py-14" aria-labelledby="events-heading">
+    <section id="events" className="relative scroll-mt-20 bg-ivory px-4 pb-8 pt-8 sm:px-8 sm:pb-11 sm:pt-11" aria-labelledby="events-heading">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.3] [background-image:radial-gradient(rgba(212,175,55,0.35)_1px,transparent_1px)] [background-size:22px_22px]"
@@ -465,7 +438,7 @@ export default function EventsSection({ wedding }) {
           />
         )}
 
-        <div className="mx-auto mt-8 grid max-w-5xl gap-4 md:grid-cols-2 md:gap-5 md:[&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:mx-auto md:[&>*:last-child:nth-child(odd)]:w-full md:[&>*:last-child:nth-child(odd)]:max-w-[calc(50%-0.75rem)]">
+        <div className="mx-auto mt-5 grid max-w-5xl gap-3.5 md:grid-cols-2 md:gap-5 md:[&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:mx-auto md:[&>*:last-child:nth-child(odd)]:w-full md:[&>*:last-child:nth-child(odd)]:max-w-[calc(50%-0.75rem)]">
           {days.map((d) => (
             <div key={d.day}>
               <DayPanel
@@ -481,7 +454,7 @@ export default function EventsSection({ wedding }) {
           ))}
         </div>
 
-        <div className="mt-8 flex flex-col items-center gap-3 text-center">
+        <div className="mt-6 flex flex-col items-center gap-3 text-center">
           <CalendarMenu
             events={calendarEvents}
             label={t('allToCalendar', { n: calendarEvents.length })}

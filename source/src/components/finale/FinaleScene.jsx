@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import ArtLayer from '../layout/ArtLayer';
 import DuskSkyArt from './art/DuskSkyArt';
 import PavilionPondArt from './art/PavilionPondArt';
@@ -21,6 +21,26 @@ const elephantBox = {
 };
 const ELEPHANT_INSET = 'clamp(-4vw, calc(50% - var(--u) * 720), 6%)';
 
+/** 'before' the first celebration, 'during' them, 'today' on a wedding day, 'after' the last (Pakistan's dates). */
+function phaseNow({ countdownTo, milestones = [] }, timeZone) {
+  if (Date.now() < new Date(countdownTo).getTime()) return 'before';
+  const today = calendarDateInZone(new Date().toISOString(), timeZone);
+  if (milestones.some((m) => m.date === today)) return 'today';
+  return milestones.some((m) => m.date > today) ? 'during' : 'after';
+}
+
+/** The phase, kept up to date while the page is open, so the words change with the clock. */
+function usePhase(finale, timeZone) {
+  const [phase, setPhase] = useState(() => phaseNow(finale, timeZone));
+  useEffect(() => {
+    const tick = () => setPhase(phaseNow(finale, timeZone));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [finale, timeZone]);
+  return phase;
+}
+
 /**
  * Closing scene — dusk lotus pond, smart milestone countdown,
  * "Light a Diya for Both Couples" signature blessing, and family gratitude.
@@ -41,15 +61,14 @@ export default function FinaleScene({ wedding }) {
   const leftX = useTransform(p, [0.2, 1], ['-25%', '0%']);
   const rightX = useTransform(p, [0.2, 1], ['25%', '0%']);
 
-  const firstStarted = Date.now() >= new Date(finale.countdownTo).getTime();
-  const todayKarachi = calendarDateInZone(new Date().toISOString(), timeZone);
-  const allFinished = finale.milestones?.length ? todayKarachi > finale.milestones[finale.milestones.length - 1].date : false;
-
-  const headingTitle = allFinished
-    ? t('countdownThankYouTitle')
-    : firstStarted
-      ? t('countdownMilestoneTitle')
-      : finale.title || t('countdownBeginIn');
+  const phase = usePhase(finale, timeZone);
+  const headingTitle = {
+    before: finale.title || t('countdownBeginIn'),
+    during: t('countdownMilestoneTitle'),
+    today: t('countdownToday'),
+    after: t('countdownThankYouTitle'),
+  }[phase];
+  const eyebrow = { before: finale.eyebrow, during: t('countdownBegun'), today: t('countdownBegun'), after: '' }[phase];
 
   return (
     <section
@@ -88,7 +107,7 @@ export default function FinaleScene({ wedding }) {
         )}
       </motion.div>
 
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-between gap-4 px-4 pb-[max(4.5rem,calc(29vw*0.42+1.25rem))] pt-[max(4.5rem,7svh)] sm:gap-6 sm:pt-[max(3.25rem,4.5svh)] lg:pb-10 short:pb-6">
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-between gap-3.5 px-4 pb-[max(3.5rem,calc(29vw*0.42+0.5rem))] pt-[max(3.9rem,6svh)] sm:gap-5 sm:pt-[max(3.25rem,4.5svh)] lg:pb-10 short:pb-6">
         {/* Soft unified atmospheric backdrop behind center column (closest-side ensures zero visible box edge) */}
         <div
           aria-hidden="true"
@@ -97,20 +116,26 @@ export default function FinaleScene({ wedding }) {
 
         {/* Top Area · Countdown */}
         <div className="relative flex w-full flex-col items-center text-center">
-          <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.26em] text-gold-light [text-shadow:0_1px_10px_rgba(16,4,10,0.85)] sm:text-[13px]">
-            {finale.eyebrow}
-          </p>
+          {eyebrow && (
+            <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.2em] text-gold-pale [text-shadow:0_1px_10px_rgba(16,4,10,0.85)] rtl:text-[14px] rtl:tracking-normal sm:text-[13px]">
+              {eyebrow}
+            </p>
+          )}
           <h2 id="finale-heading" className="mt-1.5 max-w-4xl font-display text-[clamp(1.65rem,3.6vw,2.45rem)] font-semibold leading-[1.1] text-ivory [text-shadow:0_2px_16px_rgba(16,4,10,0.75)]">
-            {headingTitle}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span key={phase} className="block" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45 }}>
+                {headingTitle}
+              </motion.span>
+            </AnimatePresence>
           </h2>
-          {!firstStarted && finale.subtitle && (
-            <p className="mt-1.5 font-display text-[clamp(1rem,2vw,1.25rem)] font-medium text-gold-light [text-shadow:0_1px_10px_rgba(16,4,10,0.85)]">
+          <div className="mt-3 w-full">
+            <Countdown phase={phase} target={finale.countdownTo} couples={couples} milestones={finale.milestones} timeZone={timeZone} />
+          </div>
+          {phase === 'before' && finale.subtitle && (
+            <p className="mt-2.5 font-display text-[clamp(1.1rem,2vw,1.3rem)] font-semibold text-gold-pale [text-shadow:0_1px_10px_rgba(16,4,10,0.85)]">
               {finale.subtitle}
             </p>
           )}
-          <div className="mt-3.5 w-full">
-            <Countdown target={finale.countdownTo} couples={couples} milestones={finale.milestones} timeZone={timeZone} />
-          </div>
         </div>
 
         {/* Middle Area · Signature Interactive Diya Blessing */}
@@ -127,12 +152,17 @@ export default function FinaleScene({ wedding }) {
           loading="lazy"
           decoding="async"
           draggable="false"
-          className="relative h-28 w-28 rounded-full shadow-[0_0_0_2px_#D9B45A,0_0_0_5px_rgba(60,16,24,0.85),0_0_0_6px_#A47B2C,0_10px_30px_rgba(10,2,8,0.6)] sm:h-32 sm:w-32"
+          className="relative h-24 w-24 rounded-full shadow-[0_0_0_2px_#D9B45A,0_0_0_5px_rgba(60,16,24,0.85),0_0_0_6px_#A47B2C,0_10px_30px_rgba(10,2,8,0.6)] sm:h-32 sm:w-32"
         />
 
         {/* Bottom Area · Family Gratitude, Om, Hashtag & Share */}
-        <div className="relative flex w-full max-w-[44rem] flex-col items-center text-center">
-          <p className="font-display text-[clamp(1.25rem,3vw,1.5rem)] italic text-ivory/95 [text-shadow:0_1px_10px_rgba(16,4,10,0.85)]">
+        <div className="relative isolate flex w-full max-w-[44rem] flex-col items-center text-center">
+          {/* Dusk behind the sign-off: the strings of lights and the lamps on the water stay clear of the words */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-[-1.75rem] -z-10 h-[calc(100%-0.5rem)] w-[min(100vw,42rem)] -translate-x-1/2 bg-[radial-gradient(ellipse_closest-side,rgba(24,7,20,0.94)_0%,rgba(24,7,20,0.9)_55%,rgba(24,7,20,0.5)_80%,rgba(24,7,20,0)_100%)]"
+          />
+          <p className="font-display text-[clamp(1.3rem,3vw,1.55rem)] font-medium italic text-ivory [text-shadow:0_1px_10px_rgba(16,4,10,0.85)]">
             {finale.regards}
           </p>
           <p className="mt-1.5 font-display text-[clamp(1.7rem,4.2vw,2.5rem)] font-semibold leading-tight text-gold-pale [text-shadow:0_2px_16px_rgba(16,4,10,0.88)] sm:whitespace-nowrap">
@@ -148,12 +178,12 @@ export default function FinaleScene({ wedding }) {
           </span>
 
           {footer?.hashtag && (
-            <p dir="ltr" className="mt-2 font-sans text-[13px] font-semibold tracking-[0.2em] text-gold-light/95 [text-shadow:0_1px_8px_rgba(16,4,10,0.85)]">
+            <p dir="ltr" className="mt-2 font-sans text-[14px] font-semibold tracking-[0.16em] text-gold-pale [text-shadow:0_1px_8px_rgba(16,4,10,0.85)]">
               {footer.hashtag}
             </p>
           )}
 
-          <div className="mt-4">
+          <div className="mt-3.5">
             <ShareButton wedding={wedding} />
           </div>
         </div>

@@ -251,7 +251,7 @@ function Contacts({ hospitality, familyWhatsApp }) {
   );
 }
 
-/** "Things to Know": who to contact, with travel and arrival beside it when the guide has a `travel` block. */
+/** "Guest Assistance": who to contact, with travel and arrival beside it when the guide has a `travel` block. */
 export default function GuestGuide({ wedding }) {
   const { travel, hospitality } = wedding.guide;
   const { t } = useLanguage();
@@ -259,11 +259,11 @@ export default function GuestGuide({ wedding }) {
   // With no travel column the contact needs no framed column around it: its own card is enough.
   const slim = !travel && contacts.length > 0;
   return (
-    <section className="relative bg-ivory-deep px-5 py-7 sm:px-8 sm:py-9" aria-labelledby="guide-heading">
+    <section className="relative bg-ivory-deep px-4 pb-7 pt-1 sm:px-8 sm:pb-9 sm:pt-1" aria-labelledby="guide-heading">
       <div className="mx-auto max-w-6xl">
         <SectionHeading id="guide-heading" eyebrow={t('guideEyebrow')} title={t('guideTitle')} intro="" />
         {slim ? (
-          <ul className="mx-auto mt-5 max-w-3xl space-y-3">
+          <ul className="mx-auto mt-4 max-w-3xl space-y-3">
             {contacts.map((c, i) => (
               <Coordinator key={c.phone} c={c} eyebrow={i === 0 ? hospitality.title : undefined} />
             ))}

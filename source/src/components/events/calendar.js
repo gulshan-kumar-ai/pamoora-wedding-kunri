@@ -187,12 +187,30 @@ function dayAfter(date) {
   return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
 }
 
+/* The celebrations are all in Pakistan: calendars get its own clock time and zone, so an entry reads
+   12:00 PM there whatever the guest's phone is set to. */
+export const CALENDAR_ZONE = 'Asia/Karachi';
+
+/** 2027-01-18T12:00:00+05:00 → 20270118T120000, as the clocks in Pakistan show it */
+function toLocalStamp(iso) {
+  const d = parts(iso, CALENDAR_ZONE);
+  const two = (n) => String(n).padStart(2, '0');
+  return `${d.year}${two(d.month + 1)}${two(d.day)}T${two(d.hour)}${two(d.minute)}00`;
+}
+
+/** A calendar needs an end. While the family has not confirmed one, an entry takes this long, and its
+ *  notes say so (calEndTba); the invitation itself shows only the start. */
+export const PLACEHOLDER_MINUTES = 60;
+export const hasConfirmedEnd = ({ start, end }) => !!(start && end && Date.parse(end) > Date.parse(start));
+export const calendarEnd = (event) =>
+  hasConfirmedEnd(event) ? event.end : new Date(Date.parse(event.start) + PLACEHOLDER_MINUTES * 60_000).toISOString();
+
 export function googleCalendarUrl({ title, start, end, date, details, location }) {
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: title,
-    // No end yet (a departure whose arrival is not announced): the entry ends where it starts
-    dates: date ? `${dayStamp(date)}/${dayStamp(dayAfter(date))}` : `${toUtcStamp(start)}/${toUtcStamp(end ?? start)}`,
+    dates: date ? `${dayStamp(date)}/${dayStamp(dayAfter(date))}` : `${toLocalStamp(start)}/${toLocalStamp(calendarEnd({ start, end }))}`,
+    ctz: CALENDAR_ZONE,
     details,
     location,
   });
@@ -228,8 +246,7 @@ const vevent = ({ id, title, start, end, date, details, location, tentative = fa
   `DTSTAMP:${toUtcStamp(new Date().toISOString())}`,
   ...(date
     ? [`DTSTART;VALUE=DATE:${dayStamp(date)}`, `DTEND;VALUE=DATE:${dayStamp(dayAfter(date))}`]
-    : // Without DTEND an event lasts no time at all (RFC 5545): the departure, its arrival not yet known
-      [`DTSTART:${toUtcStamp(start)}`, ...(end ? [`DTEND:${toUtcStamp(end)}`] : [])]),
+    : [`DTSTART;TZID=${CALENDAR_ZONE}:${toLocalStamp(start)}`, `DTEND;TZID=${CALENDAR_ZONE}:${toLocalStamp(calendarEnd({ start, end }))}`]),
   `SUMMARY:${escapeIcs(title)}`,
   `DESCRIPTION:${escapeIcs(details)}`,
   `LOCATION:${escapeIcs(location)}`,
@@ -242,9 +259,22 @@ const vevent = ({ id, title, start, end, date, details, location, tentative = fa
   'END:VEVENT',
 ];
 
-/** One .ics calendar holding one or more events (e.g. all four ceremonies at once). */
+/* Pakistan Standard Time: five hours ahead all year, no daylight saving */
+const VTIMEZONE = [
+  'BEGIN:VTIMEZONE',
+  `TZID:${CALENDAR_ZONE}`,
+  'BEGIN:STANDARD',
+  'DTSTART:19700101T000000',
+  'TZOFFSETFROM:+0500',
+  'TZOFFSETTO:+0500',
+  'TZNAME:PKT',
+  'END:STANDARD',
+  'END:VTIMEZONE',
+];
+
+/** One .ics calendar holding one or more events, each of them once however often it is listed. */
 export function buildIcs(events, calendarName = '') {
-  const list = Array.isArray(events) ? events : [events];
+  const list = [...new Map((Array.isArray(events) ? events : [events]).map((e) => [e.id, e])).values()];
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -252,10 +282,12 @@ export function buildIcs(events, calendarName = '') {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     ...(calendarName ? [`X-WR-CALNAME:${escapeIcs(calendarName)}`] : []),
+    `X-WR-TIMEZONE:${CALENDAR_ZONE}`,
+    ...VTIMEZONE,
     ...list.flatMap(vevent),
     'END:VCALENDAR',
   ];
-  return lines.map(fold).join('\r\n');
+  return `${lines.map(fold).join('\r\n')}\r\n`;
 }
 
 /** Download a single event (`event`) or several (`[...]`, with a file name) as an .ics file. */

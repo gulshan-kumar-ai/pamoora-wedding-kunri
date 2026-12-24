@@ -41,6 +41,32 @@ export function scrollToSection(id, { immediate = false } = {}) {
   else scrollToY(y, 0.9);
 }
 
+/**
+ * Opens the page at a section (a link ending in #events): waits for it to be there, then keeps the page on it
+ * while pictures and lettering above it settle. Lets go at once if the guest touches the page.
+ */
+export function landOnSection(id) {
+  let touched = false;
+  let foundAt = 0;
+  const started = performance.now();
+  const release = () => {
+    touched = true;
+  };
+  const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  inputs.forEach((type) => window.addEventListener(type, release, { passive: true }));
+  const step = (now) => {
+    const y = sectionY(id);
+    if (y != null && !foundAt) foundAt = now;
+    if (touched || now - (foundAt || started) > (foundAt ? 2500 : 15000)) {
+      inputs.forEach((type) => window.removeEventListener(type, release));
+      return;
+    }
+    if (y != null && Math.abs(window.scrollY - y) > 1) jumpToY(y);
+    requestAnimationFrame(step);
+  };
+  step(started);
+}
+
 /** Freeze page scrolling (used while the opening doors are closed). */
 export function lockScroll(lock) {
   locked = lock;

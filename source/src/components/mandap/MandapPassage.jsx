@@ -44,9 +44,9 @@ function TwinsSignature({ text }) {
   const [label, ...rest] = parts;
   const names = rest.join(' · ');
   return (
-    <span className="inline-flex flex-wrap items-center justify-center gap-x-2 font-sans text-[12px] font-semibold uppercase tracking-[0.22em] text-[#7D521B] rtl:tracking-normal">
+    <span className="inline-flex flex-col items-center justify-center gap-x-2 gap-y-0.5 font-sans text-[12px] sm:flex-row font-semibold uppercase tracking-[0.22em] text-[#7D521B] rtl:tracking-normal">
       <span>{label}</span>
-      <span aria-hidden="true" className="text-[#B88628]">·</span>
+      <span aria-hidden="true" className="hidden text-[#B88628] sm:inline">·</span>
       <bdi dir="ltr" className="tracking-[0.2em]">{names}</bdi>
     </span>
   );
@@ -164,7 +164,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
       aria-label={title}
     >
       <div
-        className="relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#200105] px-3 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-10"
+        className="relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#200105] px-3 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-8"
         style={{ perspective: '1400px' }}
       >
         {/* Top atmospheric blend over curtains & pilasters so Phase 2 enters with zero hard horizon seam */}

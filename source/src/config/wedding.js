@@ -18,7 +18,7 @@ export const wedding = {
   // per wedding, "Grouve & Payal — 19 January 2027 · Mithi". Those two lines are made from `couples`
   // and the two baraats (the events with a `route`, in the couples' order): the baraat's date and the
   // town it goes to. The page description, link preview and share message use the same lines.
-  startLine: 'Celebrations begin 17 January · Kunri, Sindh',
+  startLine: 'Celebrations begin on 17 January · Kunri, Sindh',
 
   // Auspicious emblem shown above the hero title
   emblem: {
@@ -65,12 +65,12 @@ export const wedding = {
 
   invitation: {
     mantra: 'Om Shri Ganeshaya Namah',
-    request: 'With the blessings of ancestors and grace of the Almighty, we cordially invite you to join us for the Wedding Ceremony of our beloved Sons.',
+    request: 'With the blessings of ancestors and grace of the Almighty, we cordially invite you to join us for the wedding ceremony of our beloved sons.',
     closing: 'Your presence will make the celebrations complete.',
     quote: 'Saj-dhaj kar aana, khushiyaan sang laana, mere judwa bhaiyon ki shaadi mein zaroor-zaroor aana.',
     quoteBy: 'Chohiet Pamoora',
     // Optional sign-off line at the bottom of the card; '' to hide
-    compliments: 'With Warm Regards, The Pamoora & Ratnani Pariwar',
+    compliments: 'With warm regards, the Pamoora & Ratnani Pariwar',
   },
 
   venue: {
@@ -163,6 +163,8 @@ export const wedding = {
   // entries as tentative) if they are ever uncertain again.
   timingsConfirmed: true,
 
+  // An event whose `end` is null shows only its start. Calendars need an end, so there it takes one hour and
+  // its notes say the end time is still to be confirmed (PLACEHOLDER_MINUTES in components/events/calendar.js).
   // Each event: start / end as '2027-01-19T10:00:00+05:00'. While a time is not known yet, set
   // start and end to null and give the day as `date`: the card then says "Time to be announced"
   // and calendars get an all-day entry for that day.
@@ -435,7 +437,7 @@ export const wedding = {
 
   /* ── Guest guide ─────────────────────────────────────────── */
 
-  // "Things to Know" shows who to contact (`hospitality`). A `travel: { title, points }` block,
+  // "Guest Assistance" shows who to contact (`hospitality`). A `travel: { title, points }` block,
   // here and in wedding.i18n.js, would add a travel column beside it.
   guide: {
     attire: {
@@ -462,7 +464,7 @@ export const wedding = {
 
   finale: {
     eyebrow: 'The auspicious hour approaches',
-    title: 'Celebrations Begin From',
+    title: 'Celebrations Begin In', // above the countdown, with the date under it
     subtitle: '17 January 2027 · Kunri',
     // The moment the countdown runs to (with time zone offset): the start of Lagan Sohan, the
     // first confirmed celebration. Subsequent milestones transition cleanly by date.
@@ -483,7 +485,16 @@ export const wedding = {
   /* ── Website address & link previews (WhatsApp / social) ─── */
   // Where the invitation is published (no trailing slash). WhatsApp needs it to show
   // the preview picture, and the Share button uses it when the card is opened from a
-  // file on your computer. Title and description are generated from this file at
-  // build time (vite.config.js). A VITE_SITE_URL environment variable overrides it.
+  // file on your computer. Title and description (linkPreview, below) are
+  // written into the page at build time (vite.config.js). A VITE_SITE_URL environment variable overrides it.
   siteUrl: 'https://gulshan-kumar-ai.github.io/pamoora-wedding-kunri',
+  // What WhatsApp, Facebook and others show under the link. The picture is public/pamoora-wedding-preview.jpg
+  // (1200 × 630, under 250 KB). They keep a copy of it for weeks: to change it, save the new one under a new
+  // name and write that name here. (share-card.jpg, its earlier name, stays for links already sent.)
+  linkPreview: {
+    title: 'Wedding Invitation | Dr. Gaurav & Engr. Gulshan',
+    description: 'Pre-Wedding Party · 18 January 2027 · 12:00 PM · Kunri, Sindh',
+    image: 'pamoora-wedding-preview.jpg',
+    imageAlt: 'Wedding invitation of the twin brothers Dr. Gaurav and Engr. Gulshan: Pre-Wedding Party, Monday, 18 January 2027, 12:00 PM, Kunri, Sindh',
+  },
 };

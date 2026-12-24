@@ -5,28 +5,20 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { wedding } from './src/config/wedding.js';
-import { weddingDayLine, weddingDays } from './src/config/weddingDays.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 /**
- * Builds <title>, description and OpenGraph / Twitter tags from the wedding
- * config, so WhatsApp link previews always match the names and dates.
+ * Writes <title>, description and OpenGraph / Twitter tags into the page itself (WhatsApp reads them
+ * without running any script), from wedding.linkPreview.
  * Crawlers need absolute image URLs: they come from wedding.siteUrl
  * (a VITE_SITE_URL environment variable overrides it).
  */
 function socialMeta(mode) {
   const env = loadEnv(mode, process.cwd(), '');
   const site = (env.VITE_SITE_URL || wedding.siteUrl || '').replace(/\/+$/, '');
-  const [a, b] = wedding.couples;
-  const names = `${a.groom} & ${a.bride} · ${b.groom} & ${b.bride}`;
-  // The bold first line of a link preview: what the link is, and whose
-  const title = `${a.groom} & ${a.bride} | ${b.groom} & ${b.bride} — Pamoora Wedding Celebration`;
-  const days = weddingDays(wedding).map(weddingDayLine).join('; ');
-  const description = `${wedding.tagline} Join the Pamoora family from 17–31 January 2027 (${days}).`;
-  // The family's own picture, public/share-card.jpg (1200 × 630). Raise ?v= when it is replaced, so that
-  // WhatsApp and Facebook fetch the new one instead of showing the copy they kept
-  const image = `${site}/share-card.jpg?v=2`;
+  const { title, description, image: file, imageAlt } = wedding.linkPreview;
+  const image = `${site}/${file}`;
 
   const tags = [
     `<title>${esc(title)}</title>`,
@@ -42,11 +34,12 @@ function socialMeta(mode) {
     `<meta property="og:image:type" content="image/jpeg" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="${esc('Wedding invitation of the twin brothers Dr. Gaurav and Engr. Gulshan: Pre-Wedding Party, Monday 18 January 2027, 12:00 PM, Kunri, Sindh')}" />`,
+    `<meta property="og:image:alt" content="${esc(imageAlt)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
     `<meta name="twitter:image" content="${esc(image)}" />`,
+    `<meta name="twitter:image:alt" content="${esc(imageAlt)}" />`,
   ].filter(Boolean);
 
   return {

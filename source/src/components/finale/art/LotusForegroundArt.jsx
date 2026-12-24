@@ -44,8 +44,9 @@ export default function LotusForegroundArt({ animate = true }) {
   }, []);
 
   const diyas = [
-    [600, 650], [840, 662], [480, 700], [960, 712], [660, 740],
-    [790, 770], [380, 790], [1060, 800], [560, 840], [890, 860],
+    // Either side of the middle, where the family's sign-off stands
+    [540, 654], [900, 664], [480, 700], [960, 712], [548, 752],
+    [894, 772], [380, 790], [1060, 800], [556, 840], [890, 860],
   ];
 
   return (

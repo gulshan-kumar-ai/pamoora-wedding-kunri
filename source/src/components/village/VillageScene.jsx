@@ -271,7 +271,7 @@ function PhonePictures({ p, alt, className = '', children }) {
  * once round the chowk, and back to the front.
  * The chowk is drawn in 3D where the device can (see src/village3d/); elsewhere the two pictures
  * tell the same story.
- * Phones and small windows fly the same way in a shorter run of scroll (300svh), framed for a tall
+ * Phones and small windows fly the same way in a shorter run of scroll (226svh), framed for a tall
  * screen, and end on the whole chowk with "Om Chowk, Chelhar: Our native village" rising in under it.
  * Where 3D can't run there, the two pictures make the same journey in the same held screen
  * (PhonePictures). The chowk flies even with animations turned off in the phone's or computer's
@@ -344,7 +344,7 @@ export default function VillageScene({ wedding }) {
   if (phone) {
     const in3D = fly && ready;
     return (
-      <section ref={ref} id="village" className="relative h-[300svh] bg-[#F2C48F]" aria-labelledby="village-heading">
+      <section ref={ref} id="village" className="relative h-[226svh] bg-[#F2C48F]" aria-labelledby="village-heading">
         {heading}
         <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
           {toran}
@@ -368,7 +368,7 @@ export default function VillageScene({ wedding }) {
   }
 
   return (
-    <section ref={ref} id="village" className={`relative ${fly ? 'h-[460svh] sm:h-[540svh]' : 'h-[300svh] sm:h-[340svh]'}`} aria-labelledby="village-heading">
+    <section ref={ref} id="village" className={`relative ${fly ? 'h-[390svh] sm:h-[450svh]' : 'h-[260svh] sm:h-[290svh]'}`} aria-labelledby="village-heading">
       {heading}
       <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
         {toran}

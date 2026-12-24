@@ -19,7 +19,7 @@ export default function RoyalScroll({ children, className = '' }) {
   return (
     <div className={`mx-auto w-full max-w-2xl ${className}`}>
       <Roller />
-      <div className="relative -my-3 border-x border-gold/70 bg-[linear-gradient(to_right,#EEDDBC_0%,#FBF3E2_7%,#FFFCF5_50%,#FBF3E2_93%,#EEDDBC_100%)] px-5 pb-12 pt-14 shadow-[0_30px_60px_rgba(80,30,10,0.18)] sm:px-14 sm:pb-14 sm:pt-16">
+      <div className="relative -my-3 border-x border-gold/70 bg-[linear-gradient(to_right,#EEDDBC_0%,#FBF3E2_7%,#FFFCF5_50%,#FBF3E2_93%,#EEDDBC_100%)] px-5 pb-11 pt-11 shadow-[0_30px_60px_rgba(80,30,10,0.18)] sm:px-14 sm:pb-14 sm:pt-16">
         <div className="pointer-events-none absolute inset-x-3.5 inset-y-6 border border-gold/50 sm:inset-x-8 sm:inset-y-8" aria-hidden="true" />
         <div className="relative">{children}</div>
       </div>

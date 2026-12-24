@@ -25,7 +25,7 @@ const EASE = [0.22, 1, 0.36, 1];
 /** Symmetrical golden thread connecting both couples cleanly above the two tabs. */
 function TwinThread() {
   return (
-    <div aria-hidden="true" className="mx-auto mb-2.5 mt-3 flex w-full max-w-[36rem] flex-col items-center px-6">
+    <div aria-hidden="true" className="mx-auto mb-2 mt-1.5 flex w-full max-w-[36rem] flex-col items-center px-6">
       <div className="h-4 w-px bg-gradient-to-b from-royal-gold to-royal-gold/45" />
       <svg viewBox="0 0 320 22" className="h-5 w-full max-w-[22rem] text-royal-gold" fill="none">
         <path d="M160 1 C160 12, 80 8, 80 20" stroke="currentColor" strokeWidth="1.15" strokeOpacity="0.7" />
@@ -121,7 +121,7 @@ function CouplePage({ couple, index, active, slideDir }) {
       inert={active ? undefined : ''}
       tabIndex={active ? 0 : -1}
       style={{ '--slide-x': `${slideDir * 8}px` }}
-      className={`album-paper relative flex flex-col justify-center px-4 pb-6 pt-7 focus:outline-none focus-visible:ring-2 focus-visible:ring-royal-gold sm:px-10 sm:pb-9 sm:pt-10 lg:px-12 [grid-area:1/1] ${
+      className={`album-paper relative flex flex-col justify-center px-4 pb-5 pt-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-royal-gold sm:px-10 sm:pb-7 sm:pt-8 lg:px-12 [grid-area:1/1] ${
         active ? 'tab-panel-active pointer-events-auto relative z-10 opacity-100' : 'pointer-events-none z-0 opacity-0'
       }`}
     >
@@ -129,7 +129,7 @@ function CouplePage({ couple, index, active, slideDir }) {
         <FiligreeCorners className="h-7 w-7 sm:h-10 sm:w-10" />
       </div>
 
-      <div className="relative grid items-center gap-y-5 sm:gap-y-7 lg:grid-cols-[1fr_1.22fr_1fr] lg:gap-x-8 xl:gap-x-12">
+      <div className="relative grid items-center gap-y-4 sm:gap-y-6 lg:grid-cols-[1fr_1.22fr_1fr] lg:gap-x-8 xl:gap-x-12">
         <div className="mx-auto grid w-full max-w-[34rem] grid-cols-2 items-start gap-x-3 sm:gap-x-8 lg:contents">
           <ArchPortrait
             name={groomFull(couple)}
@@ -170,8 +170,8 @@ function CouplePage({ couple, index, active, slideDir }) {
               {couple.bride}
             </span>
           </h3>
-          <Ornament className="mx-auto mt-3.5 h-3 w-44 sm:mt-4 sm:w-52" />
-          <p className="mx-auto mt-3.5 max-w-md font-display text-[1.16rem] leading-relaxed text-charcoal sm:mt-4 sm:text-[1.22rem]">
+          <Ornament className="mx-auto mt-3 h-3 w-44 sm:mt-3.5 sm:w-52" />
+          <p className="mx-auto mt-3 max-w-md font-display text-[1.16rem] leading-relaxed text-charcoal sm:mt-4 sm:text-[1.22rem]">
             {couple.story}
           </p>
         </div>
@@ -208,7 +208,7 @@ export default function CouplesSection({ wedding }) {
   const twins = `${groomFull(couples[0])} & ${groomFull(couples[1])} · ${t('twins')}`;
 
   return (
-    <section className="relative bg-ivory-deep px-4 pb-10 pt-5 sm:px-8 sm:pb-12 sm:pt-7" aria-label={t('meetTitle')}>
+    <section className="relative bg-ivory-deep px-4 pb-7 pt-3 sm:px-8 sm:pb-9 sm:pt-5" aria-label={t('meetTitle')}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[30rem] bg-[radial-gradient(ellipse_44%_50%_at_50%_34%,rgba(255,244,214,0.75),rgba(255,244,214,0))]" />
 
       <div className="relative mx-auto max-w-6xl">
@@ -221,7 +221,7 @@ export default function CouplesSection({ wedding }) {
           loading="lazy"
           decoding="async"
           draggable="false"
-          className="mx-auto mb-6 h-auto w-[min(68vw,17rem)] sm:mb-8 sm:w-[21rem]"
+          className="mx-auto mb-4 h-auto w-[min(60vw,15rem)] sm:mb-5 sm:w-[18rem]"
         />
         <TwinsPhoto alt={twins} label={t('twins')} />
         <TwinThread />

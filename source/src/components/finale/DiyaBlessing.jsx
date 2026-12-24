@@ -166,7 +166,7 @@ export default function DiyaBlessing({ couples }) {
 
   // A solid dark panel, so the words stand clear of the lit temple windows behind them
   const panel =
-    'mx-auto flex w-full max-w-[34rem] flex-col items-center rounded-[1.5rem] border border-gold/70 bg-[#1C0A18]/[0.93] px-4 py-5 text-center shadow-[inset_0_0_0_4px_rgba(28,10,24,1),inset_0_0_0_5px_rgba(212,175,55,0.3),0_18px_44px_rgba(8,2,8,0.6)] sm:px-8 sm:py-6';
+    'mx-auto flex w-full max-w-[34rem] flex-col items-center rounded-[1.5rem] border border-gold/70 bg-[#1C0A18]/[0.93] px-4 py-4 text-center shadow-[inset_0_0_0_4px_rgba(28,10,24,1),inset_0_0_0_5px_rgba(212,175,55,0.3),0_18px_44px_rgba(8,2,8,0.6)] sm:px-8 sm:py-5';
 
   if (!lit) {
     // The whole panel can be tapped; the gold button shows where
@@ -183,9 +183,9 @@ export default function DiyaBlessing({ couples }) {
           <span aria-hidden="true" className="font-display text-[1.6rem] font-semibold leading-tight text-gold-pale sm:text-[2rem]">
             {t('diyaTitle')}
           </span>
-          <span className="mt-1.5 max-w-[26rem] font-sans text-[14.5px] leading-relaxed text-ivory sm:text-base">{t('diyaSubtitle')}</span>
+          <span className="mt-1.5 max-w-[26rem] text-balance font-sans text-[14.5px] leading-relaxed text-ivory sm:text-base">{t('diyaSubtitle')}</span>
           <span className="mt-1">{diyasRow}</span>
-          <span className="diya-cta mt-4 inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border border-[#FFF1B8] bg-[linear-gradient(180deg,#FFE9A8_0%,#EBC25A_52%,#D09A33_100%)] px-6 py-3 font-sans text-base font-bold text-[#4A0E1B] transition group-hover:brightness-110 group-active:scale-[0.97] sm:px-8 sm:text-lg">
+          <span className="diya-cta mt-3 inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border border-[#FFF1B8] bg-[linear-gradient(180deg,#FFE9A8_0%,#EBC25A_52%,#D09A33_100%)] px-6 py-3 font-sans text-base font-bold text-[#4A0E1B] transition group-hover:brightness-110 group-active:scale-[0.97] sm:px-8 sm:text-lg">
             <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" aria-hidden="true">
               <path d="M12 2C16 7.5 18 11 18 14.5A6 6 0 0 1 6 14.5C6 11 8 7.5 12 2Z" fill="#C2410C" />
               <path d="M12 9.5C13.8 12 14.8 13.6 14.8 15.4A2.8 2.8 0 0 1 9.2 15.4C9.2 13.6 10.2 12 12 9.5Z" fill="#FFE08A" />

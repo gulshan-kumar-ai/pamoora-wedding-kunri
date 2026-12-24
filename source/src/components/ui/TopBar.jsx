@@ -94,7 +94,7 @@ export default function TopBar({ onQuickDetails, onReplay }) {
     <motion.div
       data-topbar
       dir="ltr"
-      className="fixed right-[max(0.55rem,env(safe-area-inset-right))] top-[max(0.55rem,env(safe-area-inset-top))] z-50 flex items-center gap-1.5 sm:right-[max(1.25rem,env(safe-area-inset-right))] sm:top-[max(1.1rem,env(safe-area-inset-top))] sm:gap-2"
+      className="fixed right-[max(0.55rem,env(safe-area-inset-right))] top-[max(0.55rem,env(safe-area-inset-top))] z-50 flex items-center gap-1.5 max-[339px]:gap-0 sm:right-[max(1.25rem,env(safe-area-inset-right))] sm:top-[max(1.1rem,env(safe-area-inset-top))] sm:gap-2"
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}

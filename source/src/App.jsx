@@ -7,7 +7,7 @@ import TopBar from './components/ui/TopBar';
 import QuickNav from './components/ui/QuickNav';
 import QuickDetailsModal from './components/ui/QuickDetailsModal';
 import OpeningGate from './components/intro/OpeningGate';
-import { jumpToY, scrollToSection, useSmoothScroll } from './hooks/useSmoothScroll';
+import { jumpToY, landOnSection, scrollToSection, useSmoothScroll } from './hooks/useSmoothScroll';
 import { usePauseOffscreen } from './hooks/usePauseOffscreen';
 import { useScrollingFlag } from './hooks/useScrollingFlag';
 import { wedding } from './config/wedding';
@@ -168,7 +168,7 @@ function AppContent() {
     if (boot.showGate) return;
     const target = pendingHash.current;
     pendingHash.current = null;
-    if (target) scrollToSection(target, { immediate: true });
+    if (target) landOnSection(target);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -195,7 +195,7 @@ function AppContent() {
     pendingHash.current = null;
     if (target) {
       flushSync(() => setBuilt(LATER_PARTS)); // the section must be there to jump to it
-      scrollToSection(target, { immediate: true });
+      landOnSection(target);
     } else jumpToY(0);
     // The page wakes behind the doors (the hero's title rises) without holding up the doors' first frames
     startTransition(() => setOpened(true));

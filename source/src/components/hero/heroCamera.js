@@ -116,10 +116,10 @@ export function createCamera(W, H, L = H) {
 
   // Opening view: the whole courtyard along the foot of the screen, below the names
   const start = Math.max(
-    H * read(aspect, [0.5, 0.75, 1, 1.6], [0.00038, 0.00042, 0.0004, 0.00049]),
+    H * read(aspect, [0.5, 0.75, 1, 1.6], [0.00042, 0.00047, 0.00046, 0.00056]),
     W / (upright ? CORE.width - 10 : WORLD_WIDTH - 10),
   );
-  const stairsY = H * read(aspect, [0.5, 0.75, 1, 1.6, 2.2], [0.8, 0.84, 0.88, 0.905, 0.95]);
+  const stairsY = H * read(aspect, [0.5, 0.75, 1, 1.6, 2.2], [0.79, 0.83, 0.87, 0.9, 0.945]);
   const doorStart = stairsY - (STAIRS_FOOT - DOOR) * start;
   const [gone, doorGone] = beyondPorch(W, H, L);
 

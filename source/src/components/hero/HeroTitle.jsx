@@ -29,10 +29,11 @@ function CoupleName({ title, name }) {
   );
 }
 
-/** Graceful antique-gold calligraphic ampersand framed by a tiny diamond above and below. */
+/** Graceful antique-gold calligraphic ampersand framed by a tiny diamond above and below. It stands beside all
+ *  three rows, so its height never pushes the names away from "weds". */
 function CentralAmpersand() {
   return (
-    <span aria-hidden="true" className="col-start-2 row-start-2 flex flex-col items-center justify-center px-[0.04em] [@media(min-width:640px)_and_(min-height:501px)]:px-[0.35em]">
+    <span aria-hidden="true" className="col-start-2 row-span-3 row-start-1 flex flex-col self-center items-center justify-center px-[0.04em] [@media(min-width:640px)_and_(min-height:501px)]:px-[0.35em]">
       <span className="mb-[0.1em] h-[0.2em] w-[0.2em] rotate-45 bg-[#BD8B24]" />
       <span className="font-display text-[1.42em] font-medium italic leading-none text-[#BD8B24] [@media(min-width:640px)_and_(min-height:501px)]:text-[1.55em]">&amp;</span>
       <span className="mt-[0.1em] h-[0.2em] w-[0.2em] rotate-45 bg-[#BD8B24]" />
@@ -116,14 +117,14 @@ export default function HeroTitle({ wedding, style }) {
               <CoupleName title={second.groomTitle} name={groomFull(second)} />
             </span>
 
-            {/* Row 2: Both "weds" labels hug closely between groom & bride */}
+            {/* Row 2: Both "weds" labels sit closely between groom & bride */}
             <span
               dir={rtl ? 'rtl' : 'ltr'}
               lang={language}
-              className={`col-start-1 row-start-2 -my-[0.06em] self-center justify-self-center text-[#783E10] ${
+              className={`col-start-1 row-start-2 my-[0.2em] self-center rtl:-my-[0.04em] justify-self-center text-[#783E10] ${
                 rtl
                   ? 'font-display text-[0.9em] font-medium leading-normal'
-                  : 'font-display text-[length:max(0.66em,0.72rem)] font-medium italic leading-none'
+                  : 'font-display text-[length:max(0.72em,0.76rem)] font-medium italic leading-none'
               }`}
             >
               {t('weds')}
@@ -132,10 +133,10 @@ export default function HeroTitle({ wedding, style }) {
             <span
               dir={rtl ? 'rtl' : 'ltr'}
               lang={language}
-              className={`col-start-3 row-start-2 -my-[0.06em] self-center justify-self-center text-[#783E10] ${
+              className={`col-start-3 row-start-2 my-[0.2em] self-center rtl:-my-[0.04em] justify-self-center text-[#783E10] ${
                 rtl
                   ? 'font-display text-[0.9em] font-medium leading-normal'
-                  : 'font-display text-[length:max(0.66em,0.72rem)] font-medium italic leading-none'
+                  : 'font-display text-[length:max(0.72em,0.76rem)] font-medium italic leading-none'
               }`}
             >
               {t('weds')}

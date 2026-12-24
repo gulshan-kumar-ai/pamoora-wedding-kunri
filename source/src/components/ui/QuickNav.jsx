@@ -27,7 +27,7 @@ function useReplied() {
   return replied;
 }
 
-/** Which section is under the reading line, whether we are past the hero, and whether at the very end. */
+/** Which section is under the reading line, whether we are past the hero, and whether the dock should step away. */
 function useScrollState() {
   const [state, setState] = useState({ past: false, active: null, end: false });
   useEffect(() => {
@@ -50,7 +50,10 @@ function useScrollState() {
       const root = document.documentElement;
       const finale = document.getElementById('finale-heading')?.closest('section');
       const finaleReached = !!finale && finale.getBoundingClientRect().top < window.innerHeight * 0.9;
-      const end = finaleReached || root.scrollHeight - (window.scrollY + window.innerHeight) < window.innerHeight * 0.25;
+      // So does it over the open reply form, whose Send buttons it would cover
+      const form = document.getElementById('rsvp-form-panel')?.getBoundingClientRect();
+      const replying = !!form?.height && form.top < window.innerHeight * 0.55 && form.bottom > window.innerHeight * 0.75;
+      const end = replying || finaleReached || root.scrollHeight - (window.scrollY + window.innerHeight) < window.innerHeight * 0.25;
       setState((s) => (s.past === past && s.active === active && s.end === end ? s : { past, active, end }));
     };
     const onScroll = () => {

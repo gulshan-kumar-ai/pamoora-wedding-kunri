@@ -34,7 +34,7 @@ deployed. Pages usually updates within a minute of the push.
 The two wedding lines under the names ("Grouve & Payal — 19 January 2027 · Mithi") are made from
 `couples` and each couple's Vivah (the event with `phere: true`) and its venue, so they follow any
 change of date or place; `startLine` ("Celebrations begin 16 January · Kunri, Sindh") is the line
-above them. The page description and link preview text are built from the same values.
+above them. The link preview has its own words (`linkPreview`, see Sharing on WhatsApp).
 
 ## Languages
 
@@ -139,11 +139,16 @@ over through an AudioContext unlocked in the same tap.
    from `events`): a single `pamoora-wedding.ics` with every ceremony (Apple Calendar, Outlook, Samsung
    and most phones), plus a Google Calendar link per ceremony (Google Calendar adds one event per link).
 8. **Venues & Directions** (`components/venues`): tabbed locations with Google Maps embed and directions.
-9. **Things to Know** (`components/guide`): who to contact.
+9. **Guest Assistance** (`components/guide`): who to contact.
 10. **Confirm Your Presence** (`components/rsvp`): RSVP on a royal scroll, sent on WhatsApp (or to a
    Google Sheet), with a festive confirmation.
 11. **Grand finale** (`components/finale`): lit pavilion over a lotus pond at dusk, floating diyas,
    elephants, a live countdown to `finale.countdownTo` and the family blessing.
+
+**Ending times.** Each event's `end` is `null` until the family confirms it. The page then shows the start
+only, and the calendar entry lasts one hour with a note that the end time will be confirmed
+(`PLACEHOLDER_MINUTES` in `events/calendar.js`). Write the real `end` and both follow. All entries use
+Pakistan time (Asia/Karachi), wherever the guest is.
 
 **Ceremonies whose details are not final** (`events` in `wedding.js`): leave `start`/`end` as `null` and
 give the `date` instead. The card then says "Time to be announced" and the calendars get an all-day,
@@ -264,13 +269,11 @@ until the guest has replied on that device.
 1. `siteUrl` in `wedding.js` is the address where the card is published
    (`https://gulshan-kumar-ai.github.io/pamoora-wedding-kunri`). WhatsApp only shows the thumbnail when the image URL
    is absolute, so keep it up to date if the card moves (a `VITE_SITE_URL` variable overrides it).
-2. After changing names or dates, run `npm run og` to regenerate `public/og-image.jpg` (the
-   1200 × 630 preview) from the hero scene, copy it to the repository root, then publish (below).
-3. The page title, description and preview tags are generated from `src/config/wedding.js` at build
-   time, so they always match the invitation.
-
-WhatsApp caches previews per URL; if an old preview sticks, share the link with a harmless query
-string such as `?v=2`.
+2. The title, description and picture under the link are `linkPreview` in `wedding.js`; they are written
+   into the page at build time, before any script. The picture is `public/pamoora-wedding-preview.jpg`
+   (1200 × 630 JPEG, under 250 KB).
+3. WhatsApp keeps a copy of the picture for weeks. To change it, save the new one under a new name and
+   write that name in `linkPreview.image`. `share-card.jpg` stays online for links already sent.
 
 ## Mobile & performance notes
 

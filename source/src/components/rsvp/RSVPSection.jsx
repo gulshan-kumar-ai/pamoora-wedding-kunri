@@ -120,11 +120,11 @@ const WhatsAppIcon = () => (
 const WA_BUTTON = `inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full ${WHATSAPP_GREEN} px-6 py-3 font-sans text-[15px] font-semibold text-white shadow-md transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory`;
 
 /** One WhatsApp link per person who takes replies, each opening their chat with the reply written out. */
-const WhatsAppLinks = ({ contacts, text, onClick }) =>
+const WhatsAppLinks = ({ contacts, text, onClick, className = '' }) =>
   contacts.map((c) => (
-    <a key={c.name} href={whatsAppLink(c.whatsapp, text)} target="_blank" rel="noopener noreferrer" onClick={onClick} className={WA_BUTTON}>
+    <a key={c.name} href={whatsAppLink(c.whatsapp, text)} target="_blank" rel="noopener noreferrer" onClick={onClick} className={`${WA_BUTTON} ${className}`}>
       <WhatsAppIcon />
-      <bdi>{c.name}</bdi>
+      <bdi className="whitespace-nowrap">{c.name}</bdi>
     </a>
   ));
 
@@ -179,22 +179,23 @@ function Confirmation({ values, delivered, justSent, popupBlocked, contacts, waT
       <p className="mt-4 max-w-md font-display text-xl leading-relaxed text-charcoal">{yes ? t('acceptBody') : t('declineBody')}</p>
 
       {delivered === 'whatsapp' ? (
-        <div className="mt-6 w-full max-w-md rounded-2xl border border-[#1F7A4D]/30 bg-[#1F7A4D]/10 px-5 py-4 text-start">
+        <div className="mt-6 w-full max-w-md rounded-2xl border border-[#1F7A4D]/30 bg-[#1F7A4D]/10 px-4 py-4 sm:px-5 text-start">
           {justSent ? (
             <>
               <p className="font-display text-xl font-semibold text-[#1F7A4D]">{t('waStepTitle')}</p>
               {!popupBlocked && <p className="mt-1 font-sans text-[15px] leading-relaxed text-charcoal">{familyNumber ? t('waStepFamily') : t('waStepChoose')}</p>}
+              {contacts.length > 1 && <p className="mt-1 font-sans text-[15px] font-semibold leading-relaxed text-charcoal">{t('waOneOnly')}</p>}
             </>
           ) : (
             <p className="font-sans text-[15px] leading-relaxed text-charcoal">{t('waSent')}</p>
           )}
           <p className="mt-3 font-sans text-sm font-semibold text-charcoal">{popupBlocked ? t('submitWa') : t('openWaAgain')}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <WhatsAppLinks contacts={contacts} text={waText} />
+          <div className="mt-2 grid gap-2 min-[360px]:grid-cols-2">
+            <WhatsAppLinks contacts={contacts} text={waText} className="!px-2.5" />
             <button
               type="button"
               onClick={copyMessage}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-gold/70 bg-ivory px-4 py-2.5 font-sans text-[13px] font-semibold text-crimson transition hover:bg-gold-pale"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 min-[360px]:col-span-2 rounded-full border border-gold/70 bg-ivory px-4 py-2.5 font-sans text-[13px] font-semibold text-crimson transition hover:bg-gold-pale"
             >
               {copiedMsg ? t('rsvpMessageCopied') : t('copyRsvpMessage')}
             </button>
@@ -366,14 +367,14 @@ export default function RSVPSection({ wedding, guest }) {
   const submitLabel = status === 'sending' ? t('sending') : yes || !values.attending ? t('submit') : t('submitDecline');
 
   return (
-    <section id="rsvp" className="relative scroll-mt-20 overflow-hidden bg-ivory px-4 py-12 sm:px-8 sm:py-16" aria-labelledby="rsvp-heading">
+    <section id="rsvp" className="relative scroll-mt-20 overflow-hidden bg-ivory px-4 py-9 sm:px-8 sm:py-12" aria-labelledby="rsvp-heading">
       <div className="relative mx-auto max-w-6xl">
-        <SectionHeading id="rsvp-heading" eyebrow={t('rsvpEyebrow')} title={t('rsvpTitle')} intro={rsvp.deadline} />
+        <SectionHeading id="rsvp-heading" eyebrow={t('rsvpEyebrow')} title={t('rsvpTitle')} />
 
-        <div className="mx-auto mt-5 flex max-w-xl flex-col items-center gap-5 text-center">
+        <div className="mx-auto mt-4 flex max-w-xl flex-col items-center gap-4 text-center">
           {status !== 'done' && (
-            <p className="font-display text-xl italic leading-relaxed text-charcoal sm:text-[1.4rem]">
-              {t('rsvpIntro', { g1: couples[0].groom, g2: couples[1].groom })}
+            <p className="text-balance font-display text-xl font-medium leading-relaxed text-charcoal sm:text-[1.4rem]">
+              {t('rsvpIntro')}
             </p>
           )}
           {undelivered && (
@@ -401,7 +402,7 @@ export default function RSVPSection({ wedding, guest }) {
 
         <div id="rsvp-form-panel" hidden={!open} className="-mx-4 scroll-mt-20 px-4 sm:-mx-6 sm:px-6">
         {open && <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
-        <RoyalScroll className="mt-8 sm:mt-10">
+        <RoyalScroll className="mt-6 sm:mt-8">
           <AnimatePresence mode="wait" initial={false}>
             {status === 'done' ? (
               <Confirmation
@@ -450,7 +451,7 @@ export default function RSVPSection({ wedding, guest }) {
 
                 {/* The rest is for guests who are coming */}
                 {yes && (
-                  <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="space-y-7">
+                  <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
                     <fieldset aria-describedby={describedBy('weddings')}>
                       <legend className={labelCls}>{t('weddingsQ')}</legend>
                       <div id={`${uid}-weddings`} tabIndex={-1} className="mt-2.5 grid gap-2.5 focus:outline-none">
@@ -468,7 +469,7 @@ export default function RSVPSection({ wedding, guest }) {
                       <FieldError id={`${uid}-weddings-error`}>{errors.weddings}</FieldError>
                     </fieldset>
 
-                    <div className="grid gap-7 sm:grid-cols-2">
+                    <div className="grid gap-5 sm:grid-cols-2">
                       <div>
                         <span id={`${uid}-guests-label`} className={labelCls}>
                           {t('guests')}
@@ -533,7 +534,7 @@ export default function RSVPSection({ wedding, guest }) {
                   </label>
                   <textarea
                     id={`${uid}-note`}
-                    rows={4}
+                    rows={3}
                     dir="auto"
                     data-lenis-prevent
                     className={`${inputCls} resize-y`}
@@ -562,16 +563,24 @@ export default function RSVPSection({ wedding, guest }) {
                   </div>
                 )}
 
-                <div className="flex flex-col items-center gap-3 pt-2">
-                  {!rsvp.endpoint && <p className="text-center font-display text-xl font-semibold text-crimson">{t('submitWa')}</p>}
-                  <div className="flex flex-wrap items-center justify-center gap-3">
-                    {!rsvp.endpoint &&
-                      contacts.map((c, i) => (
-                        <button key={c.name} type="submit" value={i} className={WA_BUTTON} aria-label={`${t('submitWa')}: ${c.name}`}>
-                          <WhatsAppIcon />
-                          <bdi>{c.name}</bdi>
-                        </button>
-                      ))}
+                <div className="flex flex-col items-center gap-3 pt-1">
+                  {!rsvp.endpoint && (
+                    <div className="text-center">
+                      <p className="font-display text-[1.35rem] font-semibold leading-snug text-crimson">{t('submitWa')}</p>
+                      {contacts.length > 1 && <p className="mt-1 text-balance font-sans text-[15px] font-semibold leading-relaxed text-charcoal">{t('waOneOnly')}</p>}
+                    </div>
+                  )}
+                  <div className="flex w-full flex-wrap items-center justify-center gap-3">
+                    {!rsvp.endpoint && (
+                      <div className="grid w-full max-w-md gap-2.5 min-[360px]:grid-cols-2">
+                        {contacts.map((c, i) => (
+                          <button key={c.name} type="submit" value={i} className={`${WA_BUTTON} !px-3`} aria-label={`${t('submitWa')}: ${c.name}`}>
+                            <WhatsAppIcon />
+                            <bdi className="whitespace-nowrap">{c.name}</bdi>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     {rsvp.endpoint && <button
                       type="submit"
                       disabled={status === 'sending'}

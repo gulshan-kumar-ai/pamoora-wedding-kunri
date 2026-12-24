@@ -2,6 +2,9 @@ import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 import { weddingDays, dayAndTown } from '../../config/weddingDays';
+import AddToCalendar from '../events/AddToCalendar';
+import { formatDay, formatTime } from '../events/calendar';
+import { toCalendarEvent } from '../events/calendarEvent';
 import { brideFormal, groomFormal } from './names';
 
 const isRealNumber = (phone = '') => !/x/i.test(phone) && phone.replace(/\D/g, '').length >= 10;
@@ -56,6 +59,44 @@ function PartTitle({ children }) {
   );
 }
 
+/** The main event for all guests (`featured` in the config), first of all: what, when, where, and the two things to do. */
+function MainEvent({ event, venue, wedding }) {
+  const { t, language } = useLanguage();
+  const { timeZone } = wedding;
+  const dir = venue && directionsFor(venue);
+  const calEvent = toCalendarEvent(event, venue, { t, language, timeZone, confirmed: !!wedding.timingsConfirmed });
+  return (
+    <section
+      aria-labelledby="quick-main-event"
+      className="rounded-[1.4rem] bg-[linear-gradient(135deg,#F6E6A6,#C9A24B_30%,#FBF0C4_52%,#B8913A_76%,#EED79A)] p-[3px] shadow-[0_18px_34px_-18px_rgba(110,40,15,0.6)]"
+    >
+      <div className="rounded-[1.25rem] bg-[radial-gradient(90%_130%_at_50%_0%,#FFFDF4_0%,#FBEFCB_60%,#F3DDA2_100%)] px-4 py-4 text-center sm:px-6 sm:py-5">
+        <p className="inline-block rounded-full bg-[linear-gradient(180deg,#B3253D,#8A1A2C)] px-3.5 py-1 font-sans text-[13px] font-semibold text-white">{t('mainEvent')}</p>
+        <h3 id="quick-main-event" className="nastaliq mt-1.5 font-display text-[2rem] font-bold leading-[1.1] text-crimson sm:text-[2.4rem]">
+          {event.title}
+        </h3>
+        <p className="mt-1 font-sans text-[16.5px] font-semibold leading-snug text-charcoal">{formatDay(event.start, timeZone, language)}</p>
+        <p className="font-sans text-[16.5px] font-semibold leading-snug text-charcoal">{formatTime(event.start, timeZone, language)}</p>
+        {venue && (
+          <p className="mt-1.5 font-sans text-[15px] leading-snug text-charcoal">
+            <span className="block font-display text-[1.3rem] font-semibold leading-tight text-crimson">{venue.name}</span>
+            {t('placeKunri')}
+          </p>
+        )}
+        <div className="mx-auto mt-3.5 flex max-w-md flex-wrap gap-2.5">
+          {dir && (
+            <a href={dir} target="_blank" rel="noopener noreferrer" aria-label={`${t('directions')}: ${venue.name}`} className={`${PILL} ${RED} flex-1`}>
+              <Icon name="route" />
+              {t('directions')}
+            </a>
+          )}
+          <AddToCalendar event={calEvent} calendarName={wedding.subtitle} className={`${PILL} flex-1 border border-crimson/60 bg-white/80 text-crimson`} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /**
  * Compact, high-readability overlay/bottom-sheet with all essential wedding details
  * for elderly guests and quick-reference visitors.
@@ -66,6 +107,7 @@ export default function QuickDetailsModal({ open, onClose, wedding, onGoRsvp, on
   const [c1, c2] = wedding.couples;
   const confirmedVenues = wedding.venues.filter((v) => v.name).sort((a, b) => venueRank(a) - venueRank(b));
   const coordinators = wedding.guide?.hospitality?.coordinators?.filter((c) => isRealNumber(c.phone)) ?? [];
+  const mainEvent = wedding.events.find((e) => e.featured && e.start);
   const closeBtnRef = useRef(null);
   const prevFocusRef = useRef(null);
 
@@ -128,7 +170,9 @@ export default function QuickDetailsModal({ open, onClose, wedding, onGoRsvp, on
               </div>
             </div>
 
-            <div data-lenis-prevent className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-5 sm:px-7 sm:py-6">
+            <div data-lenis-prevent className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-7 sm:py-5">
+              {mainEvent && <MainEvent event={mainEvent} venue={wedding.venues.find((v) => v.id === mainEvent.venueId)} wedding={wedding} />}
+
               {/* Couples & wedding dates */}
               <section>
                 <PartTitle>{t('quickCouples')}</PartTitle>
