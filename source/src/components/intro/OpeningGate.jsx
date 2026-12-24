@@ -100,13 +100,15 @@ const Door = memo(function Door({ side, swing }) {
         ...(swing && { transform: `rotateY(${left ? -108 : 108}deg)`, transition: `transform ${DOOR_SECONDS}s ${EASE_CSS}` }),
       }}
     >
-      <span className={`absolute inset-y-0 w-[2px] bg-gradient-to-b from-gold-dark via-gold-light to-gold-dark opacity-80 ${left ? 'right-0' : 'left-0'}`} />
-      <div className={`gate-arch-panel absolute top-[8%] h-[57%] w-[72%] ${place} rounded-t-[999px]`}>
+      <span
+        className={`absolute inset-y-0 w-[1.5px] bg-gradient-to-b from-transparent via-gold/45 to-transparent ${left ? 'right-0' : 'left-0'}`}
+      />
+      <div className={`gate-arch-panel absolute top-[7%] h-[58%] w-[72%] ${place} rounded-t-[999px]`}>
         <div className="gate-arch-line absolute inset-[6px] rounded-t-[999px] sm:inset-[9px]" />
         <ArchFinial className="absolute -top-[21px] left-1/2 w-7 -translate-x-1/2 drop-shadow-[0_2px_2px_rgba(0,0,0,0.4)] sm:-top-[25px] sm:w-9" />
       </div>
-      <div className={`gate-arch-panel absolute bottom-[6%] h-[22%] w-[72%] ${place} rounded-[6px]`}>
-        <div className="gate-arch-line absolute inset-[6px] rounded-[3px] sm:inset-[9px]" />
+      <div className={`gate-lower-panel absolute bottom-[6%] h-[21%] w-[72%] ${place} rounded-[10px]`}>
+        <div className="gate-arch-line absolute inset-[6px] rounded-[6px] sm:inset-[9px]" />
       </div>
       <div className={`absolute top-[66%] flex flex-col items-center drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)] ${left ? 'right-[4%]' : 'left-[4%]'}`}>
         <span className="h-2 w-2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#F6E6A6,#B8922C_60%,#7A5C12)]" />
@@ -179,7 +181,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
     () => ({
       light: <GateLight />,
       strings: <HangingStrings animate={!reduce} />,
-      toran: <Toran className="h-full w-full" shadow="drop-shadow-[0_8px_9px_rgba(10,0,4,0.55)]" animate={false} />,
+      toran: <Toran variant="gate" className="h-full w-full" shadow="drop-shadow-[0_6px_8px_rgba(10,0,4,0.48)]" animate={false} />,
       motes: <GateMotes />,
     }),
     [reduce],
@@ -377,21 +379,21 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
 
       <div
         data-gate-card=""
-        className="absolute inset-0 z-20 flex flex-col overflow-y-auto overflow-x-hidden overscroll-contain px-3 pb-[max(2svh,env(safe-area-inset-bottom))] pt-[clamp(56px,9.5svh,130px)] text-center short:px-6 short:pt-3"
+        className="absolute inset-0 z-20 flex flex-col overflow-y-auto overflow-x-hidden overscroll-contain px-3 pb-[max(2svh,env(safe-area-inset-bottom))] pt-[clamp(48px,8svh,108px)] text-center short:px-6 short:pt-3"
         style={phase === 'enter' ? { opacity: 0, transform: 'scale(1.03)', pointerEvents: 'none', transition: 'opacity 0.45s ease, transform 0.55s ease' } : undefined}
       >
-        <div className="m-auto grid w-full max-w-[min(22rem,calc(100vw-1.5rem))] justify-items-center sm:max-w-md lg:max-w-xl short:!max-w-[min(48rem,calc(100vw-2rem))] short:grid-cols-[minmax(0,1fr)_14rem] short:items-center short:gap-x-6">
+        <div className="m-auto grid w-full max-w-[min(90vw,25rem)] justify-items-center sm:max-w-[33rem] lg:max-w-[38rem] short:!max-w-[min(50rem,calc(100vw-2rem))] short:grid-cols-[minmax(0,1fr)_14.5rem] short:items-center short:gap-x-6">
           <div className="short:col-start-2 short:row-start-1 short:self-end">
             <div className="gate-controls-in" style={{ '--d': '0.5s' }}>
               <LanguageSwitcher tone="dark" />
             </div>
           </div>
 
-          <div className="mt-[1.5svh] w-full short:col-start-1 short:row-span-2 short:row-start-1 short:mt-0">
+          <div className="mt-[1.8svh] w-full short:col-start-1 short:row-span-2 short:row-start-1 short:mt-0">
             <div className="gate-depth" style={{ '--depth': 12 }}>
               <div className="gate-stage relative">
                 <div className="gate-invite relative">
-                  <div className="gate-card relative flex w-full flex-col items-center rounded-[1.25rem] px-5 py-[clamp(1.2rem,3.1svh,2.5rem)] sm:px-12 lg:px-16 short:!px-6 short:py-3.5 [@media(max-height:600px)]:py-3.5">
+                  <div className="gate-card relative flex min-h-[clamp(15.5rem,35svh,21rem)] w-full flex-col items-center justify-center rounded-[1.25rem] px-5 py-[clamp(1.1rem,2.8svh,2.2rem)] sm:min-h-[clamp(18.5rem,39svh,23.5rem)] sm:px-12 lg:px-16 short:!min-h-[14rem] short:!px-6 short:py-3.5 [@media(max-height:600px)]:py-3.5">
                     {card}
                   </div>
                   <Cover side="left" />
@@ -412,13 +414,13 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
                       }
                     }}
                     className="gate-band-layer gate-band-trigger absolute inset-0 flex cursor-pointer items-center rounded-[1.25rem] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light"
-                    style={{ '--seal': 'clamp(3.9rem,10svh,5.5rem)' }}
+                    style={{ '--seal': 'clamp(4.3rem,10.8svh,5.9rem)' }}
                   >
                     <span aria-hidden="true" className="gate-glint gate-glint-cover" />
                     <div className="relative flex w-full flex-col items-center">
-                      <GateSeal className="gate-seal relative z-10 -mb-[calc(var(--seal)*0.5)] h-[var(--seal)] w-[var(--seal)] drop-shadow-[0_5px_5px_rgba(20,0,6,0.55)]" />
-                      <div className="gate-band w-full px-4 pb-[clamp(1.05rem,2.3svh,1.4rem)] pt-[calc(var(--seal)*0.5+0.5rem)] sm:px-6">
-                        <p className="flex items-center justify-center gap-1.5 whitespace-nowrap font-caps text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-[#7a5814] rtl:font-display rtl:text-[1.05rem] rtl:font-semibold rtl:tracking-normal min-[360px]:gap-2 min-[360px]:text-[0.72rem] min-[360px]:tracking-[0.24em] sm:gap-2.5 sm:text-[0.8rem] sm:tracking-[0.28em]">
+                      <GateSeal className="gate-seal relative z-10 -mb-[calc(var(--seal)*0.48)] h-[var(--seal)] w-[var(--seal)] drop-shadow-[0_7px_9px_rgba(16,0,5,0.62)]" />
+                      <div className="gate-band w-full px-4 pb-[clamp(1.05rem,2.2svh,1.45rem)] pt-[calc(var(--seal)*0.48+0.5rem)] sm:px-8">
+                        <p className="flex items-center justify-center gap-1.5 whitespace-nowrap font-caps text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-[#7a5814] rtl:font-display rtl:text-[1.05rem] rtl:font-semibold rtl:tracking-normal min-[360px]:gap-2 min-[360px]:text-[0.72rem] min-[360px]:tracking-[0.24em] sm:gap-2.5 sm:text-[0.8rem] sm:tracking-[0.28em]">
                           <span aria-hidden="true" className="flex items-center gap-1.5">
                             <span className="h-px w-4 bg-gradient-to-r from-transparent to-[#a9842e] min-[360px]:w-6 sm:w-10" />
                             <span className="h-1.5 w-1.5 rotate-45 bg-[#b08a32]" />
@@ -430,18 +432,23 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
                           </span>
                         </p>
                         {!hasGuest && wedding.gateFamily && (
-                          <p data-gate-family="" className="mt-0.5 font-display text-[clamp(1.05rem,2.5svh,1.4rem)] font-semibold italic leading-snug text-[#5c1222]">
+                          <p data-gate-family="" className="mt-1 font-display text-[clamp(1.25rem,3svh,1.7rem)] font-semibold italic leading-snug text-[#541020]">
                             {wedding.gateFamily}
                           </p>
                         )}
                         {guest && (
                           <div data-gate-guest="" className="contents">
-                            <p className="nastaliq mt-1 font-display text-[clamp(0.95rem,2.2svh,1.18rem)] italic leading-snug text-[#7a2232]">
+                            <p className="nastaliq mt-1 font-display text-[clamp(0.95rem,2.2svh,1.15rem)] italic leading-snug text-[#7a2232]">
                               {t('gateDear')}
                             </p>
-                            <p className="mx-auto max-w-[min(24ch,100%)] break-words font-display text-[clamp(1.18rem,min(5.4vw,3.3svh),1.95rem)] font-semibold leading-[1.15] text-[#4a0c1a] [text-wrap:balance]">
+                            <p className="mx-auto max-w-[min(24ch,100%)] break-words font-display text-[clamp(1.22rem,min(5.4vw,3.3svh),1.95rem)] font-semibold leading-[1.15] text-[#460a18] [text-wrap:balance]">
                               <bdi data-guest-name="">{guest.to}</bdi>
                             </p>
+                            {wedding.gateFamily && (
+                              <p className="mt-1 font-display text-[clamp(0.86rem,1.9svh,1rem)] font-medium italic leading-snug text-[#6e1c2b]/90">
+                                {t('gateFromFamily', { family: wedding.gateFamily })}
+                              </p>
+                            )}
                           </div>
                         )}
                       </div>
@@ -452,7 +459,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
             </div>
           </div>
 
-          {/* Primary Open Invitation + Open Without Music + Quick Details; Skip Intro during reveal */}
+          {/* Primary Open Invitation + one balanced secondary row (Open Without Music | Quick Details) */}
           <div className="grid short:col-start-2 short:row-start-2 short:self-start">
             <div className="gate-controls [grid-area:1/1]">
               <div className="gate-controls-in flex min-w-0 flex-col items-center" style={{ '--d': '0.8s' }}>
@@ -461,24 +468,29 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
                   type="button"
                   data-gate-action="open"
                   onClick={() => open(true)}
-                  className="group relative mt-[2.2svh] inline-flex min-h-[3rem] items-center gap-3 rounded-full [@media(max-height:600px)]:mt-2 bg-ivory px-7 py-[clamp(0.75rem,2svh,1rem)] font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-crimson shadow-[0_0_0_3px_rgba(212,175,55,0.75),0_14px_34px_rgba(0,0,0,0.45)] transition hover:bg-gold-pale focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light rtl:tracking-normal sm:px-9 sm:text-sm short:mt-3 short:!px-6 short:!text-xs"
+                  className="group relative mt-[2.4svh] inline-flex min-h-[3.1rem] items-center justify-center rounded-full border border-[#C9A24B] bg-[#FBF3E2] px-8 py-[clamp(0.75rem,2svh,1rem)] font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-[#5C1222] [box-shadow:inset_0_0_0_3px_#fbf3e2,inset_0_0_0_4px_rgba(184,144,47,0.48),0_12px_28px_rgba(10,0,4,0.46)] transition hover:bg-[#F5E7C6] active:scale-[0.98] focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light rtl:tracking-normal sm:px-10 sm:text-sm [@media(max-height:600px)]:mt-2 short:mt-3 short:!px-6 short:!text-xs"
                 >
                   <span aria-hidden="true" className="gate-glint gate-glint-button" />
                   <span className="relative rtl:font-display rtl:text-[17px]">{t('gateOpen')}</span>
                 </button>
-                <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 font-sans text-[13px] text-ivory/85">
+                <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 font-sans text-[12.5px] text-ivory/90 sm:gap-x-3.5 sm:text-[13.5px]">
                   <button
                     type="button"
                     data-music-toggle=""
                     data-gate-action="silent"
                     onClick={() => open(false)}
-                    className="min-h-[44px] px-2 underline decoration-gold/60 underline-offset-4 hover:text-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap px-1.5 transition hover:text-gold-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light"
                   >
-                    {t('gateSilent')}
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-gold-light/85" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M9 18V5l10-2v10" />
+                      <circle cx="6.5" cy="18" r="2.5" />
+                      <path d="M3 3l18 18" />
+                    </svg>
+                    <span>{t('gateSilent')}</span>
                   </button>
                   {onQuickDetails && (
                     <>
-                      <span aria-hidden="true" className="text-gold/70">·</span>
+                      <span aria-hidden="true" className="h-3.5 w-px bg-gold/45" />
                       <button
                         type="button"
                         data-music-toggle=""
@@ -486,9 +498,13 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
                           e.stopPropagation();
                           onQuickDetails();
                         }}
-                        className="min-h-[44px] px-2 font-medium text-gold-pale underline decoration-gold/60 underline-offset-4 hover:text-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap px-1.5 font-medium text-gold-pale transition hover:text-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light"
                       >
-                        {t('quickDetails')}
+                        <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-gold-light/85" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect x="3" y="5" width="18" height="16" rx="2" />
+                          <path d="M16 3v4M8 3v4M3 10h18" />
+                        </svg>
+                        <span>{t('quickDetails')}</span>
                       </button>
                     </>
                   )}

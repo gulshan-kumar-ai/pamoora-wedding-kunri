@@ -11,19 +11,19 @@ const rnd = seeded(83);
 /* The strings at each side, from the outer edge in. Each has its own length, sway and timing, so no two
    swing together; the inner ones show only where there is room (sm: tablets, lg: laptops). */
 const SIDE = [
-  { at: '1.2%', flowers: 19, show: '' },
-  { at: '4.4%', flowers: 13, show: 'hidden sm:block' },
-  { at: '7.4%', flowers: 16, show: 'hidden lg:block' },
+  { at: '0.8%', flowers: 17, show: '' },
+  { at: '3.8%', flowers: 12, show: 'hidden sm:block' },
+  { at: '6.6%', flowers: 14, show: 'hidden lg:block' },
 ];
 const STRINGS = ['left', 'right'].flatMap((side) =>
   SIDE.map((s, i) => ({
     side,
     ...s,
     // the two sides are not mirror images: lengths and rhythm differ a little
-    flowers: s.flowers + (side === 'right' ? [-2, 3, -1][i] : 0),
-    dur: 8.4 + rnd() * 4.2,
+    flowers: s.flowers + (side === 'right' ? [-2, 2, -1][i] : 0),
+    dur: 9.2 + rnd() * 4.4,
     delay: -rnd() * 12,
-    amp: 0.45 + rnd() * 0.55,
+    amp: 0.32 + rnd() * 0.42,
     kinds: Array.from({ length: 24 }, () => ['orange', 'gold', 'saffron', 'orange'][Math.floor(rnd() * 4)]),
     turns: Array.from({ length: 24 }, () => rnd() * 360),
   })),
@@ -82,13 +82,13 @@ export function HangingStrings({ animate = true }) {
   );
 }
 
-/** Warm lamplight: a soft glow from above, a still halo behind the card, darker corners. */
+/** Warm lamplight: soft illumination behind the landscape envelope with richer vignette darkening at outer edges. */
 export function GateLight() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute inset-x-0 top-0 h-[70%] bg-[radial-gradient(ellipse_60%_70%_at_50%_0%,rgba(255,206,128,0.17),transparent_70%)]" />
+      <div className="absolute inset-x-0 top-0 h-[62%] bg-[radial-gradient(ellipse_54%_60%_at_50%_0%,rgba(255,210,138,0.14),transparent_72%)]" />
       <div className="gate-halo" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_75%_at_50%_48%,transparent_42%,rgba(14,2,6,0.58)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_78%_74%_at_50%_48%,transparent_36%,rgba(12,2,5,0.68)_100%)]" />
     </div>
   );
 }
@@ -116,33 +116,37 @@ const SEAL_EDGE = (() => {
 /** A crimson wax seal pressed with a gilded Om, holding the closed invitation's band. */
 export function GateSeal({ className = '' }) {
   const id = `seal-${useId().replace(/:/g, '')}`;
-  const om = { textAnchor: 'middle', dominantBaseline: 'central', fontFamily: "'Noto Serif Devanagari', 'Nirmala UI', serif", fontSize: 33, fontWeight: 600 };
+  const om = { textAnchor: 'middle', dominantBaseline: 'central', fontFamily: "'Noto Serif Devanagari', 'Nirmala UI', serif", fontSize: 34, fontWeight: 600 };
   return (
     <svg viewBox="-50 -50 100 100" className={className} aria-hidden="true">
       <defs>
-        <radialGradient id={`${id}-wax`} cx="0.36" cy="0.3" r="0.8">
-          <stop offset="0" stopColor="#C23A45" />
-          <stop offset="0.45" stopColor="#93192B" />
-          <stop offset="1" stopColor="#560918" />
+        <radialGradient id={`${id}-wax`} cx="0.34" cy="0.28" r="0.82">
+          <stop offset="0" stopColor="#C83D4B" />
+          <stop offset="0.45" stopColor="#8E1628" />
+          <stop offset="0.82" stopColor="#5D0B1A" />
+          <stop offset="1" stopColor="#460612" />
         </radialGradient>
-        <radialGradient id={`${id}-well`} cx="0.5" cy="0.62" r="0.6">
-          <stop offset="0" stopColor="#931B2C" />
-          <stop offset="1" stopColor="#6C0E1F" />
+        <radialGradient id={`${id}-well`} cx="0.5" cy="0.6" r="0.62">
+          <stop offset="0" stopColor="#9A1B2E" />
+          <stop offset="1" stopColor="#650B1C" />
         </radialGradient>
         <GoldGradient id={`${id}-gold`} />
       </defs>
-      <path d={SEAL_EDGE} fill={`url(#${id}-wax)`} />
-      {/* the pressed well: its raised rim lit above and shadowed below */}
-      <circle r="32" fill={`url(#${id}-well)`} />
-      <circle r="32" fill="none" stroke="#FFC2B4" strokeOpacity="0.3" strokeWidth="1.3" transform="translate(0 -1)" />
-      <circle r="32" fill="none" stroke="#2E040C" strokeOpacity="0.5" strokeWidth="1.5" transform="translate(0 1)" />
-      <circle r="26.5" fill="none" stroke={`url(#${id}-gold)`} strokeWidth="0.9" strokeDasharray="0.1 3.15" strokeLinecap="round" />
-      {/* the Om, raised and gilded */}
-      <text {...om} x="0.7" y="2.3" fill="#2E040C" fillOpacity="0.55">ॐ</text>
-      <text {...om} x="-0.4" y="0.4" fill="#FFF1C4" fillOpacity="0.5">ॐ</text>
+      <path d={SEAL_EDGE} fill={`url(#${id}-wax)`} stroke="#3B040E" strokeOpacity="0.65" strokeWidth="0.9" />
+      {/* subtle outer organic wax rim sheen */}
+      <circle r="37" fill="none" stroke="#F8B4AA" strokeOpacity="0.14" strokeWidth="1.2" transform="translate(-0.5 -0.8)" />
+      {/* the pressed well: raised rim lit above and shadowed below */}
+      <circle r="31.5" fill={`url(#${id}-well)`} />
+      <circle r="31.5" fill="none" stroke="#FFC6B8" strokeOpacity="0.34" strokeWidth="1.35" transform="translate(0 -1)" />
+      <circle r="31.5" fill="none" stroke="#280209" strokeOpacity="0.58" strokeWidth="1.6" transform="translate(0 1)" />
+      <circle r="27.5" fill="none" stroke={`url(#${id}-gold)`} strokeOpacity="0.5" strokeWidth="0.55" />
+      <circle r="25" fill="none" stroke={`url(#${id}-gold)`} strokeWidth="0.95" strokeDasharray="0.1 3.1" strokeLinecap="round" />
+      {/* embossed gilded Om */}
+      <text {...om} x="0.8" y="2.4" fill="#2A030A" fillOpacity="0.62">ॐ</text>
+      <text {...om} x="-0.4" y="0.4" fill="#FFF3CC" fillOpacity="0.58">ॐ</text>
       <text {...om} x="0" y="1" fill={`url(#${id}-gold)`}>ॐ</text>
-      {/* a soft gloss on the wax */}
-      <ellipse cx="-17" cy="-25" rx="13" ry="5" fill="#FFFFFF" opacity="0.13" transform="rotate(-32 -17 -25)" />
+      {/* gentle directional wax gloss */}
+      <ellipse cx="-16" cy="-24" rx="14" ry="5" fill="#FFFFFF" opacity="0.15" transform="rotate(-32 -16 -24)" />
     </svg>
   );
 }

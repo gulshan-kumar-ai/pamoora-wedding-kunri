@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useLanguage } from '../../i18n';
 import SectionHeading from '../ui/SectionHeading';
 import { mehrabPath } from '../layout/mehrab';
@@ -29,9 +29,6 @@ const BADGE_W = 54;
 const BADGE_H = 88;
 const BADGE_OUTER = mehrabPath(BADGE_W - 2, BADGE_H - 2, { x: 1, y: 1, lobes: 3, spring: 0.3 });
 const BADGE_INNER = mehrabPath(BADGE_W - 10, BADGE_H - 10, { x: 5, y: 5, lobes: 3, spring: 0.3 });
-
-const MITHI_DAYS = new Set(['2027-01-17', '2027-01-18', '2027-01-20']);
-const KARACHI_DAYS = new Set(['2027-01-30', '2027-01-31']);
 
 const dayOf = (event) => event.start ?? event.date;
 const isTimed = (event) => !!(event.start && event.end);
@@ -315,26 +312,19 @@ function useTodayPointer(events, timeZone, t) {
 export default function EventsSection({ wedding }) {
   const { events, venues, timeZone, timingsConfirmed } = wedding;
   const { t, language } = useLanguage();
-  const [filter, setFilter] = useState('all'); // 'all' | 'mithi' | 'karachi'
   const pointer = useTodayPointer(events, timeZone, t);
   const venueById = useMemo(() => Object.fromEntries(venues.map((v) => [v.id, v])), [venues]);
   const confirmed = !!timingsConfirmed;
   const inAppBrowser = typeof navigator !== 'undefined' && /; wv\)|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
 
-  const filteredEvents = useMemo(() => {
-    if (filter === 'mithi') return events.filter((e) => MITHI_DAYS.has(guestDate(dayOf(e), timeZone)));
-    if (filter === 'karachi') return events.filter((e) => KARACHI_DAYS.has(guestDate(dayOf(e), timeZone)));
-    return events;
-  }, [events, filter, timeZone]);
-
   const calendarEvents = useMemo(
     () =>
-      filteredEvents.map((e) => ({
+      events.map((e) => ({
         ...toCalendarEvent(e, venueById[e.venueId], { t, language, timeZone, confirmed }),
         short: e.short,
         day: formatEventShortDay(dayOf(e), timeZone, language),
       })),
-    [filteredEvents, venueById, t, language, timeZone, confirmed],
+    [events, venueById, t, language, timeZone, confirmed],
   );
   const calById = useMemo(() => Object.fromEntries(calendarEvents.map((c) => [c.id, c])), [calendarEvents]);
 
@@ -342,7 +332,7 @@ export default function EventsSection({ wedding }) {
   const days = useMemo(() => {
     const allDays = [...new Set(events.map((e) => guestDate(dayOf(e), timeZone)))].sort();
     const map = new Map();
-    filteredEvents.forEach((event, index) => {
+    events.forEach((event, index) => {
       const day = guestDate(dayOf(event), timeZone);
       if (!map.has(day)) {
         map.set(day, {
@@ -355,23 +345,7 @@ export default function EventsSection({ wedding }) {
       map.get(day).items.push({ event, index });
     });
     return [...map.values()].sort((x, y) => x.day.localeCompare(y.day));
-  }, [events, filteredEvents, timeZone, language]);
-
-  const filters = [
-    { id: 'all', label: t('filterAll'), count: events.length },
-    { id: 'mithi', label: t('filterMithi'), count: events.filter((e) => MITHI_DAYS.has(guestDate(dayOf(e), timeZone))).length },
-    { id: 'karachi', label: t('filterKarachi'), count: events.filter((e) => KARACHI_DAYS.has(guestDate(dayOf(e), timeZone))).length },
-  ];
-
-  const calLabel =
-    filter === 'all'
-      ? t('allToCalendar', { n: calendarEvents.length })
-      : t('addFilteredToCalendar', {
-          count: calendarEvents.length,
-          filter: filter === 'mithi' ? t('filterMithi') : t('filterKarachi'),
-        });
-  const fileName =
-    filter === 'mithi' ? 'pamoora-mithi-baraat.ics' : filter === 'karachi' ? 'pamoora-karachi-baraat.ics' : 'pamoora-wedding.ics';
+  }, [events, timeZone, language]);
 
   return (
     <section id="events" className="relative scroll-mt-20 bg-ivory px-4 py-10 sm:px-8 sm:py-14" aria-labelledby="events-heading">
@@ -382,39 +356,7 @@ export default function EventsSection({ wedding }) {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading id="events-heading" eyebrow={t('celebrationsEyebrow')} title={t('celebrationsTitle')} />
 
-        {/* Compact Filter Controls */}
-        <div className="mt-6 flex flex-col items-center gap-2.5">
-          <div role="group" aria-label={t('celebrationsTitle')} className="inline-flex flex-wrap justify-center gap-1.5 rounded-2xl border border-gold/60 bg-ivory-deep/85 p-1.5 sm:rounded-full">
-            {filters.map((f) => {
-              const active = filter === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setFilter(f.id)}
-                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 font-sans text-[13.5px] font-semibold transition sm:rounded-full sm:px-5 ${
-                    active
-                      ? 'bg-crimson text-ivory shadow-sm'
-                      : 'text-charcoal hover:bg-gold-pale/70 hover:text-crimson'
-                  }`}
-                >
-                  <span>{f.label}</span>
-                  <span className={`rounded-full px-1.5 py-0.5 text-[12px] tabular-nums ${active ? 'bg-white/20 text-ivory' : 'bg-gold/25 text-crimson'}`}>
-                    {f.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          {filter !== 'all' && (
-            <p className="font-sans text-[13.5px] font-medium text-charcoal-soft">
-              {filter === 'mithi' ? t('filterMithiHint') : t('filterKarachiHint')}
-            </p>
-          )}
-        </div>
-
-        {pointer && filter === 'all' && (
+        {pointer && (
           <p className="mt-4 text-center">
             <a
               href={`#event-${pointer.event.id}`}
@@ -451,8 +393,8 @@ export default function EventsSection({ wedding }) {
         <div className="mt-8 flex flex-col items-center gap-3 text-center">
           <CalendarMenu
             events={calendarEvents}
-            label={calLabel}
-            fileName={fileName}
+            label={t('allToCalendar', { n: calendarEvents.length })}
+            fileName="pamoora-wedding.ics"
             calendarName={wedding.subtitle}
           />
           {inAppBrowser && (

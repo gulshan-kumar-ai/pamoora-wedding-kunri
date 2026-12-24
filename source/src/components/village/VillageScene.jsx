@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import Toran from '../hero/art/Toran';
 import { OmMedallion } from '../ui/SacredEmblem';
 import { useAmbient } from '../../hooks/useAmbient';
@@ -270,18 +270,18 @@ function PhonePictures({ p, alt, className = '', children }) {
  * the camera: from close above the canopy, down through the arches to the Oms, out to the front,
  * once round the chowk, and back to the front.
  * The chowk is drawn in 3D where the device can (see src/village3d/); elsewhere the two pictures
- * tell the same story. On a desktop with reduced motion on, the front picture stands still.
+ * tell the same story.
  * Phones and small windows fly the same way in a shorter run of scroll (300svh), framed for a tall
  * screen, and end on the whole chowk with "Om Chowk, Chelhar: Our native village" rising in under it.
  * Where 3D can't run there, the two pictures make the same journey in the same held screen
- * (PhonePictures). Phones fly the chowk even with "Remove animations" on in the phone's settings:
- * the flight is the point of this page, not a decoration (desktops still respect the setting).
+ * (PhonePictures). The chowk flies even with animations turned off in the phone's or computer's
+ * settings: the flight is the point of this page, not a decoration, and only the guest's own scroll
+ * moves it.
  */
 export default function VillageScene({ wedding }) {
   const { village } = wedding;
   const ref = useRef(null);
   const animate = useAmbient(ref);
-  const reduce = useReducedMotion();
   const { t } = useLanguage();
   const phone = useMediaQuery('(max-width: 767px), (orientation: landscape) and (max-height: 500px)');
   // Why 3D can't run here ('' if it can), and 'fly' (3D) or 'pictures'
@@ -303,7 +303,7 @@ export default function VillageScene({ wedding }) {
   }, [ready]);
 
   const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] });
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const glowScale = useTransform(p, [0, 0.5, 1], [0.85, 1.08, 1]);
 
   if (!village) return null;
@@ -344,8 +344,7 @@ export default function VillageScene({ wedding }) {
   if (phone) {
     const in3D = fly && ready;
     return (
-      // Compact held viewport (92svh) so the Om Chowk flight stays effortless without scroll fatigue
-      <section ref={ref} id="village" className="relative h-[92svh] bg-[#F2C48F]" aria-labelledby="village-heading">
+      <section ref={ref} id="village" className="relative h-[300svh] bg-[#F2C48F]" aria-labelledby="village-heading">
         {heading}
         <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
           {toran}
@@ -368,24 +367,8 @@ export default function VillageScene({ wedding }) {
     );
   }
 
-  // Reduced motion: the front picture, standing still
-  if (reduce) {
-    return (
-      <section ref={ref} id="village" className={`relative h-[100svh] min-h-[34rem] overflow-hidden ${sky}`} aria-labelledby="village-heading">
-        {heading}
-        {toran}
-        <ChowkFrame>
-          <div className="relative w-[min(94vw,calc(50svh*1.22),680px)]">
-            <GroundShadow />
-            <View image={FRONT} alt={village.alt} />
-          </div>
-        </ChowkFrame>
-      </section>
-    );
-  }
-
   return (
-    <section ref={ref} id="village" className={`relative ${fly ? 'h-[108svh] sm:h-[112svh]' : 'h-[95svh] sm:h-[105svh]'}`} aria-labelledby="village-heading">
+    <section ref={ref} id="village" className={`relative ${fly ? 'h-[460svh] sm:h-[540svh]' : 'h-[300svh] sm:h-[340svh]'}`} aria-labelledby="village-heading">
       {heading}
       <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
         {toran}

@@ -93,7 +93,9 @@ export function LanguageSwitcher({ tone = 'light', className = '' }) {
       role="group"
       aria-label={t('languageLabel')}
       className={`inline-flex rounded-full border p-1 ${
-        dark ? 'border-gold/60 bg-black/25' : 'border-gold/70 bg-ivory/90 shadow-[0_4px_24px_rgba(169,50,38,0.14)]'
+        dark
+          ? 'border-gold/55 bg-[#3B0F14] shadow-[0_8px_22px_rgba(12,2,4,0.45)]'
+          : 'border-gold/70 bg-ivory/90 shadow-[0_4px_24px_rgba(169,50,38,0.14)]'
       } ${className}`}
     >
       {LANGUAGES.map(({ code, label }) => {
@@ -105,13 +107,15 @@ export function LanguageSwitcher({ tone = 'light', className = '' }) {
             lang={code}
             aria-pressed={selected}
             onClick={() => setLanguage(code)}
-            className={`min-h-[44px] min-w-[3.5rem] rounded-full px-3.5 py-2 font-sans text-[13px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron ${
+            className={`min-h-[44px] min-w-[3.75rem] rounded-full px-3.5 py-2 font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light ${
+              code === 'en' ? 'font-sans text-[13.5px]' : 'font-display text-[16px] leading-none'
+            } ${
               selected
                 ? dark
-                  ? 'bg-ivory text-crimson shadow-sm'
+                  ? 'bg-[#FAF0DC] text-[#5C1222] shadow-sm'
                   : 'bg-crimson text-white shadow-sm'
                 : dark
-                  ? 'text-ivory/90 hover:bg-white/10'
+                  ? 'text-ivory/90 hover:bg-white/[0.08]'
                   : 'text-charcoal hover:bg-gold-pale'
             }`}
           >

@@ -19,7 +19,7 @@ const pub = (p) => fileURLToPath(new URL(`../public/${p}`, import.meta.url));
 const dataUrl = (p, type) => `data:${type};base64,${readFileSync(pub(p)).toString('base64')}`;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-const days = weddingDays(wedding); // [{ couple: 'Grouve & Payal', day: '20 January 2027', town: 'Mithi' }, …]
+const days = weddingDays(wedding); // [{ couple: 'Grouve & Payal', day: '19 January 2027', town: 'Mithi' }, …]
 const first = wedding.events.map((e) => e.date ?? e.start).filter(Boolean).sort()[0];
 const last = wedding.events.map((e) => e.date ?? e.start).filter(Boolean).sort().at(-1);
 const dayOf = (iso) => Number(iso.slice(8, 10));

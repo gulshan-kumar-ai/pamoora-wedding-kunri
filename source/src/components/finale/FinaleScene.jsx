@@ -9,11 +9,9 @@ import Countdown from './Countdown';
 import DiyaBlessing from './DiyaBlessing';
 import Ornament from '../ui/Ornament';
 import ShareButton from '../ui/ShareButton';
-import { OmMedallion, Swastika } from '../ui/SacredEmblem';
 import { useAmbient } from '../../hooks/useAmbient';
 import { useIsSmallScreen } from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n';
-import { useIntro } from '../../intro';
 import { calendarDateInZone } from '../events/calendar';
 import { artwork } from '../../config/artwork';
 
@@ -36,7 +34,6 @@ export default function FinaleScene({ wedding }) {
   const f = artwork.finale;
   const { finale, couples, footer, timeZone } = wedding;
   const { t } = useLanguage();
-  const { guest } = useIntro();
 
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end end'] });
   const skyY = useTransform(p, [0, 1], ['-5%', '0%']);
@@ -92,54 +89,64 @@ export default function FinaleScene({ wedding }) {
         )}
       </motion.div>
 
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-between gap-4 px-4 pb-[calc(29vw*0.81+0.75rem)] pt-[max(3rem,5svh)] lg:pb-[max(1.5rem,3svh)] short:pb-5">
-        {/* Countdown / Milestone */}
-        <div className="flex w-full flex-col items-center text-center">
-          <p className="font-sans text-xs font-semibold uppercase tracking-[0.28em] text-saffron-light sm:text-[13px]">{finale.eyebrow}</p>
-          <h2 id="finale-heading" className="mt-1.5 max-w-5xl font-display text-[clamp(1.75rem,4vw,2.75rem)] font-semibold leading-[1.08] text-ivory">
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-between gap-4 px-4 pb-[max(4.5rem,calc(29vw*0.42+1.25rem))] pt-[max(4.5rem,7svh)] sm:gap-6 sm:pt-[max(3.25rem,4.5svh)] lg:pb-10 short:pb-6">
+        {/* Soft unified atmospheric backdrop behind center column (closest-side ensures zero visible box edge) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 bottom-0 mx-auto max-w-[56rem] bg-[radial-gradient(closest-side,rgba(20,5,12,0.54)_0%,rgba(20,5,12,0.24)_60%,transparent_100%)]"
+        />
+
+        {/* Top Area · Countdown */}
+        <div className="relative flex w-full flex-col items-center text-center">
+          <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.26em] text-gold-light [text-shadow:0_1px_10px_rgba(16,4,10,0.85)] sm:text-[13px]">
+            {finale.eyebrow}
+          </p>
+          <h2 id="finale-heading" className="mt-1.5 max-w-4xl font-display text-[clamp(1.65rem,3.6vw,2.45rem)] font-semibold leading-[1.1] text-ivory [text-shadow:0_2px_16px_rgba(16,4,10,0.75)]">
             {headingTitle}
           </h2>
           {!firstStarted && finale.subtitle && (
-            <p className="mt-1 font-display text-[clamp(1rem,2vw,1.25rem)] italic text-gold-light">{finale.subtitle}</p>
+            <p className="mt-1.5 font-display text-[clamp(1rem,2vw,1.25rem)] font-medium text-gold-light [text-shadow:0_1px_10px_rgba(16,4,10,0.85)]">
+              {finale.subtitle}
+            </p>
           )}
-          <div className="mt-3 w-full">
+          <div className="mt-3.5 w-full">
             <Countdown target={finale.countdownTo} couples={couples} milestones={finale.milestones} timeZone={timeZone} />
           </div>
         </div>
 
-        {/* Signature Interactive Diya Blessing */}
-        <DiyaBlessing couples={couples} guest={guest} />
+        {/* Middle Area · Signature Interactive Diya Blessing */}
+        <div className="relative w-full">
+          <DiyaBlessing couples={couples} />
+        </div>
 
-        {/* Closing gratitude + couple names + single Share Invitation action */}
-        <div className="flex w-full justify-center">
-          <div className="flex w-full max-w-[26rem] flex-col items-center rounded-[1.5rem] border border-gold/40 bg-[rgba(42,15,20,0.94)] px-5 py-4 text-center shadow-[0_18px_50px_rgba(0,0,0,0.45)] sm:px-8 md:bg-[rgba(42,15,20,0.78)] md:backdrop-blur-sm">
-            <Ornament className="h-2 w-32" />
-            <p className="mt-1.5 font-display text-base italic text-ivory/90">{finale.regards}</p>
-            <p className="mt-0.5 text-balance font-display text-[clamp(1.25rem,3vw,1.75rem)] font-semibold leading-tight text-gold-light">{finale.family}</p>
+        {/* Delicate golden ornamental divider */}
+        <Ornament className="relative h-2.5 w-36 sm:w-44" />
 
-            <div className="mt-2 h-px w-24 bg-gold/30" />
+        {/* Bottom Area · Family Gratitude, Om, Hashtag & Share */}
+        <div className="relative flex w-full max-w-[44rem] flex-col items-center text-center">
+          <p className="font-display text-[clamp(1.25rem,3vw,1.5rem)] italic text-ivory/95 [text-shadow:0_1px_10px_rgba(16,4,10,0.85)]">
+            {finale.regards}
+          </p>
+          <p className="mt-1.5 font-display text-[clamp(1.7rem,4.2vw,2.5rem)] font-semibold leading-tight text-gold-pale [text-shadow:0_2px_16px_rgba(16,4,10,0.88)] sm:whitespace-nowrap">
+            {finale.family}
+          </p>
 
-            <div className="mt-2 flex items-center gap-3">
-              <Swastika className="h-3 w-3 text-gold/70" />
-              <OmMedallion className="h-7 w-7" />
-              <Swastika className="h-3 w-3 text-gold/70" />
-            </div>
-            <div dir="ltr" className="mt-1.5 flex flex-col items-center gap-0.5 font-display text-[clamp(1.05rem,2.2vw,1.3rem)] font-semibold leading-snug text-gold-light">
-              <p className="whitespace-nowrap">
-                {couples[0].groom} &amp; {couples[0].bride}
-              </p>
-              <p className="whitespace-nowrap">
-                {couples[1].groom} &amp; {couples[1].bride}
-              </p>
-            </div>
-            {footer?.hashtag && (
-              <p dir="ltr" className="mt-1.5 font-sans text-xs font-semibold tracking-[0.18em] text-saffron-light">
-                {footer.hashtag}
-              </p>
-            )}
-            <div className="mt-2.5">
-              <ShareButton wedding={wedding} />
-            </div>
+          <span
+            role="img"
+            aria-label="Om"
+            className="mt-2.5 select-none font-deva text-[1.9rem] leading-none text-gold-light [text-shadow:0_0_18px_rgba(232,163,61,0.5)]"
+          >
+            ॐ
+          </span>
+
+          {footer?.hashtag && (
+            <p dir="ltr" className="mt-2 font-sans text-[13px] font-semibold tracking-[0.2em] text-gold-light/95 [text-shadow:0_1px_8px_rgba(16,4,10,0.85)]">
+              {footer.hashtag}
+            </p>
+          )}
+
+          <div className="mt-4">
+            <ShareButton wedding={wedding} />
           </div>
         </div>
       </div>

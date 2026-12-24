@@ -15,7 +15,7 @@ export const wedding = {
 
   location: 'Kunri, Sindh, Pakistan',
   // Under the couples on the hero and the invitation card: where the celebrations begin, then one line
-  // per wedding, "Grouve & Payal — 20 January 2027 · Mithi". Those two lines are made from `couples`
+  // per wedding, "Grouve & Payal — 19 January 2027 · Mithi". Those two lines are made from `couples`
   // and the two baraats (the events with a `route`, in the couples' order): the baraat's date and the
   // town it goes to. The page description, link preview and share message use the same lines.
   startLine: 'Celebrations begin 17 January · Kunri, Sindh',
@@ -291,26 +291,26 @@ export const wedding = {
       dressColors: ['green', 'pink'],
       description: 'Henna, dholki, songs and dance: a night of mehndi and sangeet with Sindhi folk music into the early hours.',
     },
-    // ── Wednesday 20 January · Kunri → Mithi ──
+    // ── Tuesday 19 January · Kunri → Mithi ──
     {
       id: 'baraat-breakfast',
       motif: 'lotus',
       title: 'Baraat Breakfast',
       short: 'Baraat Breakfast',
-      start: '2027-01-20T09:00:00+05:00',
+      start: '2027-01-19T09:00:00+05:00',
       end: null,
       venueId: 'residence',
       description: 'Breakfast at Pamoora House for the family and the baraatis before the baraat sets out.',
     },
     {
       // The baraats (route) also give the date and town of each wedding, in the couples' order:
-      // "Grouve & Payal — 20 January 2027 · Mithi" (see config/weddingDays.js)
+      // "Grouve & Payal — 19 January 2027 · Mithi" (see config/weddingDays.js)
       id: 'baraat-grouve',
       motif: 'fire',
       title: 'Baraat Departure — Dr. Grouve Kumar',
       short: 'Grouve Baraat',
-      start: '2027-01-20T11:00:00+05:00', // departs Pamoora House, Kunri
-      end: null, // TODO: [ARRIVAL TIME] in Mithi, as '2027-01-20THH:MM:00+05:00'
+      start: '2027-01-19T11:00:00+05:00', // departs Pamoora House, Kunri
+      end: null, // TODO: [ARRIVAL TIME] in Mithi, as '2027-01-19THH:MM:00+05:00'
       venueId: 'residence',
       route: { from: 'Kunri', to: 'Mithi' },
       dressCode: 'Royal Traditional',
@@ -402,23 +402,29 @@ export const wedding = {
   /* ── RSVP ────────────────────────────────────────────────── */
 
   rsvp: {
-    deadline: 'Kindly respond by 31 December 2026',
+    deadline: 'Kindly respond by 10 January 2027',
     // Where replies go (see README, "RSVP delivery"):
     //   endpoint  the Google Apps Script web-app URL from rsvp/google-apps-script.gs;
     //             every reply is then written to your Google Sheet.
     //   whatsapp  a family WhatsApp number, international format without '+'
     //             (e.g. '923001234567'). Replies open in WhatsApp addressed to it.
-    // With neither set, the reply opens in WhatsApp and the guest picks who to send
+    //   contacts  who the guest can send the reply to: one WhatsApp button per person, with
+    //             their name. Takes the place of `whatsapp` in the reply form.
+    // With none of them set, the reply opens in WhatsApp and the guest picks who to send
     // it to (usually whoever sent them the invitation), so it still reaches you.
     endpoint: null, // TODO: paste the Apps Script web-app URL here
     whatsapp: '923003300546', // the family contact in guide.hospitality.coordinators (+92 300 3300546)
+    contacts: [
+      { name: 'Dr. Gaurav', whatsapp: '923353300543' },
+      { name: 'Engr. Gulshan', whatsapp: '393474216258' },
+    ],
     // With an endpoint, also count how often the invitation is opened (Summary and Visits tabs)
     countVisits: true,
     maxGuests: 10,
     // "Which celebrations?": simple choices for Kunri, Mithi Baraat, Karachi Baraat.
     weddings: [
       { id: 'kunri', labelKey: 'rsvpKunri', from: '2027-01-17', to: '2027-01-18' },
-      { id: 'mithi', couple: 0, labelKey: 'rsvpMithi', from: '2027-01-20', to: '2027-01-20' },
+      { id: 'mithi', couple: 0, labelKey: 'rsvpMithi', from: '2027-01-19', to: '2027-01-19' },
       { id: 'karachi', couple: 1, labelKey: 'rsvpKarachi', from: '2027-01-30', to: '2027-01-31' },
     ],
     // Travel questions for guests coming from outside Kunri
@@ -458,13 +464,13 @@ export const wedding = {
 
   finale: {
     eyebrow: 'The auspicious hour approaches',
-    title: 'Celebrations Begin In',
-    subtitle: '17–31 January 2027 · Kunri, Mithi & Karachi',
+    title: 'Celebrations Begin From',
+    subtitle: '17 January 2027 · Kunri',
     // The moment the countdown runs to (with time zone offset): the start of Lagan Sohan, the
     // first confirmed celebration. Subsequent milestones transition cleanly by date.
     countdownTo: '2027-01-17T10:00:00+05:00',
     milestones: [
-      { id: 'mithi', couple: 0, date: '2027-01-20', town: 'Mithi' },
+      { id: 'mithi', couple: 0, date: '2027-01-19', town: 'Mithi' },
       { id: 'karachi', couple: 1, date: '2027-01-31', town: 'Karachi' },
     ],
     arrivedMessage: 'The celebrations have begun. Welcome to Kunri!',

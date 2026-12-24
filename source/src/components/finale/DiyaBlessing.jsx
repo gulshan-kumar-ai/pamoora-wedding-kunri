@@ -1,58 +1,73 @@
 import { useEffect, useId, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 
-const STORAGE_KEY = 'pamoora-diya-blessed';
+const STORAGE_KEY = 'pamoora-diya-blessed:2027';
+const LEGACY_STORAGE_KEY = 'pamoora-diya-blessed';
 
 const PARTICLES = [
-  { x: -54, y: -42, d: 1.32, c: '#FFF3B0', petal: false },
-  { x: -20, y: -56, d: 1.44, c: '#E8A33D', petal: false },
-  { x: 22, y: -54, d: 1.38, c: '#F4D58D', petal: false },
-  { x: 54, y: -40, d: 1.5, c: '#FFF3B0', petal: false },
-  { x: -38, y: -28, d: 1.56, c: '#D85A68', petal: true },
-  { x: 38, y: -30, d: 1.62, c: '#C63848', petal: true },
-  { x: -12, y: -36, d: 1.68, c: '#E8A33D', petal: true },
-  { x: 14, y: -34, d: 1.74, c: '#D85A68', petal: true },
+  { x: -48, y: -36, d: 0.72, c: '#FFF3B0' },
+  { x: -18, y: -52, d: 0.84, c: '#FFD269' },
+  { x: 18, y: -50, d: 0.78, c: '#FFF3B0' },
+  { x: 48, y: -34, d: 0.9, c: '#E8A33D' },
+  { x: -32, y: -44, d: 0.96, c: '#F4D58D' },
+  { x: 32, y: -42, d: 1.02, c: '#F4D58D' },
 ];
 
-/** Traditional brass diya with choreographed ignition (0.3s flame, 0.75s warm aura). */
-function BrassDiya({ lit, justLit, reduce, coupleLabel, accent = 'burgundy' }) {
+function readBlessed() {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === '1' || localStorage.getItem(LEGACY_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function saveBlessed() {
+  try {
+    localStorage.setItem(STORAGE_KEY, '1');
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** Traditional brass diya with serene 0–2s ignition choreography and steady flame flicker. */
+function BrassDiya({ lit, justLit, reduce, coupleLabel }) {
   const uid = useId().replace(/:/g, '');
   const brass = `${uid}-brass`;
   const flame = `${uid}-flame`;
   const glow = `${uid}-glow`;
 
-  const flameDelay = justLit && !reduce ? 0.28 : 0;
-  const auraDelay = justLit && !reduce ? 0.75 : 0;
+  const flameDelay = justLit && !reduce ? 0.22 : 0;
+  const auraDelay = justLit && !reduce ? 0.55 : 0;
 
   return (
     <div className="relative flex flex-col items-center">
-      <div className="relative h-16 w-20 sm:h-20 sm:w-24">
-        {/* Subtle warm reflection beneath unlit brass diya */}
+      <div className="relative h-16 w-20 sm:h-[4.5rem] sm:w-24">
+        {/* Subtle reflection beneath diya base */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-1 left-1/2 h-3 w-14 -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(232,163,61,0.28),transparent_70%)]"
+          className="pointer-events-none absolute bottom-1 left-1/2 h-2.5 w-14 -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(232,163,61,0.24),transparent_70%)]"
         />
 
-        {/* 0-300ms: Gentle golden spark at the wick on tap */}
+        {/* Gentle spark at the wick on tap */}
         {justLit && !reduce && (
           <motion.span
             aria-hidden="true"
-            initial={{ opacity: 1, scale: 0.3 }}
-            animate={{ opacity: [1, 0.9, 0], scale: [0.3, 1.4, 1.8] }}
-            transition={{ duration: 0.36, ease: 'easeOut' }}
-            className="pointer-events-none absolute left-1/2 top-[34%] h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#FFFDF4_0%,#FFD269_45%,transparent_75%)]"
+            initial={{ opacity: 0.95, scale: 0.35 }}
+            animate={{ opacity: [0.95, 0.85, 0], scale: [0.35, 1.35, 1.6] }}
+            transition={{ duration: 0.32, ease: 'easeOut' }}
+            className="pointer-events-none absolute left-1/2 top-[35%] h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#FFFDF4_0%,#FFD269_50%,transparent_75%)]"
           />
         )}
 
-        {/* 800-1500ms: Soft warm radial aura around the lit lamp */}
+        {/* Warm restrained golden aura when lit */}
         {lit && (
           <motion.div
             aria-hidden="true"
-            initial={justLit && !reduce ? { opacity: 0, scale: 0.55 } : { opacity: 1, scale: 1 }}
+            initial={justLit && !reduce ? { opacity: 0, scale: 0.6 } : { opacity: 1, scale: 1 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: reduce ? 0.05 : 0.75, delay: auraDelay, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none absolute left-1/2 top-[28%] h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,220,130,0.62)_0%,rgba(232,163,61,0.2)_48%,transparent_72%)]"
+            transition={{ duration: reduce ? 0.05 : 0.65, delay: auraDelay, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute left-1/2 top-[30%] h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,220,130,0.48)_0%,rgba(232,163,61,0.16)_48%,transparent_72%)]"
           />
         )}
 
@@ -69,25 +84,24 @@ function BrassDiya({ lit, justLit, reduce, coupleLabel, accent = 'burgundy' }) {
               <stop offset="1" stopColor="#E66C1F" />
             </radialGradient>
             <radialGradient id={glow} cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stopColor="#FFE59D" stopOpacity="0.88" />
+              <stop offset="0" stopColor="#FFE59D" stopOpacity="0.82" />
               <stop offset="1" stopColor="#E8A33D" stopOpacity="0" />
             </radialGradient>
           </defs>
 
-          {/* 300-800ms: Flame ignites smoothly */}
           {lit && (
             <motion.g
-              initial={justLit && !reduce ? { opacity: 0, scale: 0.2 } : { opacity: 1, scale: 1 }}
+              initial={justLit && !reduce ? { opacity: 0, scale: 0.25 } : { opacity: 1, scale: 1 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: reduce ? 0.05 : 0.48, delay: flameDelay, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: reduce ? 0.05 : 0.45, delay: flameDelay, ease: [0.22, 1, 0.36, 1] }}
               style={{ transformOrigin: '60px 48px' }}
             >
-              <circle cx="60" cy="34" r="18" fill={`url(#${glow})`} className={reduce ? '' : 'amb amb-glow'} style={{ '--dur': '3.2s' }} />
+              <circle cx="60" cy="34" r="17" fill={`url(#${glow})`} className={reduce ? '' : 'amb amb-glow'} style={{ '--dur': '3.4s' }} />
               <path
                 d="M60 14 C68 26 70 39 60 48 C50 39 52 26 60 14 Z"
                 fill={`url(#${flame})`}
                 className={reduce ? '' : 'amb amb-flame'}
-                style={{ '--dur': '2.4s' }}
+                style={{ '--dur': '2.5s' }}
               />
               <path d="M60 25 C63.5 31 64 39 60 45 C56 39 56.5 31 60 25 Z" fill="#FFFDF4" opacity="0.88" />
             </motion.g>
@@ -99,7 +113,7 @@ function BrassDiya({ lit, justLit, reduce, coupleLabel, accent = 'burgundy' }) {
           {/* Oil pool */}
           <ellipse cx="60" cy="56" rx="28" ry="6.5" fill={lit ? '#D9932B' : '#734B1B'} />
 
-          {/* Brass bowl & spout */}
+          {/* Brass bowl & base */}
           <path
             d="M24 55 C26 73 42 82 60 82 C78 82 94 73 96 55 C86 61 74 63 60 63 C46 63 34 61 24 55 Z"
             fill={`url(#${brass})`}
@@ -113,11 +127,7 @@ function BrassDiya({ lit, justLit, reduce, coupleLabel, accent = 'burgundy' }) {
       </div>
       <span
         dir="ltr"
-        className={`mt-1.5 rounded-full border px-3 py-0.5 font-display text-[14px] font-semibold sm:text-[15px] ${
-          accent === 'emerald'
-            ? 'border-[#3E8F78]/50 bg-[#124E3F]/65 text-gold-pale'
-            : 'border-gold/45 bg-[#460B1D]/70 text-gold-pale'
-        }`}
+        className="mt-1.5 whitespace-nowrap font-display text-[15px] font-semibold tracking-wide text-gold-pale [text-shadow:0_1px_10px_rgba(16,4,10,0.85)] sm:text-[1.15rem]"
       >
         {coupleLabel}
       </span>
@@ -126,25 +136,19 @@ function BrassDiya({ lit, justLit, reduce, coupleLabel, accent = 'burgundy' }) {
 }
 
 /**
- * Signature interactive twin-diya blessing:
- * 0-300ms golden spark -> 300-800ms flames ignite -> 800-1500ms warm aura ->
- * 1500-2200ms subtle golden motes & rose petals -> 2200-2800ms thank-you message.
+ * Open, spiritual twin-diya blessing area integrated directly over the illuminated temple scene.
+ * - State A (!lit): heading "Light a Diya for Both Couples", unlit diyas + names, single-tap instruction.
+ * - State B (lit): heading "Blessings Received", instruction completely removed, illuminated diyas + single confirmation line.
  */
-export default function DiyaBlessing({ couples, guest }) {
+export default function DiyaBlessing({ couples }) {
   const { t } = useLanguage();
   const reduce = useReducedMotion();
-  const [lit, setLit] = useState(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
+  const [lit, setLit] = useState(readBlessed);
   const [justLit, setJustLit] = useState(false);
 
   useEffect(() => {
     if (!justLit) return undefined;
-    const id = window.setTimeout(() => setJustLit(false), 2600);
+    const id = window.setTimeout(() => setJustLit(false), 2100);
     return () => window.clearTimeout(id);
   }, [justLit]);
 
@@ -152,75 +156,70 @@ export default function DiyaBlessing({ couples, guest }) {
     if (lit) return;
     setLit(true);
     if (!reduce) setJustLit(true);
-    try {
-      localStorage.setItem(STORAGE_KEY, '1');
-    } catch {
-      /* storage unavailable */
-    }
+    saveBlessed();
   };
 
-  const guestName = guest?.to?.trim();
-  const thankYou = guestName ? t('diyaThanksNamed', { name: guestName }) : t('diyaThanks');
+  const diyasRow = (
+    <div dir="ltr" className="relative flex items-center justify-center gap-6 min-[375px]:gap-8 sm:gap-14">
+      {justLit && !reduce && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-5 flex justify-center">
+          {PARTICLES.map((p, i) => (
+            <motion.span
+              key={i}
+              initial={{ opacity: 0, x: 0, y: 0, scale: 0.45 }}
+              animate={{ opacity: [0, 0.9, 0], x: p.x, y: p.y, scale: [0.5, 1.05, 0.7] }}
+              transition={{ duration: 0.85, delay: p.d, ease: 'easeOut' }}
+              className="absolute h-1.5 w-1.5 rounded-full"
+              style={{ background: p.c, boxShadow: `0 0 8px ${p.c}` }}
+            />
+          ))}
+        </div>
+      )}
+
+      <BrassDiya lit={lit} justLit={justLit} reduce={reduce} coupleLabel={`${couples[0].groom} & ${couples[0].bride}`} />
+      <BrassDiya lit={lit} justLit={justLit} reduce={reduce} coupleLabel={`${couples[1].groom} & ${couples[1].bride}`} />
+    </div>
+  );
 
   return (
-    <div className="relative mx-auto w-full max-w-[27rem] rounded-[1.5rem] border border-gold/45 bg-[rgba(42,15,20,0.88)] px-4 py-4 text-center shadow-[0_16px_44px_rgba(0,0,0,0.45)] sm:px-6">
-      <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.24em] text-saffron-light">{t('diyaEyebrow')}</p>
-      <h3 className="mt-0.5 font-display text-[1.35rem] font-semibold leading-tight text-gold-pale sm:text-[1.55rem]">
-        {t('diyaTitle')}
+    <div className="relative mx-auto flex w-full max-w-[34rem] flex-col items-center px-2 text-center">
+      <h3 className="font-display text-[1.45rem] font-semibold leading-tight text-gold-pale [text-shadow:0_2px_14px_rgba(16,4,10,0.75)] sm:text-[1.7rem]">
+        {lit ? t('diyaLitHeading') : t('diyaTitle')}
       </h3>
-      <p className="mt-1 font-sans text-[13px] leading-snug text-ivory/80">{t('diyaSubtitle')}</p>
 
-      {/* Subtle delicate floral dot accents flanking the two diyas */}
-      <div className="relative mt-3 flex items-center justify-center gap-6 sm:gap-10">
-        {justLit && !reduce && (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-5 flex justify-center">
-            {PARTICLES.map((p, i) => (
-              <motion.span
-                key={i}
-                initial={{ opacity: 0, x: 0, y: 0, scale: 0.4, rotate: 0 }}
-                animate={{
-                  opacity: [0, 0.9, 0],
-                  x: p.x,
-                  y: p.petal ? [0, p.y * 0.6, p.y + 38] : p.y,
-                  scale: [0.5, 1.1, 0.8],
-                  rotate: p.petal ? 140 : 0,
-                }}
-                transition={{ duration: 0.9, delay: p.d, ease: 'easeOut' }}
-                className={p.petal ? 'absolute h-2.5 w-2 rounded-[70%_30%_60%_40%]' : 'absolute h-2 w-2 rounded-full'}
-                style={{ background: p.c, boxShadow: p.petal ? undefined : `0 0 8px ${p.c}` }}
-              />
-            ))}
-          </div>
-        )}
-
-        <BrassDiya lit={lit} justLit={justLit} reduce={reduce} coupleLabel={`${couples[0].groom} & ${couples[0].bride}`} accent="burgundy" />
-        <BrassDiya lit={lit} justLit={justLit} reduce={reduce} coupleLabel={`${couples[1].groom} & ${couples[1].bride}`} accent="emerald" />
-      </div>
-
-      <div className="mt-3">
-        {!lit ? (
-          <button
-            type="button"
-            onClick={lightDiyas}
-            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-gold bg-gradient-to-b from-[#FCE79C] to-[#D4A43C] px-6 py-2.5 font-sans text-[14px] font-semibold text-[#3B180E] shadow-[0_6px_20px_rgba(232,163,61,0.35)] transition hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light"
-          >
-            <span aria-hidden="true">🪔</span>
-            {t('diyaAction')}
-          </button>
-        ) : (
-          <motion.div
-            role="status"
-            aria-live="polite"
-            initial={justLit && !reduce ? { opacity: 0, y: 6 } : { opacity: 1, y: 0 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduce ? 0.05 : 0.55, delay: justLit && !reduce ? 1.85 : 0, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-xl border border-gold/35 bg-white/5 px-4 py-2.5"
-          >
-            <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.18em] text-gold-light">{t('diyaLit')}</p>
-            <p className="mt-1 font-display text-[1.18rem] italic leading-snug text-ivory">{thankYou}</p>
-          </motion.div>
-        )}
-      </div>
+      {!lit ? (
+        <button
+          type="button"
+          data-diya-trigger=""
+          aria-label={`${t('diyaTitle')}. ${t('diyaSubtitle')}`}
+          onClick={lightDiyas}
+          className="group mt-3 flex min-h-[44px] w-full flex-col items-center rounded-2xl px-4 py-2 transition hover:bg-white/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light"
+        >
+          <span className="transition-transform duration-200 group-hover:scale-[1.03] group-active:scale-[0.98]">
+            {diyasRow}
+          </span>
+          <span className="mt-3 max-w-[26rem] font-sans text-[13.5px] leading-relaxed text-ivory/95 [text-shadow:0_1px_12px_rgba(14,3,8,0.95)] group-hover:text-gold-pale sm:text-[14px]">
+            {t('diyaSubtitle')}
+          </span>
+        </button>
+      ) : (
+        <div className="mt-3 flex w-full flex-col items-center px-4 py-2">
+          {diyasRow}
+          <AnimatePresence mode="wait">
+            <motion.p
+              key="blessed-note"
+              role="status"
+              aria-live="polite"
+              initial={justLit && !reduce ? { opacity: 0, y: 5 } : { opacity: 1, y: 0 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduce ? 0.05 : 0.45, delay: justLit && !reduce ? 1.25 : 0, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-3 font-display text-[1.22rem] italic leading-snug text-ivory/95 [text-shadow:0_1px_10px_rgba(16,4,10,0.8)] sm:text-[1.32rem]"
+            >
+              {t('diyaThanks')}
+            </motion.p>
+          </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 }

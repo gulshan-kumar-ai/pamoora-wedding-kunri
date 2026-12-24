@@ -129,7 +129,7 @@ export const weddingTranslations = {
       },
     ],
     rsvp: {
-      deadline: 'براہ کرم 31 دسمبر 2026 تک جواب دیں',
+      deadline: 'براہ کرم 10 جنوری 2027 تک جواب دیں',
       pickupFrom: [
         { id: 'mirpurkhas', label: 'میرپورخاص' },
         { id: 'hyderabad', label: 'حیدرآباد' },
@@ -154,7 +154,7 @@ export const weddingTranslations = {
     finale: {
       eyebrow: 'شُبھ گھڑی قریب ہے',
       title: 'تقریبات کا آغاز',
-      subtitle: '17 تا 31 جنوری 2027 · کنری، مٹھی اور کراچی',
+      subtitle: '17 جنوری 2027 · کنری',
       milestones: [
         { id: 'mithi', town: 'مٹھی' },
         { id: 'karachi', town: 'کراچی' },
@@ -280,7 +280,7 @@ export const weddingTranslations = {
       },
     ],
     rsvp: {
-      deadline: 'مهرباني ڪري 31 ڊسمبر 2026 تائين جواب ڏيو',
+      deadline: 'مهرباني ڪري 10 جنوري 2027 تائين جواب ڏيو',
       pickupFrom: [
         { id: 'mirpurkhas', label: 'ميرپورخاص' },
         { id: 'hyderabad', label: 'حيدرآباد' },
@@ -305,7 +305,7 @@ export const weddingTranslations = {
     finale: {
       eyebrow: 'شڀ گهڙي ويجهي آهي',
       title: 'تقريبن جي شروعات',
-      subtitle: '17 کان 31 جنوري 2027 · ڪنري، مٺي ۽ ڪراچي',
+      subtitle: '17 جنوري 2027 · ڪنري',
       milestones: [
         { id: 'mithi', town: 'مٺي' },
         { id: 'karachi', town: 'ڪراچي' },

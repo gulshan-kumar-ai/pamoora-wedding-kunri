@@ -45,7 +45,38 @@ const STRANDS = NODES.map((x, i) => {
 });
 const LEAVES = Array.from({ length: 31 }, (_, i) => ({ x: i * 48, len: 46 + rnd() * 10, tilt: (i % 2 ? 1 : -1) * (4 + rnd() * 5) }));
 
-// A swaying strand is drawn as a picture of its own, turned as a whole (.toran-strand in index.css),
+// Gate toran: shallower central arch so the language switcher & envelope remain open and focal,
+// while outer corners carry fuller lush marigold garlands.
+const BACK_TIER_GATE = NODES.slice(0, -1).flatMap((x0, seg) => {
+  const dip = seg === 2 || seg === 3 || seg === 4 ? 62 : 94;
+  return Array.from({ length: 14 }, (_, k) => {
+    const t = (k + 0.5) / 14;
+    return { x: x0 + t * SWAG, y: 14 + Math.sin(t * Math.PI) * dip, r: 6.8 + rnd() * 1.7, kind: pick(['gold', 'gold', 'orange']), turn: rnd() * 360 };
+  });
+});
+const FRONT_TIER_GATE = NODES.slice(0, -1).flatMap((x0, seg) => {
+  const dip = seg === 2 || seg === 3 || seg === 4 ? 44 : 68;
+  return Array.from({ length: 16 }, (_, k) => {
+    const t = k / 15;
+    const swell = 0.88 + Math.sin(t * Math.PI) * 0.16;
+    return { x: x0 + t * SWAG, y: 11 + Math.sin(t * Math.PI) * dip, r: (8.0 + rnd() * 1.6) * swell, kind: pick(['orange', 'orange', 'saffron', 'gold']), turn: rnd() * 360 };
+  });
+});
+const STRAND_LENGTHS_GATE = [8, 6, 4, 3, 3, 4, 6, 8];
+const STRANDS_GATE = NODES.map((x, i) => {
+  const n = STRAND_LENGTHS_GATE[i];
+  return {
+    x,
+    flowers: Array.from({ length: n }, (_, k) => ({ y: 20 + k * 15, r: 8.2 - k * 0.22 + rnd() * 0.6, kind: pick(['gold', 'orange', 'saffron']), turn: rnd() * 360 })),
+    beads: Array.from({ length: Math.floor((n - 1) / 2) }, (_, k) => 20 + (2 * k + 1) * 15 + 7.5),
+    bell: 20 + (n - 1) * 15 + 8,
+    dur: 7.4 + rnd() * 3.2,
+    delay: -rnd() * 9,
+    amp: 0.78 + rnd() * 0.35,
+  };
+});
+
+// Vertical door side-hangings: stay compact in OpeningGate via GateDecor (exported cleanly).
 // which the browser does on the GPU without redrawing a flower. Placing it needs container query
 // units; a browser without them (Safari before 16) keeps the strands still in the garland's picture.
 const SEPARATE_STRANDS = typeof CSS !== 'undefined' && !!CSS.supports?.('width', '1cqw');
@@ -75,10 +106,14 @@ function StrandArt({ id, x, flowers, beads, bell }) {
  * whole picture on every frame, so each swaying strand is a small picture of its own that the browser
  * turns without redrawing it; still strands share one picture over the garland.
  */
-export default function Toran({ className = '', shadow = '', animate = true }) {
+export default function Toran({ className = '', shadow = '', animate = true, variant = 'default' }) {
   // The toran hangs in several scenes: each copy names its drawings after itself
   const id = `toran-${useId().replace(/:/g, '')}`;
   const svg = { viewBox: '0 0 1440 180', preserveAspectRatio: 'xMidYMin slice' };
+  const isGate = variant === 'gate';
+  const backTier = isGate ? BACK_TIER_GATE : BACK_TIER;
+  const frontTier = isGate ? FRONT_TIER_GATE : FRONT_TIER;
+  const strands = isGate ? STRANDS_GATE : STRANDS;
   const separate = animate && SEPARATE_STRANDS;
   const strandDefs = (
     <defs>
@@ -116,8 +151,8 @@ export default function Toran({ className = '', shadow = '', animate = true }) {
         ))}
 
         {/* Marigold swags: the golden tier hangs behind and lower, the orange tier in front */}
-        <g>{BACK_TIER.map((f, k) => bloom(id, { ...f, key: k }))}</g>
-        <g>{FRONT_TIER.map((f, k) => bloom(id, { ...f, key: k }))}</g>
+        <g>{backTier.map((f, k) => bloom(id, { ...f, key: k }))}</g>
+        <g>{frontTier.map((f, k) => bloom(id, { ...f, key: k }))}</g>
 
         {/* Cord */}
         <rect x="0" y="0" width="1440" height="8" fill={`url(#${id}-rope)`} />
@@ -132,7 +167,7 @@ export default function Toran({ className = '', shadow = '', animate = true }) {
           <svg width="0" height="0" className="absolute">
             {strandDefs}
           </svg>
-          {STRANDS.map(({ x, flowers, beads, bell, dur, delay, amp }) => (
+          {strands.map(({ x, flowers, beads, bell, dur, delay, amp }) => (
             <svg
               key={x}
               viewBox={`${x - STRAND_HALF} 0 ${STRAND_HALF * 2} 180`}
@@ -153,7 +188,7 @@ export default function Toran({ className = '', shadow = '', animate = true }) {
       ) : (
         <svg {...svg} className="absolute inset-0 h-full w-full">
           {strandDefs}
-          {STRANDS.map(({ x, flowers, beads, bell }) => (
+          {strands.map(({ x, flowers, beads, bell }) => (
             <g key={x}>
               <StrandArt id={id} x={x} flowers={flowers} beads={beads} bell={bell} />
             </g>

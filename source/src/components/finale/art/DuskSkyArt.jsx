@@ -6,11 +6,11 @@ import { seeded } from '../../layout/random';
 export default function DuskSkyArt({ animate = true }) {
   const stars = useMemo(() => {
     const rand = seeded(31);
-    return Array.from({ length: 70 }, () => ({
+    return Array.from({ length: 40 }, () => ({
       x: rand() * 1440,
-      y: rand() ** 1.6 * 380,
-      r: 0.6 + rand() * 1.5,
-      d: (2 + rand() * 4).toFixed(1),
+      y: rand() ** 1.6 * 360,
+      r: 0.5 + rand() * 1.2,
+      d: (2.4 + rand() * 4).toFixed(1),
       delay: (rand() * 4).toFixed(1),
     }));
   }, []);
@@ -50,6 +50,7 @@ export default function DuskSkyArt({ animate = true }) {
           cy={s.y}
           r={s.r}
           fill="#FFF6DE"
+          opacity="0.68"
           className={animate ? 'animate-twinkle' : undefined}
           style={{ animationDuration: `${s.d}s`, animationDelay: `${s.delay}s` }}
         />

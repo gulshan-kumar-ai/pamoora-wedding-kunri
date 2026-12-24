@@ -1,6 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { LanguageMenu, useLanguage } from '../../i18n';
-import ShareButton from './ShareButton';
 import MusicToggle from './MusicToggle';
 import { useEffect, useRef, useState } from 'react';
 
@@ -50,7 +49,7 @@ function SecondaryMenu({ onQuickDetails, onReplay }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-full z-30 mt-2 w-52 rounded-xl border border-gold/60 bg-ivory p-1.5 shadow-[0_18px_40px_rgba(44,34,30,0.24)]"
+            className="absolute end-0 top-full z-30 mt-2 w-52 rounded-xl border border-gold/60 bg-ivory p-1.5 shadow-[0_18px_40px_rgba(44,34,30,0.24)]"
           >
             {onQuickDetails && (
               <button
@@ -86,9 +85,9 @@ function SecondaryMenu({ onQuickDetails, onReplay }) {
 }
 
 /**
- * Discreet, always-accessible top control group (Language, Share, Music, Quick Details / Replay).
+ * Discreet, always-accessible top control group (Language, Music, Quick Details / Replay).
  */
-export default function TopBar({ wedding, onQuickDetails, onReplay }) {
+export default function TopBar({ onQuickDetails, onReplay }) {
   return (
     <motion.div
       data-topbar
@@ -98,7 +97,6 @@ export default function TopBar({ wedding, onQuickDetails, onReplay }) {
       transition={{ duration: 0.3 }}
     >
       <LanguageMenu />
-      <ShareButton wedding={wedding} variant="bar" />
       <MusicToggle />
       <SecondaryMenu onQuickDetails={onQuickDetails} onReplay={onReplay} />
     </motion.div>

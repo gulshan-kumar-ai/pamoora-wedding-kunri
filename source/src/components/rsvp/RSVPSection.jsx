@@ -115,7 +115,18 @@ const WhatsAppIcon = () => (
   </svg>
 );
 
-function Confirmation({ values, delivered, justSent, popupBlocked, waLink, waText, familyNumber, wedding, onEdit }) {
+const WA_BUTTON = `inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full ${WHATSAPP_GREEN} px-6 py-3 font-sans text-[15px] font-semibold text-white shadow-md transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory`;
+
+/** One WhatsApp link per person who takes replies, each opening their chat with the reply written out. */
+const WhatsAppLinks = ({ contacts, text, onClick }) =>
+  contacts.map((c) => (
+    <a key={c.name} href={whatsAppLink(c.whatsapp, text)} target="_blank" rel="noopener noreferrer" onClick={onClick} className={WA_BUTTON}>
+      <WhatsAppIcon />
+      <bdi>{c.name}</bdi>
+    </a>
+  ));
+
+function Confirmation({ values, delivered, justSent, popupBlocked, contacts, waText, familyNumber, wedding, onEdit }) {
   const { t, language } = useLanguage();
   const [copiedMsg, setCopiedMsg] = useState(false);
   const yes = values.attending === 'yes';
@@ -177,16 +188,9 @@ function Confirmation({ values, delivered, justSent, popupBlocked, waLink, waTex
           ) : (
             <p className="font-sans text-[15px] leading-relaxed text-charcoal">{t('waSent')}</p>
           )}
-          <div className="mt-3 flex flex-wrap gap-2">
-            <a
-              href={waLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-full ${WHATSAPP_GREEN} px-5 py-2.5 font-sans text-[13px] font-semibold text-white shadow-md transition hover:brightness-110`}
-            >
-              <WhatsAppIcon />
-              {popupBlocked ? t('submitWa') : t('openWaAgain')}
-            </a>
+          <p className="mt-3 font-sans text-sm font-semibold text-charcoal">{popupBlocked ? t('submitWa') : t('openWaAgain')}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <WhatsAppLinks contacts={contacts} text={waText} />
             <button
               type="button"
               onClick={copyMessage}
@@ -216,15 +220,10 @@ function Confirmation({ values, delivered, justSent, popupBlocked, waLink, waTex
       </dl>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         {delivered === 'sheet' && familyNumber && (
-          <a
-            href={waLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`inline-flex items-center gap-2 rounded-full ${WHATSAPP_GREEN} px-6 py-3 font-sans text-[13px] font-semibold uppercase tracking-[0.12em] text-white shadow-md transition hover:brightness-110`}
-          >
-            <WhatsAppIcon />
-            {t('alsoWa')}
-          </a>
+          <>
+            <p className="w-full font-sans text-sm font-semibold text-charcoal">{t('alsoWa')}</p>
+            <WhatsAppLinks contacts={contacts} text={waText} />
+          </>
         )}
         <button
           type="button"
@@ -289,7 +288,8 @@ export default function RSVPSection({ wedding, guest }) {
   }, [uid]);
 
   const waText = whatsAppText({ values, wedding, t, language });
-  const waLink = whatsAppLink(rsvp.whatsapp, waText);
+  // Who the reply can go to: each has a button with their name
+  const contacts = rsvp.contacts?.length ? rsvp.contacts : [{ name: t('whatsapp'), whatsapp: rsvp.whatsapp }];
   const c1 = `${couples[0].groom} & ${couples[0].bride}`;
   const c2 = `${couples[1].groom} & ${couples[1].bride}`;
 
@@ -314,7 +314,8 @@ export default function RSVPSection({ wedding, guest }) {
 
     if (!rsvp.endpoint) {
       // Open WhatsApp straight from the tap (nothing async first), so it is never blocked as a pop-up
-      const win = window.open(waLink, '_blank');
+      const contact = contacts[Number(e.nativeEvent.submitter?.value) || 0];
+      const win = window.open(whatsAppLink(contact.whatsapp, waText), '_blank');
       if (win) win.opener = null;
       finish('whatsapp', !win);
       return;
@@ -354,7 +355,7 @@ export default function RSVPSection({ wedding, guest }) {
   };
 
   const describedBy = (key) => (errors[key] ? `${uid}-${key}-error` : undefined);
-  const submitLabel = status === 'sending' ? t('sending') : !rsvp.endpoint ? t('submitWa') : yes || !values.attending ? t('submit') : t('submitDecline');
+  const submitLabel = status === 'sending' ? t('sending') : yes || !values.attending ? t('submit') : t('submitDecline');
 
   return (
     <section id="rsvp" className="relative scroll-mt-20 overflow-hidden bg-ivory px-4 py-12 sm:px-8 sm:py-16" aria-labelledby="rsvp-heading">
@@ -371,9 +372,9 @@ export default function RSVPSection({ wedding, guest }) {
                 delivered={delivered}
                 justSent={justSent}
                 popupBlocked={popupBlocked}
-                waLink={waLink}
+                contacts={contacts}
                 waText={waText}
-                familyNumber={rsvp.whatsapp}
+                familyNumber={contacts[0].whatsapp}
                 wedding={wedding}
                 onEdit={() => {
                   setJustSent(false);
@@ -535,29 +536,30 @@ export default function RSVPSection({ wedding, guest }) {
                 {status === 'error' && (
                   <div className="rounded-xl bg-crimson/10 px-4 py-3 font-sans text-[15px] font-medium leading-relaxed text-crimson-dark" role="alert">
                     <p>{t('sendError')}</p>
-                    <a
-                      href={waLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => finish('whatsapp')}
-                      className={`mt-3 inline-flex items-center gap-2 rounded-full ${WHATSAPP_GREEN} px-5 py-2.5 text-[13px] font-semibold text-white shadow-md hover:brightness-110`}
-                    >
-                      <WhatsAppIcon />
-                      {t('sendWaInstead')}
-                    </a>
+                    <p className="mt-3 font-semibold">{t('sendWaInstead')}</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <WhatsAppLinks contacts={contacts} text={waText} onClick={() => finish('whatsapp')} />
+                    </div>
                   </div>
                 )}
 
                 <div className="flex flex-col items-center gap-3 pt-2">
+                  {!rsvp.endpoint && <p className="text-center font-display text-xl font-semibold text-crimson">{t('submitWa')}</p>}
                   <div className="flex flex-wrap items-center justify-center gap-3">
-                    <button
+                    {!rsvp.endpoint &&
+                      contacts.map((c, i) => (
+                        <button key={c.name} type="submit" value={i} className={WA_BUTTON} aria-label={`${t('submitWa')}: ${c.name}`}>
+                          <WhatsAppIcon />
+                          <bdi>{c.name}</bdi>
+                        </button>
+                      ))}
+                    {rsvp.endpoint && <button
                       type="submit"
                       disabled={status === 'sending'}
                       className="group relative inline-flex min-h-[48px] max-w-full items-center justify-center gap-2.5 overflow-hidden rounded-full border border-gold bg-sindoor px-6 py-3.5 text-center font-sans text-[15px] font-semibold text-ivory shadow-[0_12px_28px_rgba(158,27,50,0.3)] transition hover:brightness-110 disabled:opacity-70 sm:px-8 sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
                     >
-                      {!rsvp.endpoint && <WhatsAppIcon />}
                       {submitLabel}
-                    </button>
+                    </button>}
                     {!rsvp.endpoint && (
                       <button
                         type="button"

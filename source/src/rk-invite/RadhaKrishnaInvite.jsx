@@ -35,8 +35,8 @@ export const RK_CONFIG = {
     { name: 'Rasam Ghori', icon: 'horse', date: 'Monday, 18 January 2027', time: '5:00 PM', venue: 'Pamoora House, Kunri' },
     { name: 'Mehndi Dinner', icon: 'feast', date: 'Monday, 18 January 2027', time: '8:00 PM', venue: 'Alfateh Marriage Hall, Kunri' },
     { name: 'Mehndi & Sangeet Night', icon: 'mehndi', date: 'Monday, 18 January 2027', time: '10:00 PM', venue: 'Alfateh Marriage Hall, Kunri' },
-    { name: 'Baraat Breakfast', icon: 'feast', date: 'Wednesday, 20 January 2027', time: '9:00 AM', venue: 'Pamoora House, Kunri' },
-    { name: 'Baraat Departure', who: 'Dr. Grouve Kumar (Gaurav)', icon: 'horse', date: 'Wednesday, 20 January 2027', time: '11:00 AM', venue: 'Pamoora House, Kunri → Mithi' },
+    { name: 'Baraat Breakfast', icon: 'feast', date: 'Tuesday, 19 January 2027', time: '9:00 AM', venue: 'Pamoora House, Kunri' },
+    { name: 'Baraat Departure', who: 'Dr. Grouve Kumar (Gaurav)', icon: 'horse', date: 'Tuesday, 19 January 2027', time: '11:00 AM', venue: 'Pamoora House, Kunri → Mithi' },
     { name: 'Gulshan Vinayak', icon: 'diya', date: 'Saturday, 30 January 2027', time: '11:00 AM', venue: 'Pamoora House, Kunri' },
     { name: 'Baraat Departure', who: 'Engr. Gulshan Kumar', icon: 'horse', date: 'Sunday, 31 January 2027', time: '11:00 AM', venue: 'Pamoora House, Kunri → Karachi' },
   ],
@@ -77,7 +77,7 @@ export const RK_CONFIG = {
     // A WhatsApp number in international format, or a form link (e.g. 'https://forms.gle/...').
     // Set to '' to hide the RSVP button.
     link: '+92 300 3300546', // Prem U. Pamoora
-    note: 'Kindly respond by 31 December 2026',
+    note: 'Kindly respond by 10 January 2027',
   },
 
   // The "Share" button on the last page sends this card's own link, the page it is on. WhatsApp shows

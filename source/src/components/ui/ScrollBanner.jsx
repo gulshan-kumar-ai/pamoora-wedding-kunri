@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { useEffect, useRef } from 'react';
+import { animate, motion, useInView, useMotionTemplate, useMotionValue, useTransform } from 'framer-motion';
 import { useElementSize } from '../../hooks/useElementSize';
 
 /* ── Corner ornament ─────────────────────────────────────────────── */
@@ -118,8 +118,8 @@ function Tassel() {
   );
 }
 
-/* ── Top rod ─────────────────────────────────────────────────────── */
-function TopRod() {
+/* ── Gold rod (top, with the tassel, and bottom) ─────────────────── */
+function Rod({ tassel = false }) {
   /* Cap scales with viewport so it looks proportional on any phone */
   const capSize = 'clamp(28px, 9vw, 44px)';
   const rodHeight = 'clamp(14px, 3.5vw, 20px)';
@@ -132,9 +132,9 @@ function TopRod() {
   };
   return (
     <div className="relative flex items-center" style={{ height: capSize, marginLeft: '6px', marginRight: '6px' }}>
-      {/* Left cap (tassel attaches here) */}
+      {/* Left cap (the top rod's tassel attaches here) */}
       <div className="relative z-20" style={capStyle}>
-        <Tassel />
+        {tassel && <Tassel />}
       </div>
 
       {/* Rod body */}
@@ -150,49 +150,67 @@ function TopRod() {
   );
 }
 
+const UNROLL_SECONDS = 2.2;
+
 /**
  * Royal red scroll banner — a hanging scroll with a golden cylindrical rod,
  * decorative gold border with corner ornaments, a tassel and a crimson fabric body.
+ * It starts rolled up under the top rod and unrolls downwards, once, when the guest reaches it. The
+ * card keeps its full height throughout, so nothing on the page moves. It opens this way even with
+ * animations turned off in the device's settings: the hosts want every guest to see it, and it is
+ * short and plays once.
  * Replaces the ivory ScallopedFrame for the invitation card.
  */
 export default function ScrollBanner({ children, contentClassName = '', sheenStyle }) {
   const bodyRef = useRef(null);
   const { width: w, height: h } = useElementSize(bodyRef);
-  const inView = useInView(bodyRef, { once: true, margin: '220px 0px', amount: 0 });
+  // Opens once the top of the card is well up the screen, so the guest sees it from the start
+  const inView = useInView(bodyRef, { once: true, margin: '0px 0px -35% 0px', amount: 0 });
+  const open = useMotionValue(0); // 0 rolled up, 1 fully open
+  useEffect(() => {
+    if (!inView) return undefined;
+    const run = animate(open, 1, { duration: UNROLL_SECONDS, ease: [0.45, 0.05, 0.25, 1] });
+    return () => run.stop();
+  }, [inView, open]);
+
+  const hiddenPart = useTransform(open, (v) => (v >= 1 ? '-2px' : `${(1 - v) * 100}%`));
+  const clipPath = useMotionTemplate`inset(-2px -2px ${hiddenPart} -2px)`;
+  const rollerY = useTransform(open, (v) => `${(v - 1) * 100}%`);
+  const rollScale = useTransform(open, [0, 1], [1, 0.4]); // the roll gets thinner as the cloth leaves it
+  const shadow = useTransform(open, [0, 0.3], [0, 1]);
 
   return (
     <div
       className="relative mx-auto w-full max-w-[min(520px,calc(100vw-24px))] lg:max-w-[min(620px,calc(100vw-24px))] xl:max-w-[min(680px,calc(100vw-24px))] short:max-w-[min(820px,calc(100vw-24px))]"
     >
-      {/* Brief (420ms) scroll roller settle — plays once per visit, never hides or delays text */}
-      <motion.div
-        initial={{ y: -6 }}
-        whileInView={{ y: 0 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <TopRod />
-      </motion.div>
+      <div className="relative z-30">
+        <Rod tassel />
+      </div>
 
-      {/* Scroll body — text is 100% readable immediately; soft top-to-bottom light unfurl */}
-      <div
+      <div className="relative" style={{ marginTop: '-2px' }}>
+      {/* Warm lamplight behind the card, lifting it off the busy garden. It and the shadow grow down
+          with the cloth, so nothing shows below the rod before the scroll gets there. */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-3 bottom-[3%] top-0 rounded-[48px]"
+        style={{ scaleY: open, originY: 0, opacity: shadow, background: 'rgba(255,242,214,0.9)', boxShadow: '0 0 110px 80px rgba(255,242,214,0.82)' }}
+      />
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{ scaleY: open, originY: 0, opacity: shadow, boxShadow: '0 34px 80px rgba(40,4,4,0.55), 0 10px 24px rgba(40,4,4,0.35)' }}
+      />
+      {/* Scroll body, uncovered from the top down */}
+      <motion.div
         ref={bodyRef}
         className="relative overflow-hidden"
         style={{
-          marginTop: '-2px',
+          clipPath,
           background: `${DAMASK}, linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,225,190,0.07) 46%, rgba(255,255,255,0) 60%), radial-gradient(ellipse at 50% 16%, #C8323A 0%, #9A1B22 42%, #6A0E14 78%, #4A080D 100%)`,
           backgroundSize: '64px 64px, 100% 100%, 100% 100%',
-          boxShadow: '0 34px 80px rgba(40,4,4,0.55), 0 10px 24px rgba(40,4,4,0.35), 0 0 0 1px rgba(227,195,113,0.55), inset 0 0 90px rgba(0,0,0,0.42)',
+          boxShadow: '0 0 0 1px rgba(227,195,113,0.55), inset 0 0 90px rgba(0,0,0,0.42)',
         }}
       >
-        {/* Ceremonial scroll unfurl sheen (brief, non-blocking, plays once) */}
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[#FFE6A3]/20 via-transparent to-transparent"
-          initial={{ y: '-100%', opacity: 0.4 }}
-          animate={inView ? { y: '100%', opacity: 0 } : { y: '-100%', opacity: 0.4 }}
-          transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
-        />
         {/* Subtle dynamic gold sheen reacting to 3D tilt */}
         {sheenStyle && (
           <motion.div
@@ -212,6 +230,22 @@ export default function ScrollBanner({ children, contentClassName = '', sheenSty
         <div className={`relative z-20 ${contentClassName}`}>
           {children}
         </div>
+      </motion.div>
+
+      {/* Bottom rod with the cloth still rolled on it: travels down as the scroll opens, then stays */}
+      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20" style={{ y: rollerY }}>
+        <div className="absolute inset-x-0 bottom-0 translate-y-1/2">
+          <motion.div
+            className="absolute inset-x-[2px] top-1/2 -mt-[21px] h-[42px] rounded-[10px]"
+            style={{
+              scaleY: rollScale,
+              background: 'linear-gradient(to bottom, #5A0B11 0%, #C8323A 32%, #9A1B22 55%, #3E060A 100%)',
+              boxShadow: '0 10px 18px rgba(40,4,4,0.45)',
+            }}
+          />
+          <Rod />
+        </div>
+      </motion.div>
       </div>
     </div>
   );

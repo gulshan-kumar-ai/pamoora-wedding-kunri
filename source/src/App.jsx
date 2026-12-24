@@ -245,7 +245,7 @@ function AppContent() {
             {t('skipToContent')}
           </a>
         )}
-        <TopBar wedding={w} onQuickDetails={() => setQuickDetailsOpen(true)} onReplay={replay} />
+        <TopBar onQuickDetails={() => setQuickDetailsOpen(true)} onReplay={replay} />
         <main id="main-content" className="overflow-x-clip">
           {/* Phase 1 · Temple courtyard → doorway light */}
           <HeroScene wedding={w} />

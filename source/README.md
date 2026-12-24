@@ -121,7 +121,7 @@ over through an AudioContext unlocked in the same tap.
    flies round a 3D model of the chowk (`src/village3d`): from above the canopy, down through the
    arches to the Oms, out to the front, once round it and back. Phones and small windows fly the same
    way in a shorter run, framed for a tall screen, and end with the caption under the chowk. Where 3D
-   can't run, and with reduced motion, the pictures stand in (on phones the front picture, once,
+   can't run, the pictures stand in (on phones the front picture, once,
    centred and whole, with the caption under it).
 6. **The Two Baraats** (`components/baraat_routes`): a miniature landscape in CSS 3D (no WebGL): a
    sandstone board with terraced hills, villages, gardens and the two brides' wedding pavilions, seen
@@ -190,6 +190,9 @@ of three routes:
 | set | any | Posted to your Google Sheet; the guest sees "Your reply has reached the family". If the Sheet can't be reached, the guest is offered WhatsApp instead. |
 | `null` | set | The reply opens in WhatsApp, addressed to that number, ready to send (see the message below). |
 | `null` | `null` | The reply opens in WhatsApp and the guest picks whom to send it to (whoever invited them). |
+
+To offer a choice of people, list them in `rsvp.contacts` (`{ name, whatsapp }`): the form then shows one
+WhatsApp button per person, with their name, in place of the single `rsvp.whatsapp` number.
 
 The WhatsApp message is written in the guest's language, for example:
 

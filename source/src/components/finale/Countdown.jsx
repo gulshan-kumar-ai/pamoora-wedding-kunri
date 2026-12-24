@@ -25,21 +25,21 @@ function daysBetween(todayIso, targetIso) {
 function Unit({ value, label, short, pad = 2 }) {
   const text = String(value).padStart(pad, '0');
   return (
-    <div className="countdown-unit flex min-w-0 flex-col items-center rounded-2xl border border-gold/60 bg-[rgba(42,15,20,0.78)] px-1.5 py-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.3)] sm:px-5 sm:py-3.5 md:bg-[rgba(42,15,20,0.6)] md:backdrop-blur-sm">
-      <span className="relative flex h-[1.1em] items-center justify-center overflow-hidden font-display text-[clamp(1.85rem,7.5vw,3.4rem)] font-semibold leading-none tabular-nums text-gold-light">
+    <div className="countdown-unit flex min-w-0 flex-col items-center px-1 py-1 sm:px-4">
+      <span className="relative flex h-[1.1em] items-center justify-center overflow-hidden font-display text-[clamp(1.75rem,6.5vw,3rem)] font-semibold leading-none tabular-nums text-gold-pale [text-shadow:0_2px_12px_rgba(20,4,8,0.65)]">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={text}
-            initial={{ y: '-50%', opacity: 0 }}
+            initial={{ y: '-40%', opacity: 0 }}
             animate={{ y: '0%', opacity: 1 }}
-            exit={{ y: '50%', opacity: 0 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ y: '40%', opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
             {text}
           </motion.span>
         </AnimatePresence>
       </span>
-      <span className="countdown-label mt-1.5 max-w-full font-sans text-xs font-semibold uppercase tracking-[0.06em] text-ivory sm:text-[13px] sm:tracking-[0.18em]">
+      <span className="countdown-label mt-1.5 max-w-full font-sans text-[12px] font-medium uppercase tracking-[0.06em] text-ivory/90 rtl:tracking-normal sm:text-[13px] sm:tracking-[0.18em]">
         <span className="min-[380px]:hidden">{short}</span>
         <span className="hidden min-[380px]:inline">{label}</span>
       </span>
@@ -50,7 +50,7 @@ function Unit({ value, label, short, pad = 2 }) {
 /**
  * Milestone-aware countdown in Asia/Karachi:
  *  1. Before 17 Jan 2027 10:00 PKT -> live countdown ("Celebrations Begin In")
- *  2. 17–20 Jan 2027 -> date-based milestone for Grouve & Payal (20 January 2027)
+ *  2. 17–19 Jan 2027 -> date-based milestone for Grouve & Payal (19 January 2027)
  *  3. 21–31 Jan 2027 -> date-based milestone for Gulshan & Prena (31 January 2027)
  *  4. After 31 Jan 2027 -> warm thank-you message (never negative countdowns)
  */
@@ -83,7 +83,10 @@ export default function Countdown({ target, couples, milestones = [], timeZone =
     const when = `${formatDay(target, timeZone, language)}${t('comma')}${formatTime(target, timeZone, language)}`;
     return (
       <div ref={ref} role="timer" aria-label={t('countdownTo', { date: when })} className="w-full">
-        <div className="mx-auto grid max-w-2xl grid-cols-4 gap-2 sm:gap-4" aria-hidden="true">
+        <div
+          className="mx-auto grid w-full max-w-[33rem] grid-cols-4 divide-x divide-gold/25 rounded-2xl border border-gold/30 bg-[rgba(26,8,16,0.36)] px-1 py-2.5 shadow-[0_8px_28px_rgba(16,4,10,0.28)] backdrop-blur-[2px] rtl:divide-x-reverse sm:px-2 sm:py-3"
+          aria-hidden="true"
+        >
           <Unit value={left.days} label={t('days')} short={t('daysShort')} pad={left.days > 99 ? 3 : 2} />
           <Unit value={left.hours} label={t('hours')} short={t('hoursShort')} />
           <Unit value={left.minutes} label={t('minutes')} short={t('minutesShort')} />
@@ -105,18 +108,18 @@ export default function Countdown({ target, couples, milestones = [], timeZone =
     const dateLine = formatDate(nextMilestone.date, timeZone, language);
 
     return (
-      <div ref={ref} className="mx-auto max-w-lg rounded-2xl border border-gold/60 bg-[rgba(42,15,20,0.82)] px-6 py-4 text-center shadow-[0_12px_32px_rgba(0,0,0,0.35)]">
+      <div ref={ref} className="mx-auto max-w-lg rounded-2xl border border-gold/30 bg-[rgba(26,8,16,0.42)] px-6 py-3.5 text-center backdrop-blur-[2px]">
         {diff === 0 && (
           <p className="font-sans text-xs font-semibold uppercase tracking-[0.22em] text-saffron-light">
             {t('countdownToday')}
           </p>
         )}
-        <p className="mt-1 font-display text-[clamp(1.45rem,4vw,2.1rem)] font-semibold text-gold-pale">
+        <p className="mt-0.5 font-display text-[clamp(1.45rem,4vw,2.1rem)] font-semibold text-gold-pale">
           <bdi dir="ltr">{coupleLine}</bdi> — <bdi>{dateLine}</bdi>
         </p>
         {nextMilestone.town && <p className="mt-0.5 font-sans text-sm text-ivory/85">{nextMilestone.town}</p>}
         {diff > 0 && (
-          <p className="mt-2 inline-block rounded-full border border-gold/45 bg-white/10 px-4 py-1 font-sans text-sm font-semibold text-gold-light">
+          <p className="mt-2 inline-block rounded-full border border-gold/40 bg-white/10 px-4 py-1 font-sans text-sm font-semibold text-gold-light">
             {diff === 1 ? t('countdown1DayLeft') : t('countdownDaysLeft', { n: diff })}
           </p>
         )}
@@ -126,7 +129,7 @@ export default function Countdown({ target, couples, milestones = [], timeZone =
 
   // Phase 4: After all celebrations conclude
   return (
-    <div ref={ref} className="mx-auto max-w-lg rounded-2xl border border-gold/60 bg-[rgba(42,15,20,0.82)] px-6 py-4 text-center shadow-[0_12px_32px_rgba(0,0,0,0.35)]">
+    <div ref={ref} className="mx-auto max-w-lg rounded-2xl border border-gold/30 bg-[rgba(26,8,16,0.42)] px-6 py-3.5 text-center backdrop-blur-[2px]">
       <p className="font-display text-lg italic text-ivory/90 sm:text-xl">{t('countdownThankYouBody')}</p>
     </div>
   );
