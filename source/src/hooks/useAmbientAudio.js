@@ -2,21 +2,26 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const FADE_MS = 1200;
 const DRONE_VOLUME = 0.32;
-// Set when the guest turns the music off; kept for the rest of the visit (this tab), reloads included
+// Persists the guest's audio mute preference across visits
 const MUSIC_OFF_KEY = 'pamoora-music-off';
 
 const musicOff = {
   get() {
     try {
-      return sessionStorage.getItem(MUSIC_OFF_KEY) === '1';
+      return localStorage.getItem(MUSIC_OFF_KEY) === '1' || sessionStorage.getItem(MUSIC_OFF_KEY) === '1';
     } catch {
       return false;
     }
   },
   set(off) {
     try {
-      if (off) sessionStorage.setItem(MUSIC_OFF_KEY, '1');
-      else sessionStorage.removeItem(MUSIC_OFF_KEY);
+      if (off) {
+        localStorage.setItem(MUSIC_OFF_KEY, '1');
+        sessionStorage.setItem(MUSIC_OFF_KEY, '1');
+      } else {
+        localStorage.removeItem(MUSIC_OFF_KEY);
+        sessionStorage.removeItem(MUSIC_OFF_KEY);
+      }
     } catch {
       /* storage disabled: the choice just isn't remembered */
     }
@@ -41,6 +46,7 @@ const musicOff = {
  */
 export function useAmbientAudio({ src, volume = 0.8, title, artist }) {
   const [playing, setPlaying] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
   const audioRef = useRef(null);
   const ctxRef = useRef(null);
   const droneRef = useRef(null);
@@ -128,6 +134,7 @@ export function useAmbientAudio({ src, volume = 0.8, title, artist }) {
         .then(() => {
           if (!wantRef.current) return; // turned off while it was starting: the fade-out carries on
           setPlaying(true);
+          setUnavailable(false);
           fadeTo(audio, volume);
           if (ctx && !droneRef.current) ctx.suspend().catch(() => {});
         })
@@ -140,16 +147,26 @@ export function useAmbientAudio({ src, volume = 0.8, title, artist }) {
           }
           // Missing or unsupported file: use the drone from now on
           audioRef.current = null;
-          if (startDrone()) setPlaying(true);
-          else {
+          if (startDrone()) {
+            setPlaying(true);
+            setUnavailable(false);
+          } else {
             wantRef.current = false;
             setPlaying(false);
+            setUnavailable(true);
           }
         });
       return;
     }
 
-    if (startDrone()) setPlaying(true);
+    if (startDrone()) {
+      setPlaying(true);
+      setUnavailable(false);
+    } else {
+      wantRef.current = false;
+      setPlaying(false);
+      setUnavailable(true);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src, volume]);
 
@@ -166,21 +183,9 @@ export function useAmbientAudio({ src, volume = 0.8, title, artist }) {
 
   const toggle = useCallback(() => (playing ? pause() : play()), [playing, play, pause]);
 
-  // On by default: it starts at the guest's first tap, click or key press (and at each one after, until
-  // it plays), unless they have turned it off. Not on the music button: it does its own. Nothing is
-  // tried before that first tap, so the recording is not downloaded while the page itself is loading.
-  const playRef = useRef(play);
-  playRef.current = play;
-  useEffect(() => {
-    const start = (event) => {
-      if (offRef.current || wantRef.current) return;
-      if (event?.target?.closest?.('[data-music-toggle]')) return;
-      playRef.current({ quiet: true });
-    };
-    const events = ['click', 'touchend', 'keydown'];
-    events.forEach((type) => window.addEventListener(type, start, true));
-    return () => events.forEach((type) => window.removeEventListener(type, start, true));
-  }, []);
+  // Explicit guest interaction only: audio starts when the guest taps "Open Invitation" or the
+  // Music toggle, so "Open Without Music", "Quick Details", and language toggles remain silent.
+  // Nothing is preloaded until the guest requests playback.
 
   // Quiet while the guest is in another app or tab; carry on when they return
   useEffect(() => {
@@ -248,7 +253,7 @@ export function useAmbientAudio({ src, volume = 0.8, title, artist }) {
     [],
   );
 
-  return { playing, play, pause, toggle };
+  return { playing, unavailable, play, pause, toggle };
 }
 
 /* ── Synthesized tanpura drone (the fallback) ─────────────────────────────── */

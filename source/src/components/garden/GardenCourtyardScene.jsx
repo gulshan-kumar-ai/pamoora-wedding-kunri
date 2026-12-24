@@ -45,34 +45,28 @@ export default function GardenCourtyardScene({ wedding }) {
   const strut = animate && !reduceMotion;
   const g = artwork.garden;
 
-  // The garden slides in under the last 30vh of the temple walk-in and fades in over the
-  // doorway light while both are on screen: a crossfade, never an empty white screen.
-  const { scrollYProgress: reveal } = useScroll({ target: ref, offset: ['start start', 'start -30vh'] });
+  // The garden slides in under the last portion of the temple walk-in and fades in smoothly
+  const { scrollYProgress: reveal } = useScroll({ target: ref, offset: ['start end', 'start 0.35'] });
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  // Phase 1 exit progression: 0 while reading `#invitation`, smoothly 0 → 1 as the guest scrolls
-  // downward past the invitation card toward the Royal Burgundy Meet the Couples hall.
   const { scrollYProgress: leaveP } = useScroll({ target: invRef, offset: ['center center', 'end start'] });
 
   const stageOpacity = useTransform(reveal, [0, 1], [0, 1]);
-  const arcadeY = useTransform(p, [0, 1], ['3%', '-3%']);
-  const railY = useTransform(p, [0, 1], ['7%', '-7%']);
-  const groundY = useTransform(p, [0, 1], ['12%', '-12%']);
-  const toranY = useTransform(p, [0.15, 0.5], ['0%', '-130%']);
-  // On narrow screens the card is taller relative to the viewport, so dim a bit more
-  // so the moving peacocks and foliage don't distract while the card is being read.
+  const arcadeY = useTransform(p, [0, 1], ['2%', '-2%']);
+  const railY = useTransform(p, [0, 1], ['5%', '-5%']);
+  const groundY = useTransform(p, [0, 1], ['8%', '-8%']);
+  const toranY = useTransform(p, [0.15, 0.5], ['0%', '-110%']);
   const isNarrow = useMediaQuery('(max-width: 639px)');
-  const dimMax = isNarrow ? 0.28 : 0.18;
-  const dim = useTransform(p, [0.3, 0.45, 0.75, 0.85], [0, dimMax, dimMax, 0]);
+  const dimMax = isNarrow ? 0.24 : 0.16;
+  const dim = useTransform(p, [0.25, 0.45, 0.75, 0.9], [0, dimMax, dimMax, 0]);
 
-  // Phase 1 — Opening invitation recedes gently in 3D space while the courtyard twilight warms to burgundy.
-  const cardRecedeScale = useTransform(leaveP, [0.1, 0.92], [1, reduceMotion ? 1 : isNarrow ? 0.95 : 0.89]);
-  const cardRecedeRotateX = useTransform(leaveP, [0.1, 0.92], [0, reduceMotion ? 0 : isNarrow ? 3 : 8]);
-  const cardRecedeY = useTransform(leaveP, [0.1, 0.92], [0, reduceMotion ? 0 : -26]);
-  const cardRecedeOpacity = useTransform(leaveP, [0.14, 0.92], [1, reduceMotion ? 1 : 0.16]);
-  const burgundyWash = useTransform(leaveP, [0.08, 0.78], [0, 1]);
+  const cardRecedeScale = useTransform(leaveP, [0.15, 0.95], [1, reduceMotion ? 1 : isNarrow ? 0.97 : 0.94]);
+  const cardRecedeRotateX = useTransform(leaveP, [0.15, 0.95], [0, reduceMotion ? 0 : isNarrow ? 1.5 : 4]);
+  const cardRecedeY = useTransform(leaveP, [0.15, 0.95], [0, reduceMotion ? 0 : -14]);
+  const cardRecedeOpacity = useTransform(leaveP, [0.2, 0.95], [1, reduceMotion ? 1 : 0.75]);
+  const burgundyWash = useTransform(leaveP, [0.15, 0.85], [0, 0.92]);
 
   return (
-    <section ref={ref} data-spills className="relative -mt-[130svh]" aria-label={t('formalInvitation')}>
+    <section ref={ref} data-spills className="relative -mt-[34svh]" aria-label={t('formalInvitation')}>
       {/* Sticky backdrop */}
       <motion.div className="stage pointer-events-none sticky top-0 h-[100svh] w-full overflow-hidden bg-[#5D7C38]" style={{ opacity: stageOpacity }}>
         <ArtLayer image={g.backdrop}>
@@ -131,7 +125,7 @@ export default function GardenCourtyardScene({ wedding }) {
       </motion.div>
 
       {/* Scrolling content over the backdrop */}
-      <div className="relative z-10 -mt-[100svh] px-3 pb-16 pt-[126svh] sm:px-6 sm:pb-[26svh] sm:pt-[122svh]">
+      <div className="relative z-10 -mt-[100svh] px-3 pb-12 pt-[40svh] sm:px-6 sm:pb-20 sm:pt-[44svh]">
         <div ref={invRef} id="invitation" style={{ perspective: '1200px' }}>
           <motion.div
             className="relative isolate"
@@ -141,7 +135,6 @@ export default function GardenCourtyardScene({ wedding }) {
               y: cardRecedeY,
               opacity: cardRecedeOpacity,
               transformOrigin: '50% 35%',
-              willChange: 'transform, opacity',
             }}
           >
             {/* Warm lamplight behind the card, lifting it off the busy garden */}

@@ -31,10 +31,11 @@ function NoteIcon() {
   );
 }
 
-/** Ambient-music toggle for the top bar. The music is on by default (see useAmbientAudio); this turns it off and on. */
+/** Ambient-music toggle for the top bar with explicit On / Off / Unavailable states. */
 export default function MusicToggle() {
-  const { playing, toggle } = useAudio();
+  const { playing, unavailable, toggle } = useAudio();
   const { t } = useLanguage();
+  const label = unavailable ? t('musicUnavailable') : playing ? t('musicOn') : t('musicOff');
 
   return (
     <button
@@ -42,26 +43,19 @@ export default function MusicToggle() {
         onClick={toggle}
         data-music-toggle=""
         aria-pressed={playing}
-        aria-label={playing ? t('musicPause') : t('musicPlay')}
-        className="group relative flex h-12 items-center gap-2 rounded-full border border-gold/70 bg-ivory/95 pl-[14px] pr-[14px] text-crimson shadow-[0_4px_24px_rgba(169,50,38,0.18)] transition-colors md:bg-ivory/80 md:backdrop-blur-md hover:bg-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+        aria-label={unavailable ? t('musicUnavailable') : playing ? t('musicPause') : t('musicPlay')}
+        className="group relative flex h-11 items-center gap-2 rounded-full border border-gold/70 bg-ivory/95 pl-[12px] pr-[12px] text-crimson shadow-[0_4px_18px_rgba(169,50,38,0.16)] transition-colors md:bg-ivory/85 md:backdrop-blur-md hover:bg-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
       >
-        {/* A brief invitation to tap, three pulses and then still, never a pulse that runs forever */}
-        {!playing && (
-          <span
-            className="pointer-events-none absolute inset-0 animate-ping rounded-full border border-gold/50 [animation-delay:1.6s] [animation-duration:2.6s] [animation-fill-mode:both] [animation-iteration-count:3]"
-            aria-hidden="true"
-          />
-        )}
         <span className="flex h-5 w-5 items-center justify-center">{playing ? <Bars /> : <NoteIcon />}</span>
         <AnimatePresence initial={false}>
           <motion.span
-            key={playing ? 'on' : 'off'}
+            key={unavailable ? 'unavail' : playing ? 'on' : 'off'}
             initial={{ opacity: 0, width: 0 }}
             animate={{ opacity: 1, width: 'auto' }}
             exit={{ opacity: 0, width: 0 }}
-            className="hidden overflow-hidden whitespace-nowrap font-sans text-xs font-medium uppercase tracking-[0.18em] text-charcoal sm:inline"
+            className="hidden overflow-hidden whitespace-nowrap font-sans text-xs font-medium uppercase tracking-[0.16em] text-charcoal sm:inline"
           >
-            {playing ? t('musicOn') : t('musicOff')}
+            {label}
           </motion.span>
         </AnimatePresence>
       </button>

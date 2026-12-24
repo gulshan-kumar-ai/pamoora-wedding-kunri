@@ -116,29 +116,28 @@ export function RoyalOmMedallion({ className = '', animate = true }) {
   const rays = 32;
   return (
     <span role="img" aria-label="Om" className={`relative inline-block aspect-square ${className}`}>
-      {/* Lamp-glow, breathing */}
-      {/* (the breathing is on the picture, not the circle in it, so the GPU does it without redrawing) */}
+      {/* Lamp-glow, gently breathing */}
       <svg
         viewBox="0 0 120 120"
         className={`absolute inset-[-28%] h-[156%] w-[156%] ${animate ? 'amb amb-breathe' : ''}`}
-        style={animate ? { '--dur': '6s' } : undefined}
+        style={animate ? { '--dur': '8s' } : undefined}
         aria-hidden="true"
       >
         <defs>
           <radialGradient id={glow} cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0.3" stopColor="#FFE7B0" stopOpacity="0.85" />
-            <stop offset="0.62" stopColor="#F5C877" stopOpacity="0.3" />
+            <stop offset="0.3" stopColor="#FFE7B0" stopOpacity="0.82" />
+            <stop offset="0.62" stopColor="#F5C877" stopOpacity="0.28" />
             <stop offset="1" stopColor="#F5C877" stopOpacity="0" />
           </radialGradient>
         </defs>
         <circle cx="60" cy="60" r="60" fill={`url(#${glow})`} />
       </svg>
 
-      {/* Slender gold rays, long and short in turn, turning slowly */}
-      <svg viewBox="0 0 200 200" className={`absolute inset-[-42%] h-[184%] w-[184%] ${animate ? 'animate-[spin-slow_140s_linear_infinite]' : ''}`} aria-hidden="true">
+      {/* Slender static gold rays */}
+      <svg viewBox="0 0 200 200" className="absolute inset-[-42%] h-[184%] w-[184%]" aria-hidden="true">
         <defs>
           <radialGradient id={ray} gradientUnits="userSpaceOnUse" cx="100" cy="100" r="98">
-            <stop offset="0.5" stopColor="#C9A75E" stopOpacity="0.75" />
+            <stop offset="0.5" stopColor="#C9A75E" stopOpacity="0.7" />
             <stop offset="1" stopColor="#C9A75E" stopOpacity="0" />
           </radialGradient>
         </defs>
@@ -152,23 +151,12 @@ export function RoyalOmMedallion({ className = '', animate = true }) {
             return `M${pt(r0, a - w)}L${pt(r1, a)}L${pt(r0, a + w)}Z`;
           }).join('')}
           fill={`url(#${ray})`}
-          opacity="0.6"
+          opacity="0.55"
         />
       </svg>
 
-      {/* Rings of light swelling outward from the medallion, one after the other */}
-      {animate &&
-        [0, 1].map((i) => (
-          <span
-            key={i}
-            aria-hidden="true"
-            className="amb amb-aura pointer-events-none absolute inset-[4%] rounded-full border border-royal-gold/70 shadow-[0_0_10px_rgba(233,210,144,0.55)]"
-            style={{ '--dur': '5.2s', '--delay': `${i * 2.6}s` }}
-          />
-        ))}
-
-      {/* Ring of lotus petals */}
-      <svg viewBox="0 0 120 120" className={`absolute inset-0 h-full w-full ${animate ? 'animate-[spin-slow_72s_linear_infinite]' : ''}`} aria-hidden="true">
+      {/* Ring of lotus petals (still and dignified) */}
+      <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
           <linearGradient id={gold} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#F1DE9C" />
@@ -205,8 +193,8 @@ export function RoyalOmMedallion({ className = '', animate = true }) {
         <circle cx="60" cy="60" r="34" fill={`url(#${core})`} stroke={`url(#${gold}-rim)`} strokeWidth="2.6" />
       </svg>
 
-      {/* Dotted inner ring with its four gold points, turning the other way */}
-      <svg viewBox="0 0 120 120" className={`absolute inset-0 h-full w-full ${animate ? 'animate-[spin-slow_48s_linear_infinite_reverse]' : ''}`} aria-hidden="true">
+      {/* Dotted inner ring with its four gold points */}
+      <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <circle cx="60" cy="60" r="29" fill="none" stroke="#B89552" strokeWidth="0.7" strokeDasharray="1.6 2.6" />
         {[0, 90, 180, 270].map((a) => (
           <circle key={a} cx="60" cy="22.5" r="1.6" fill="#B89552" transform={`rotate(${a} 60 60)`} />
@@ -229,30 +217,15 @@ export function RoyalOmMedallion({ className = '', animate = true }) {
         </text>
       </svg>
 
-      {/* Now and then a gleam of light crosses the medallion's face */}
+      {/* Occasional restrained gleam across the medallion */}
       {animate && (
         <span aria-hidden="true" className="pointer-events-none absolute inset-[17.5%] overflow-hidden rounded-full">
           <span
-            className="amb amb-gleam absolute inset-y-[-10%] left-0 w-[60%] bg-[linear-gradient(105deg,transparent_18%,rgba(255,238,190,0.55)_38%,rgba(255,253,242,0.95)_50%,rgba(255,238,190,0.55)_62%,transparent_82%)]"
-            style={{ '--dur': '7s', '--delay': '2.4s' }}
+            className="amb amb-gleam absolute inset-y-[-10%] left-0 w-[60%] bg-[linear-gradient(105deg,transparent_18%,rgba(255,238,190,0.45)_38%,rgba(255,253,242,0.8)_50%,rgba(255,238,190,0.45)_62%,transparent_82%)]"
+            style={{ '--dur': '11s', '--delay': '3s' }}
           />
         </span>
       )}
-
-      {/* Gold sparkles twinkling round it */}
-      {animate &&
-        SPARKLES.map(({ left, top, size, dur, delay }, i) => (
-          <svg
-            key={i}
-            viewBox="-10 -10 20 20"
-            aria-hidden="true"
-            className="amb amb-twinkle pointer-events-none absolute"
-            style={{ left: `${left}%`, top: `${top}%`, width: `${size}%`, height: `${size}%`, '--dur': `${dur}s`, '--delay': `${delay}s` }}
-          >
-            <path d="M0 -10 Q1.2 -1.2 10 0 Q1.2 1.2 0 10 Q-1.2 1.2 -10 0 Q-1.2 -1.2 0 -10 Z" fill="#F3E0A0" />
-            <circle r="1.6" fill="#FFFBEA" />
-          </svg>
-        ))}
     </span>
   );
 }
@@ -279,7 +252,7 @@ export default function SacredEmblem({ om = true, swastika = true, animate = tru
   // (the pop on the wrapper, the turn on the drawing: the two transforms would otherwise clash)
   const sathiya = (
     <span className={`inline-flex ${animate ? 'royal-pop' : ''}`}>
-      <Swastika className={`h-[clamp(15px,2.5svh,22px)] w-auto text-royal-red ${animate ? 'amb amb-spin' : ''}`} />
+      <Swastika className="h-[clamp(15px,2.5svh,22px)] w-auto text-royal-red" />
     </span>
   );
   return (

@@ -116,11 +116,15 @@ function dayRange(from, to, lang) {
 const NIGHT_ENDS_HOUR = 4;
 const NIGHT_OF = { ur: (w) => `${w} کی رات`, sd: (w) => `${w} جي رات` };
 const startsAfterMidnight = (iso, timeZone) => !/^\d{4}-\d{2}-\d{2}$/.test(iso) && parts(iso, timeZone).hour < NIGHT_ENDS_HOUR;
+/** Exact calendar YYYY-MM-DD in `timeZone` (use this for "today" / midnight-safe comparisons). */
+export function calendarDateInZone(iso, timeZone) {
+  const d = parts(iso, timeZone);
+  return `${d.year}-${String(d.month + 1).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
+}
 /** YYYY-MM-DD of the day a guest would name for this start (or for a bare YYYY-MM-DD date). */
 export function guestDate(iso, timeZone) {
   const at = startsAfterMidnight(iso, timeZone) ? new Date(Date.parse(iso) - 6 * 3600 * 1000).toISOString() : iso;
-  const d = parts(at, timeZone);
-  return `${d.year}-${String(d.month + 1).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
+  return calendarDateInZone(at, timeZone);
 }
 
 /** An event's day: "Sunday night, 17 January 2027" for one starting at midnight on the 18th, else as formatDay. */

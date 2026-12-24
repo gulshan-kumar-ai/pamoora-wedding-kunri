@@ -21,7 +21,7 @@ export default {
         saffron: {
           DEFAULT: '#E8A33D', // marigold
           light: '#F0B966',
-          dark: '#C27A1F',
+          dark: '#93560A',
         },
         crimson: {
           DEFAULT: '#9E1B32', // sindoor
@@ -32,7 +32,7 @@ export default {
           DEFAULT: '#C9A24B',
           light: '#E2CA82',
           pale: '#F2E3B8',
-          dark: '#8B6B1F',
+          dark: '#75571D',
         },
         ivory: {
           DEFAULT: '#FBF5EA',
@@ -44,11 +44,11 @@ export default {
         },
         // The royal palette of the hero (palace entrance): burgundy names, antique-gold titles and
         // rules, warm ivory panels, traditional red accents. `gold-deep` is the antique gold dark
-        // enough to read as small text on ivory.
+        // enough to read as small text on ivory (>= 4.5:1 AA).
         royal: {
           burgundy: '#571A1C',
           gold: '#B89552',
-          'gold-deep': '#86672A',
+          'gold-deep': '#75571D',
           ivory: '#F4E8D0',
           red: '#8E3025',
         },

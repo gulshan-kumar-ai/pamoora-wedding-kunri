@@ -21,16 +21,15 @@ function socialMeta(mode) {
   const [a, b] = wedding.couples;
   const names = `${a.groom} & ${a.bride} · ${b.groom} & ${b.bride}`;
   // The bold first line of a link preview: what the link is, and whose
-  const title = `Wedding Invitation · ${a.groom} & ${a.bride} and ${b.groom} & ${b.bride}`;
-  // "… the weddings of twin brothers: Grouve & Payal — 19 January 2027 · Mithi; Gulshan & Prena — 31 January
-  // 2027 · Karachi. Celebrations begin 16 January · Kunri, Sindh."
+  const title = `${a.groom} & ${a.bride} | ${b.groom} & ${b.bride} — Pamoora Wedding Celebration`;
   const days = weddingDays(wedding).map(weddingDayLine).join('; ');
-  const description = `You are warmly invited to the weddings of twin brothers: ${days}. ${wedding.startLine}.`;
+  const description = `${wedding.tagline} Join the Pamoora family from 17–31 January 2027 (${days}).`;
   // Drawn by scripts/make-share-cards.mjs (npm run share-cards)
   const image = `${site}/share-card.jpg`;
 
   const tags = [
-    `<title>${esc(title)} · ${esc(wedding.location)}</title>`,
+    `<title>${esc(title)}</title>`,
+    site && `<link rel="canonical" href="${esc(site)}/" />`,
     `<meta name="description" content="${esc(description)}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="Pamoora Wedding" />`,
@@ -196,5 +195,5 @@ export default defineConfig(({ mode }) => {
       },
     };
   }
-  return { plugins: [react(), socialMeta(mode), staticGate()] };
+  return { base: './', plugins: [react(), socialMeta(mode), staticGate()] };
 });

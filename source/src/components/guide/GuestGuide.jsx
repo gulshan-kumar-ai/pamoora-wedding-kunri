@@ -115,7 +115,7 @@ function Coordinator({ c }) {
           <p className="mt-0.5 font-sans text-[13px] leading-snug text-charcoal-soft">{c.role}</p>
         </div>
       </div>
-      <p className="mx-4 mt-3.5 rounded-xl border border-dashed border-gold/60 bg-ivory px-3 py-2 text-center font-sans text-[1.08rem] font-semibold tracking-[0.06em] text-crimson sm:mx-5">
+      <p className="mx-4 mt-3.5 rounded-xl border border-gold/55 bg-ivory px-3 py-2 text-center font-sans text-[1.08rem] font-semibold tracking-[0.06em] text-crimson sm:mx-5">
         <bdi dir="ltr">{c.phone}</bdi>
       </p>
       <div className="grid grid-cols-2 gap-2.5 p-4 sm:px-5 sm:pb-5">
@@ -233,10 +233,10 @@ export default function GuestGuide({ wedding }) {
   const { travel, hospitality } = wedding.guide;
   const { t } = useLanguage();
   return (
-    <section className="relative bg-ivory-deep px-5 py-14 sm:px-8 sm:py-16" aria-labelledby="guide-heading">
+    <section className="relative bg-ivory-deep px-5 py-7 sm:px-8 sm:py-9" aria-labelledby="guide-heading">
       <div className="mx-auto max-w-6xl">
         <SectionHeading id="guide-heading" eyebrow={t('guideEyebrow')} title={t('guideTitle')} intro="" />
-        <div className={`mx-auto mt-8 grid gap-6 md:items-start ${travel ? 'max-w-4xl md:grid-cols-2' : 'max-w-[28rem]'}`}>
+        <div className={`mx-auto mt-6 grid gap-5 md:items-start ${travel ? 'max-w-4xl md:grid-cols-2' : 'max-w-[28rem]'}`}>
           {travel && (
             <Column icon={<TravelIcon />} title={travel.title} index={0}>
               <Points points={travel.points} />

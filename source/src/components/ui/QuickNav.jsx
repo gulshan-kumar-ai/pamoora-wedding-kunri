@@ -102,7 +102,7 @@ export default function QuickNav() {
   const show = past && !end && !typing && !tucked;
 
   const item = (selected) =>
-    `relative min-h-[44px] rounded-full px-2.5 py-2.5 font-sans text-[11px] font-semibold uppercase tracking-[0.04em] transition-colors min-[360px]:px-3 min-[360px]:text-[13px] min-[360px]:tracking-[0.06em] sm:px-5 sm:tracking-[0.12em] focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron ${
+    `relative min-h-[44px] rounded-full px-2.5 py-2.5 font-sans text-[12px] font-semibold uppercase tracking-[0.03em] transition-colors min-[360px]:px-3 min-[360px]:text-[13px] min-[360px]:tracking-[0.06em] sm:px-5 sm:tracking-[0.12em] focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron ${
       selected ? 'bg-gold-pale text-crimson' : 'text-charcoal hover:text-crimson'
     }`;
 

@@ -303,8 +303,8 @@ export default function VillageScene({ wedding }) {
   }, [ready]);
 
   const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] });
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const glowScale = useTransform(p, [0, 0.5, 1], [0.75, 1.1, 1]);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const glowScale = useTransform(p, [0, 0.5, 1], [0.85, 1.08, 1]);
 
   if (!village) return null;
   const heading = (
@@ -344,9 +344,8 @@ export default function VillageScene({ wedding }) {
   if (phone) {
     const in3D = fly && ready;
     return (
-      // The section's own colour is the sky's foot, so when the browser's bars slide away and the
-      // screen grows past the held stage (100svh), the strip below it matches
-      <section ref={ref} id="village" className="relative h-[300svh] bg-[#F2C48F]" aria-labelledby="village-heading">
+      // Compact held viewport (92svh) so the Om Chowk flight stays effortless without scroll fatigue
+      <section ref={ref} id="village" className="relative h-[92svh] bg-[#F2C48F]" aria-labelledby="village-heading">
         {heading}
         <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
           {toran}
@@ -386,7 +385,7 @@ export default function VillageScene({ wedding }) {
   }
 
   return (
-    <section ref={ref} id="village" className={`relative ${fly ? 'h-[460svh] sm:h-[540svh]' : 'h-[300svh] sm:h-[340svh]'}`} aria-labelledby="village-heading">
+    <section ref={ref} id="village" className={`relative ${fly ? 'h-[108svh] sm:h-[112svh]' : 'h-[95svh] sm:h-[105svh]'}`} aria-labelledby="village-heading">
       {heading}
       <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
         {toran}

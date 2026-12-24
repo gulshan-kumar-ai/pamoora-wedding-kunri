@@ -21,16 +21,19 @@ const OPENED_KEY = 'pamoora-opened';
 const SESSION_KEY = 'pamoora-session';
 
 const store = {
-  get(key, storage = localStorage) {
+  resolve(kind) {
+    return kind === 'session' ? window.sessionStorage : window.localStorage;
+  },
+  get(key, kind = 'local') {
     try {
-      return storage.getItem(key);
+      return this.resolve(kind).getItem(key);
     } catch {
       return null;
     }
   },
-  set(key, value, storage = localStorage) {
+  set(key, value, kind = 'local') {
     try {
-      storage.setItem(key, value);
+      this.resolve(kind).setItem(key, value);
     } catch {
       /* private mode or storage disabled: the invite still works, it just won't remember */
     }
@@ -82,13 +85,14 @@ export function getBoot(maxGuests) {
   const params = new URLSearchParams(window.location.search);
   const guest = readGuest(maxGuests);
   const seen = store.get(openedKey(guest)) === '1';
-  const firstLoadThisSession = !store.get(SESSION_KEY, sessionStorage);
-  store.set(SESSION_KEY, '1', sessionStorage);
+  const firstLoadThisSession = !store.get(SESSION_KEY, 'session');
+  store.set(SESSION_KEY, '1', 'session');
 
   const hashId = window.location.hash.slice(1);
-  // The opening doors on every visit and every reload: they greet the guest (by name, on a personal
-  // link), and "Open the Invitation" is the tap that lets the music play
-  const showGate = true;
+  // First-time visitors (or ?intro) see the opening envelope; returning visitors enter directly
+  // with a warm Welcome Back note and a Replay Invitation option.
+  const forceIntro = params.has('intro');
+  const showGate = forceIntro || !seen;
 
   // Every opening of the link, and every reload, starts at the top of the card: the browser does not
   // put the guest back where they were.

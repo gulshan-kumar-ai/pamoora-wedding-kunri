@@ -21,9 +21,9 @@ const STRINGS = ['left', 'right'].flatMap((side) =>
     ...s,
     // the two sides are not mirror images: lengths and rhythm differ a little
     flowers: s.flowers + (side === 'right' ? [-2, 3, -1][i] : 0),
-    dur: 7.2 + rnd() * 4,
-    delay: -rnd() * 11,
-    amp: 0.8 + rnd() * 0.7,
+    dur: 8.4 + rnd() * 4.2,
+    delay: -rnd() * 12,
+    amp: 0.45 + rnd() * 0.55,
     kinds: Array.from({ length: 24 }, () => ['orange', 'gold', 'saffron', 'orange'][Math.floor(rnd() * 4)]),
     turns: Array.from({ length: 24 }, () => rnd() * 360),
   })),
@@ -164,14 +164,14 @@ export function GateCorner({ className = '' }) {
 const mrnd = seeded(47);
 /* A few motes of gold that drift up once as the invitation opens, each at its own pace, round the card
    (behind it, so none settles on its words like a stray dot) */
-const MOTES = Array.from({ length: 10 }, () => ({
-  x: 3 + mrnd() * 94,
-  y: 28 + mrnd() * 66,
-  size: 3 + mrnd() * 3,
-  dur: 4.6 + mrnd() * 2.6,
-  delay: 0.5 + mrnd() * 2.1,
-  dx: (mrnd() - 0.5) * 40,
-  dy: 80 + mrnd() * 90,
+const MOTES = Array.from({ length: 7 }, () => ({
+  x: 5 + mrnd() * 90,
+  y: 30 + mrnd() * 60,
+  size: 3 + mrnd() * 2.5,
+  dur: 4.2 + mrnd() * 2,
+  delay: 0.55 + mrnd() * 1.4,
+  dx: (mrnd() - 0.5) * 32,
+  dy: 70 + mrnd() * 75,
 }));
 
 /** Gold motes across the doorway, which rise and fade once when the card opens (.gate-mote in index.css). */

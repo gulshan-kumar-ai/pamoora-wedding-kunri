@@ -13,16 +13,18 @@ import { newId } from './rsvp';
 const VISITOR_KEY = 'pamoora-visitor';
 const LOGGED_KEY = 'pamoora-visit-logged';
 
-const read = (storage, key) => {
+const read = (kind, key) => {
   try {
-    return storage.getItem(key);
+    const s = kind === 'session' ? window.sessionStorage : window.localStorage;
+    return s.getItem(key);
   } catch {
     return null;
   }
 };
-const write = (storage, key, value) => {
+const write = (kind, key, value) => {
   try {
-    storage.setItem(key, value);
+    const s = kind === 'session' ? window.sessionStorage : window.localStorage;
+    s.setItem(key, value);
   } catch {
     /* private browsing: still counted, just not de-duplicated */
   }
@@ -41,14 +43,14 @@ export function logVisit({ guest, language }) {
   if (!endpoint || !countVisits) return;
   // Opening the downloaded file on the family's own computer is a preview, not a guest's visit
   if (window.location.protocol === 'file:') return;
-  if (read(sessionStorage, LOGGED_KEY)) return;
-  write(sessionStorage, LOGGED_KEY, '1');
+  if (read('session', LOGGED_KEY)) return;
+  write('session', LOGGED_KEY, '1');
 
-  let visitor = read(localStorage, VISITOR_KEY);
+  let visitor = read('local', VISITOR_KEY);
   const returning = !!visitor;
   if (!visitor) {
     visitor = newId();
-    write(localStorage, VISITOR_KEY, visitor);
+    write('local', VISITOR_KEY, visitor);
   }
 
   const body = JSON.stringify({

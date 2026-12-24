@@ -11,7 +11,7 @@ import { formatDayRange, formatShortDay } from '../events/calendar';
 
 const labelCls = 'block font-sans text-xs font-semibold uppercase tracking-[0.18em] text-crimson sm:text-[13px]';
 const inputCls =
-  'mt-2 w-full rounded-xl border border-gold/70 bg-white/70 px-4 py-3 font-sans text-base text-charcoal placeholder:text-charcoal-soft/60 transition focus:border-saffron focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/30 aria-[invalid=true]:border-crimson';
+  'mt-2 w-full scroll-my-20 rounded-xl border border-gold/70 bg-white/70 px-4 py-3 font-sans text-base text-charcoal placeholder:text-charcoal-soft/75 transition focus:border-saffron focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/30 aria-[invalid=true]:border-crimson';
 const WHATSAPP_GREEN = 'bg-[#1F7A4D]';
 
 function FieldError({ id, children }) {
@@ -115,21 +115,38 @@ const WhatsAppIcon = () => (
   </svg>
 );
 
-function Confirmation({ values, delivered, justSent, popupBlocked, waLink, familyNumber, wedding, onEdit }) {
+function Confirmation({ values, delivered, justSent, popupBlocked, waLink, waText, familyNumber, wedding, onEdit }) {
   const { t, language } = useLanguage();
+  const [copiedMsg, setCopiedMsg] = useState(false);
   const yes = values.attending === 'yes';
   const full = values.name.trim().replace(/\s+/g, ' ');
-  // "Sharma Family" reads better in full; long personal names just use the first word
   const name = full.length <= 24 ? full : full.split(' ')[0];
   const pickup = wedding.rsvp.pickupFrom.find((p) => p.id === values.pickup);
   const rows = yes
     ? [
-        [t('sumWeddings'), weddingNames(values.weddings, wedding).join(t('comma'))],
+        [t('sumWeddings'), weddingNames(values.weddings, wedding, t).join(t('comma'))],
         [t('sumGuests'), values.guests],
         values.arrivalDate && [t('sumArrival'), formatShortDay(values.arrivalDate, language)],
         [t('sumPickup'), pickup ? t('pickupFrom', { city: pickup.label }) : t('pickupNoneShort')],
       ].filter(Boolean)
     : [[t('sumAttending'), t('decline')]];
+
+  const copyMessage = async () => {
+    try {
+      await navigator.clipboard.writeText(waText);
+    } catch {
+      const box = document.createElement('textarea');
+      box.value = waText;
+      box.setAttribute('readonly', '');
+      box.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(box);
+      box.select();
+      document.execCommand('copy');
+      box.remove();
+    }
+    setCopiedMsg(true);
+    window.setTimeout(() => setCopiedMsg(false), 2200);
+  };
 
   return (
     <motion.div
@@ -160,15 +177,24 @@ function Confirmation({ values, delivered, justSent, popupBlocked, waLink, famil
           ) : (
             <p className="font-sans text-[15px] leading-relaxed text-charcoal">{t('waSent')}</p>
           )}
-          <a
-            href={waLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`mt-3 inline-flex items-center gap-2 rounded-full ${WHATSAPP_GREEN} px-5 py-2.5 font-sans text-[13px] font-semibold text-white shadow-md transition hover:brightness-110`}
-          >
-            <WhatsAppIcon />
-            {popupBlocked ? t('submitWa') : t('openWaAgain')}
-          </a>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a
+              href={waLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-full ${WHATSAPP_GREEN} px-5 py-2.5 font-sans text-[13px] font-semibold text-white shadow-md transition hover:brightness-110`}
+            >
+              <WhatsAppIcon />
+              {popupBlocked ? t('submitWa') : t('openWaAgain')}
+            </a>
+            <button
+              type="button"
+              onClick={copyMessage}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-gold/70 bg-ivory px-4 py-2.5 font-sans text-[13px] font-semibold text-crimson transition hover:bg-gold-pale"
+            >
+              {copiedMsg ? t('rsvpMessageCopied') : t('copyRsvpMessage')}
+            </button>
+          </div>
         </div>
       ) : (
         <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#1F7A4D]/10 px-4 py-2 font-sans text-[15px] font-semibold text-[#1F7A4D]">
@@ -222,15 +248,14 @@ export default function RSVPSection({ wedding, guest }) {
   const { t, language } = useLanguage();
   const uid = useId();
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const initial = useMemo(() => normalizeSaved(readRsvp(), guest), []);
   const idRef = useRef(initial?.id ?? newId());
-  const [open, setOpen] = useState(() => window.location.hash === '#rsvp');
   const [values, setValues] = useState(initial?.values ?? emptyValues(guest));
   const [delivered, setDelivered] = useState(initial?.delivered ?? null);
   const [status, setStatus] = useState(initial?.delivered ? 'done' : 'idle'); // idle | sending | error | done
   const [justSent, setJustSent] = useState(false);
   const [popupBlocked, setPopupBlocked] = useState(false);
+  const [copiedFallback, setCopiedFallback] = useState(false);
   const [errors, setErrors] = useState({});
   const [honeypot, setHoneypot] = useState('');
   const undelivered = !!initial && !initial.delivered && status !== 'done';
@@ -254,14 +279,17 @@ export default function RSVPSection({ wedding, guest }) {
   };
   const setGuests = (n) => setValue('guests', Math.max(1, Math.min(rsvp.maxGuests, n)));
 
-  // The dock's RSVP button opens the form as it scrolls here
+  // Focus the name input when navigated via RSVP shortcut
   useEffect(() => {
-    const show = () => setOpen(true);
-    window.addEventListener(RSVP_OPEN, show);
-    return () => window.removeEventListener(RSVP_OPEN, show);
-  }, []);
+    const onOpen = () => {
+      document.getElementById(`${uid}-name`)?.focus({ preventScroll: true });
+    };
+    window.addEventListener(RSVP_OPEN, onOpen);
+    return () => window.removeEventListener(RSVP_OPEN, onOpen);
+  }, [uid]);
 
-  const waLink = whatsAppLink(rsvp.whatsapp, whatsAppText({ values, wedding, t, language }));
+  const waText = whatsAppText({ values, wedding, t, language });
+  const waLink = whatsAppLink(rsvp.whatsapp, waText);
   const c1 = `${couples[0].groom} & ${couples[0].bride}`;
   const c2 = `${couples[1].groom} & ${couples[1].bride}`;
 
@@ -301,42 +329,40 @@ export default function RSVPSection({ wedding, guest }) {
     }
   };
 
+  const copyFallback = async () => {
+    const errs = validate(values, t);
+    setErrors(errs);
+    const first = Object.keys(errs)[0];
+    if (first) {
+      document.getElementById(`${uid}-${first}`)?.focus();
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(waText);
+    } catch {
+      const box = document.createElement('textarea');
+      box.value = waText;
+      box.setAttribute('readonly', '');
+      box.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(box);
+      box.select();
+      document.execCommand('copy');
+      box.remove();
+    }
+    setCopiedFallback(true);
+    window.setTimeout(() => setCopiedFallback(false), 2400);
+  };
+
   const describedBy = (key) => (errors[key] ? `${uid}-${key}-error` : undefined);
   const submitLabel = status === 'sending' ? t('sending') : !rsvp.endpoint ? t('submitWa') : yes || !values.attending ? t('submit') : t('submitDecline');
 
   return (
-    <section id="rsvp" className="relative overflow-hidden bg-ivory px-5 py-14 sm:px-8 sm:py-28" aria-labelledby="rsvp-heading">
+    <section id="rsvp" className="relative scroll-mt-20 overflow-hidden bg-ivory px-4 py-12 sm:px-8 sm:py-16" aria-labelledby="rsvp-heading">
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading id="rsvp-heading" eyebrow={t('rsvpEyebrow')} title={t('rsvpTitle')} intro={rsvp.deadline} />
 
-        <div className="mt-8 flex justify-center sm:mt-10">
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-controls="rsvp-form-panel"
-            className="inline-flex items-center gap-2 rounded-full border border-gold bg-crimson px-8 py-3.5 font-caps text-[13px] font-semibold tracking-[0.18em] text-white shadow-lg transition hover:bg-crimson/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
-          >
-            {t('rsvpTitle')}
-            <svg viewBox="0 0 16 16" className={`h-4 w-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} aria-hidden="true">
-              <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        </div>
-
-        <AnimatePresence initial={false}>
-        {open && (
-        <motion.div
-          id="rsvp-form-panel"
-          key="rsvp-panel"
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="-mx-4 px-4 sm:-mx-6 sm:px-6"
-          style={{ overflow: 'hidden' }}
-        >
-        <RoyalScroll className="mt-10 sm:mt-14">
+        <div id="rsvp-form-panel" className="-mx-4 px-4 sm:-mx-6 sm:px-6">
+        <RoyalScroll className="mt-8 sm:mt-10">
           <AnimatePresence mode="wait" initial={false}>
             {status === 'done' ? (
               <Confirmation
@@ -346,6 +372,7 @@ export default function RSVPSection({ wedding, guest }) {
                 justSent={justSent}
                 popupBlocked={popupBlocked}
                 waLink={waLink}
+                waText={waText}
                 familyNumber={rsvp.whatsapp}
                 wedding={wedding}
                 onEdit={() => {
@@ -354,8 +381,8 @@ export default function RSVPSection({ wedding, guest }) {
                 }}
               />
             ) : (
-              <motion.form key="form" noValidate onSubmit={onSubmit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="space-y-7">
-                <p className="text-center font-display text-xl italic text-charcoal">{t('rsvpIntro', { c1, c2 })}</p>
+              <motion.form key="form" noValidate onSubmit={onSubmit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="space-y-5">
+                <p className="text-center font-display text-lg italic text-charcoal sm:text-xl">{t('rsvpIntro', { c1, c2 })}</p>
 
                 {undelivered && (
                   <p className="rounded-xl border border-saffron/50 bg-saffron/10 px-4 py-3 font-sans text-[15px] font-medium leading-relaxed text-charcoal" role="alert">
@@ -395,13 +422,15 @@ export default function RSVPSection({ wedding, guest }) {
                   <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="space-y-7">
                     <fieldset aria-describedby={describedBy('weddings')}>
                       <legend className={labelCls}>{t('weddingsQ')}</legend>
-                      <div id={`${uid}-weddings`} tabIndex={-1} className="mt-3 grid gap-3 focus:outline-none sm:grid-cols-2">
+                      <div id={`${uid}-weddings`} tabIndex={-1} className="mt-2.5 grid gap-2.5 focus:outline-none">
                         {rsvp.weddings.map((w) => (
                           <Check key={w.id} checked={values.weddings.includes(w.id)} onChange={() => toggleWedding(w.id)}>
-                            {t('weddingOf', {
-                              couple: `${couples[w.couple].groom} & ${couples[w.couple].bride}`,
-                              dates: formatDayRange(w.from, w.to, language),
-                            })}
+                            {w.labelKey
+                              ? t(w.labelKey)
+                              : t('weddingOf', {
+                                  couple: `${couples[w.couple].groom} & ${couples[w.couple].bride}`,
+                                  dates: formatDayRange(w.from, w.to, language),
+                                })}
                           </Check>
                         ))}
                       </div>
@@ -520,23 +549,32 @@ export default function RSVPSection({ wedding, guest }) {
                 )}
 
                 <div className="flex flex-col items-center gap-3 pt-2">
-                  <button
-                    type="submit"
-                    disabled={status === 'sending'}
-                    className="group relative inline-flex max-w-full items-center justify-center gap-3 overflow-hidden rounded-full border border-gold bg-sindoor px-6 py-4 text-center font-sans text-[15px] font-semibold text-ivory shadow-[0_12px_28px_rgba(158,27,50,0.3)] transition hover:brightness-110 disabled:opacity-70 sm:px-10 sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
-                  >
-                    {!rsvp.endpoint && <WhatsAppIcon />}
-                    {submitLabel}
-                  </button>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <button
+                      type="submit"
+                      disabled={status === 'sending'}
+                      className="group relative inline-flex min-h-[48px] max-w-full items-center justify-center gap-2.5 overflow-hidden rounded-full border border-gold bg-sindoor px-6 py-3.5 text-center font-sans text-[15px] font-semibold text-ivory shadow-[0_12px_28px_rgba(158,27,50,0.3)] transition hover:brightness-110 disabled:opacity-70 sm:px-8 sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+                    >
+                      {!rsvp.endpoint && <WhatsAppIcon />}
+                      {submitLabel}
+                    </button>
+                    {!rsvp.endpoint && (
+                      <button
+                        type="button"
+                        onClick={copyFallback}
+                        className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-gold/80 bg-ivory px-5 py-3 font-sans text-[14px] font-semibold text-crimson transition hover:bg-gold-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
+                      >
+                        {copiedFallback ? t('rsvpMessageCopied') : t('copyRsvpMessage')}
+                      </button>
+                    )}
+                  </div>
                   {!rsvp.endpoint && <p className="max-w-sm text-center font-sans text-sm text-charcoal-soft">{t('waNote')}</p>}
                 </div>
               </motion.form>
             )}
           </AnimatePresence>
         </RoyalScroll>
-        </motion.div>
-        )}
-        </AnimatePresence>
+        </div>
       </div>
     </section>
   );

@@ -1,10 +1,8 @@
 import { useEffect } from 'react';
 
 /**
- * Marks <html> with `is-scrolling` while the page is moving and for a moment after.
- * The CSS uses it to hold the small loops drawn inside SVG art (swaying garlands, the
- * peacocks' train): unlike the rest they need the main thread on every frame, which a
- * phone wants for the scroll itself. They freeze where they are and carry on after.
+ * Marks <html> with `is-scrolling` during scroll and `tab-hidden` while the tab is backgrounded,
+ * pausing decorative CSS/SVG animations cleanly so hidden tabs and scroll frames cost minimal CPU.
  */
 export function useScrollingFlag() {
   useEffect(() => {
@@ -18,11 +16,17 @@ export function useScrollingFlag() {
         root.classList.remove('is-scrolling');
       }, 180);
     };
+    const onVis = () => {
+      root.classList.toggle('tab-hidden', document.hidden);
+    };
+    onVis();
     window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('visibilitychange', onVis);
     return () => {
       window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('visibilitychange', onVis);
       clearTimeout(timer);
-      root.classList.remove('is-scrolling');
+      root.classList.remove('is-scrolling', 'tab-hidden');
     };
   }, []);
 }

@@ -24,7 +24,22 @@ export const emptyValues = (guest) => ({
   note: '',
 });
 
-/** The celebrations an earlier reply's chosen events fall in (each wedding runs from…to). */
+/** The celebrations an earlier reply's chosen events or wedding ids fall in. */
+function mapLegacyWeddings(ids) {
+  if (!Array.isArray(ids)) return [];
+  const mapped = new Set();
+  for (const id of ids) {
+    if (english.rsvp.weddings.some((w) => w.id === id)) mapped.add(id);
+    else if (id === 'grouve-payal') {
+      mapped.add('kunri');
+      mapped.add('mithi');
+    } else if (id === 'gulshan-prena') {
+      mapped.add('karachi');
+    }
+  }
+  return [...mapped];
+}
+
 function weddingsOfEvents(eventIds) {
   if (!Array.isArray(eventIds)) return [];
   const days = english.events.filter((e) => eventIds.includes(e.id)).map((e) => (e.start ?? e.date).slice(0, 10));
@@ -46,7 +61,7 @@ export function normalizeSaved(saved, guest) {
     name: typeof old.name === 'string' ? old.name : base.name,
     attending: old.attending === 'no' ? 'no' : 'yes',
     weddings: Array.isArray(old.weddings)
-      ? old.weddings.filter((id) => rsvp.weddings.some((w) => w.id === id))
+      ? mapLegacyWeddings(old.weddings)
       : weddingsOfEvents(old.events),
     guests: Number.isFinite(guests) ? Math.max(1, Math.min(rsvp.maxGuests, Math.round(guests))) : base.guests,
     arrivalDate: rsvp.arrivalDates.includes(old.arrivalDate) ? old.arrivalDate : '',
@@ -65,25 +80,34 @@ export function validate(v, t) {
   return e;
 }
 
-/** "Grouve & Payal" for each chosen celebration, in the order of rsvp.weddings. */
-export const weddingNames = (ids, wedding) =>
+/** Label for each chosen celebration, in the order of rsvp.weddings. */
+export const weddingNames = (ids, wedding, t) =>
   wedding.rsvp.weddings
     .filter((w) => ids.includes(w.id))
     .map((w) => {
-      const c = wedding.couples[w.couple];
-      return `${c.groom} & ${c.bride}`;
+      if (w.labelKey && t) return t(w.labelKey);
+      if (w.couple != null) {
+        const c = wedding.couples[w.couple];
+        return `${c.groom} & ${c.bride}`;
+      }
+      return w.id;
     });
 
 /** One row for the Google Sheet, always in English so the sheet stays consistent. */
 export function sheetPayload({ id, values: v, guest, language, honeypot = '' }) {
   const yes = v.attending === 'yes';
   const pickup = english.rsvp.pickupFrom.find((p) => p.id === v.pickup);
+  const enLabels = {
+    kunri: 'Kunri Celebrations',
+    mithi: 'Mithi Baraat',
+    karachi: 'Karachi Baraat',
+  };
   return {
     id,
     submittedAt: new Date().toISOString(),
     attending: yes ? 'Yes' : 'No',
     name: v.name.trim(),
-    weddings: yes ? weddingNames(v.weddings, english).join(', ') : '',
+    weddings: yes ? v.weddings.map((id) => enLabels[id] || id).join(', ') : '',
     guests: yes ? v.guests : 0,
     arrivalDate: yes && v.arrivalDate ? formatShortDay(v.arrivalDate, 'en') : '',
     pickup: yes ? (pickup ? pickup.label : 'None') : '',
@@ -114,7 +138,7 @@ export function whatsAppText({ values: v, wedding, t, language }) {
     `🙏 ${t('waTitle')}${hashtag ? ` — ${hashtag}` : ''}`,
     `${t('waName')}: ${v.name.trim()}`,
     `${t('waAttending')}: ${yes ? t('yes') : t('no')}`,
-    yes && `${t('sumWeddings')}: ${weddingNames(v.weddings, wedding).join(t('comma'))}`,
+    yes && `${t('sumWeddings')}: ${weddingNames(v.weddings, wedding, t).join(t('comma'))}`,
     yes && `${t('sumGuests')}: ${v.guests}`,
     yes && v.arrivalDate && `${t('sumArrival')}: ${formatShortDay(v.arrivalDate, language)}`,
     yes && `${t('sumPickup')}: ${pickup ? pickup.label : t('pickupNoneShort')}`,

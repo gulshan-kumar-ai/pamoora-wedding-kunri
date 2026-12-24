@@ -31,11 +31,10 @@ try {
   await page.goto(url, { waitUntil: 'networkidle' });
   // Past the opening card, straight to the hero
   await page.locator('[data-gate-action="open"]').click();
-  await page.waitForTimeout(800); // "Enter the Celebration" answers once the card has been open a moment
-  await page.getByRole('button', { name: 'Enter the Celebration' }).click();
-  // Hide the floating music button and the scroll cue
-  await page.addStyleTag({ content: '.fixed, [data-scroll-cue] { display: none !important; }' });
   await page.waitForTimeout(3500);
+  // Hide the floating music button and the scroll cue
+  await page.addStyleTag({ content: '.fixed, [data-topbar], [data-scroll-cue] { display: none !important; }' });
+  await page.waitForTimeout(1500);
   await page.screenshot({ path: `${publicDir}og-image.jpg`, type: 'jpeg', quality: 84 });
 
   await page.setViewportSize({ width: 180, height: 180 });

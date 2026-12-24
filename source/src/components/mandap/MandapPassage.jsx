@@ -9,7 +9,6 @@ import {
   useTransform,
 } from 'framer-motion';
 import Ornament from '../ui/Ornament';
-import PetalRain from '../ui/PetalRain';
 import { useAmbient } from '../../hooks/useAmbient';
 import { useIsSmallScreen, useMediaQuery } from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n';
@@ -37,7 +36,7 @@ function TwinsSignature({ text }) {
   const parts = text.split(' · ');
   if (parts.length < 2) {
     return (
-      <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7D521B] sm:text-xs">
+      <span className="font-sans text-[12px] font-semibold uppercase tracking-[0.22em] text-[#7D521B]">
         {text}
       </span>
     );
@@ -45,7 +44,7 @@ function TwinsSignature({ text }) {
   const [label, ...rest] = parts;
   const names = rest.join(' · ');
   return (
-    <span className="inline-flex flex-wrap items-center justify-center gap-x-2 font-sans text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7D521B] rtl:tracking-normal sm:text-xs">
+    <span className="inline-flex flex-wrap items-center justify-center gap-x-2 font-sans text-[12px] font-semibold uppercase tracking-[0.22em] text-[#7D521B] rtl:tracking-normal">
       <span>{label}</span>
       <span aria-hidden="true" className="text-[#B88628]">·</span>
       <bdi dir="ltr" className="tracking-[0.2em]">{names}</bdi>
@@ -84,14 +83,13 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
   const animate = useAmbient(ref);
   const reduce = useReducedMotion();
   const small = useIsSmallScreen();
-  const unpinned = useMediaQuery('(max-width: 767px), (max-height: 700px)');
+  const unpinned = true;
   const isCoarse = useMediaQuery('(pointer: coarse)');
   const { rtl } = useLanguage();
 
-  // Desktop (tall enough): enter + settle inside 156svh sticky sequence; Mobile or short laptops: un-pinned reveal
   const { scrollYProgress: p } = useScroll({
     target: ref,
-    offset: unpinned ? ['start end', 'start 0.22'] : ['start end', 'end end'],
+    offset: ['start end', 'start 0.25'],
   });
 
   // Subtle interactive 3D tilt + golden surface light sheen on desktop hover
@@ -144,34 +142,29 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
 
   const combinedRotateX = useTransform([panelScrollRx, pointerRx], ([srx, prx]) => srx + prx);
 
-  // Phase 3 — Sequential invitation typography reveals (settling completely before Phase 4)
-  const step1Opacity = useTransform(p, unpinned ? [0.18, 0.58] : [0.40, 0.65], reduce ? [1, 1] : [0, 1]);
-  const step1Y = useTransform(p, unpinned ? [0.18, 0.58] : [0.40, 0.65], reduce ? [0, 0] : [14, 0]);
+  // Text stays immediately legible without waiting on scroll opacity thresholds
+  const step1Opacity = 1;
+  const step1Y = 0;
+  const step2Opacity = 1;
+  const step2Y = 0;
+  const step2Scale = 1;
+  const step3Opacity = 1;
+  const step3Y = 0;
+  const step4Opacity = 1;
+  const step4Y = 0;
 
-  const step2Opacity = useTransform(p, unpinned ? [0.28, 0.68] : [0.48, 0.73], reduce ? [1, 1] : [0, 1]);
-  const step2Y = useTransform(p, unpinned ? [0.28, 0.68] : [0.48, 0.73], reduce ? [0, 0] : [16, 0]);
-  const step2Scale = useTransform(p, unpinned ? [0.28, 0.68] : [0.48, 0.73], reduce ? [1, 1] : [0.96, 1]);
-
-  const step3Opacity = useTransform(p, unpinned ? [0.38, 0.78] : [0.56, 0.81], reduce ? [1, 1] : [0, 1]);
-  const step3Y = useTransform(p, unpinned ? [0.38, 0.78] : [0.56, 0.81], reduce ? [0, 0] : [14, 0]);
-
-  const step4Opacity = useTransform(p, unpinned ? [0.48, 0.88] : [0.64, 0.88], reduce ? [1, 1] : [0, 1]);
-  const step4Y = useTransform(p, unpinned ? [0.48, 0.88] : [0.64, 0.88], reduce ? [0, 0] : [10, 0]);
-
-  // Seam veil dissolves top boundary smoothly during Phase 2 arrival, then clears for full festive lustre
-  const topSeamOpacity = useTransform(p, unpinned ? [0.15, 0.7] : [0.35, 0.72], reduce ? [0.35, 0.35] : [1, 0.35]);
+  // Seam veil dissolves top boundary smoothly during Phase 2 arrival
+  const topSeamOpacity = useTransform(p, [0.15, 0.7], reduce ? [0.35, 0.35] : [1, 0.35]);
 
   return (
     <section
       ref={ref}
       id="meet-the-couples"
-      className={`relative -mt-4 bg-[#200105] ${unpinned ? '' : 'md:h-[156svh]'}`}
+      className="relative -mt-4 bg-[#200105]"
       aria-label={title}
     >
       <div
-        className={`relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#200105] px-3 pb-20 pt-14 sm:px-6 ${
-          unpinned ? '' : 'md:sticky md:top-0 md:h-[100svh] md:pb-14 md:pt-6'
-        }`}
+        className="relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#200105] px-3 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-10"
         style={{ perspective: '1400px' }}
       >
         {/* Top atmospheric blend over curtains & pilasters so Phase 2 enters with zero hard horizon seam */}
@@ -258,10 +251,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
           <HangingLantern className="h-auto w-full" animate={animate} delay="0.9s" />
         </motion.div>
 
-        {/* Floating flower petals & warm gold sparks */}
-        {animate && !small && <PetalRain />}
-
-        {/* 3 · Reflective Marble Floor Band & Brass Pedestal Diyas */}
+        {/* Reflected marble floor band & brass pedestal diyas */}
         <HallFloor className="absolute inset-x-0 bottom-0 z-0 h-[15svh] min-h-[82px] md:h-[22svh]" />
 
         <motion.div
@@ -337,7 +327,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
                   className="flex flex-col items-center"
                 >
                   <RoyalElephants className="h-9 min-[420px]:h-11 sm:h-14 md:h-[66px]" />
-                  <p className="mt-2 font-sans text-[10px] font-semibold uppercase tracking-[0.26em] text-[#8B5E22] rtl:tracking-normal sm:mt-2.5 sm:text-xs sm:tracking-[0.28em]">
+                  <p className="mt-2 font-sans text-[12px] font-semibold uppercase tracking-[0.24em] text-[#8B5E22] rtl:tracking-normal sm:mt-2.5 sm:tracking-[0.28em]">
                     {eyebrow}
                   </p>
                   <Ornament className="mt-2 h-2.5 w-36 sm:w-48" />

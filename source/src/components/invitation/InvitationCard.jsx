@@ -1,17 +1,17 @@
-import { Fragment, useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import ScrollBanner from '../ui/ScrollBanner';
 import GaneshaEmblem from '../ui/GaneshaEmblem';
 import Ornament from '../ui/Ornament';
 import WeddingDays from '../ui/WeddingDays';
 import { artwork } from '../../config/artwork';
-import { brideFull, groomFull } from '../ui/names';
+import { brideFull, groomFormalScroll } from '../ui/names';
 import { useLanguage } from '../../i18n';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 const reveal = {
-  hidden: { y: 10 }, // moves in; never faded, so it reads even if the reveal never runs
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { opacity: 1, y: 0 },
+  show: { opacity: 1, y: 0 },
 };
 
 const SHORT_SCREEN = '(orientation: landscape) and (max-height: 500px)';
@@ -73,49 +73,6 @@ function Lineage({ template, names, className = '', small = false }) {
   );
 }
 
-/* Letter-by-letter animated name.
-   Each word's letters are wrapped in a nowrap span so the browser can only
-   break at real spaces — never mid-word (e.g. "(Gaurav)" stays on one line). */
-function AnimatedLetters({ text, className }) {
-  const words = text.split(' ');
-  let globalIndex = 0;
-
-  return (
-    <motion.span
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount: 0.5 }}
-      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04 } } }}
-      className={className}
-    >
-      {words.map((word, wi) => {
-        const chars = [...word];
-        const wordStart = globalIndex;
-        globalIndex += chars.length + 1;
-        return (
-          <Fragment key={wi}>
-            <span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
-              {chars.map((ch, ci) => (
-                <motion.span
-                  key={wordStart + ci}
-                  variants={{
-                    hidden: { y: 7 },
-                    show: { opacity: 1, y: 0, transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] } },
-                  }}
-                  style={{ display: 'inline-block' }}
-                >
-                  {ch}
-                </motion.span>
-              ))}
-            </span>
-            {wi < words.length - 1 && ' '}
-          </Fragment>
-        );
-      })}
-    </motion.span>
-  );
-}
-
 function Name({ honorific, name }) {
   return (
     <div dir="ltr" className="flex min-w-0 w-full flex-col items-center overflow-hidden">
@@ -125,11 +82,9 @@ function Name({ honorific, name }) {
           {honorific}
         </span>
       )}
-      {/* Gold script name on the crimson scroll */}
-      <AnimatedLetters
-        text={name}
-        className="inv-name font-script text-[2.1em] leading-[1.12] sm:text-[2.4em]"
-      />
+      <span className="inv-name text-balance font-script text-[2.05em] leading-[1.12] sm:text-[2.35em]">
+        {name}
+      </span>
     </div>
   );
 }
@@ -162,7 +117,7 @@ function Couples({ couples }) {
   const CouplePair = ({ couple }) => (
     <div className="row-span-4 grid min-w-0 grid-rows-subgrid justify-items-center">
       <div className="flex w-full self-center">
-        <Name honorific={honorificOf(couple.groomPrefix, couple.groomTitle)} name={groomFull(couple)} />
+        <Name honorific={honorificOf(couple.groomPrefix, couple.groomTitle)} name={groomFormalScroll(couple)} />
       </div>
       <WedsBadge label={t('weds')} />
       <div className="flex w-full self-center">
@@ -244,14 +199,11 @@ export default function InvitationCard({ wedding }) {
                   style={{ fontSize: 'min(9em, 38vw)' }}>ॐ</span>
           </div>
 
-          <motion.article
-            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.15 }}
+          <article
             className="inv-grid relative text-center"
             aria-label={t('invitationAria')}
           >
+            <h2 className="sr-only">{t('formalInvitation')}</h2>
             {/* Header — hosts & request */}
             <motion.header variants={reveal} className="inv-head flex flex-col items-center">
               <GaneshaEmblem image={artwork.ganesha} label={t('ganesha')} className="h-[3.8em] w-[3.8em] drop-shadow-[0_0_14px_rgba(255,214,120,0.35)]" />
@@ -311,7 +263,7 @@ export default function InvitationCard({ wedding }) {
                 </p>
               )}
             </motion.div>
-          </motion.article>
+          </article>
         </ScrollBanner>
       </motion.div>
     </div>

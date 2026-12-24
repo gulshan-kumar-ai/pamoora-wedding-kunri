@@ -1,20 +1,10 @@
-import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { AnimatePresence, MotionConfig, motion, useScroll } from 'framer-motion';
 import HeroScene from './components/hero/HeroScene';
-import GardenCourtyardScene from './components/garden/GardenCourtyardScene';
-import MandapPassage from './components/mandap/MandapPassage';
-import CouplesSection from './components/couples/CouplesSection';
-import AjrakDivider from './components/ui/AjrakDivider';
-import EventsSection from './components/events/EventsSection';
-import VenuesSection from './components/venues/VenuesSection';
-import GuestGuide from './components/guide/GuestGuide';
-import RSVPSection from './components/rsvp/RSVPSection';
-import FinaleScene from './components/finale/FinaleScene';
-import VillageScene from './components/village/VillageScene';
-import Footer from './components/layout/Footer';
 import TopBar from './components/ui/TopBar';
 import QuickNav from './components/ui/QuickNav';
+import QuickDetailsModal from './components/ui/QuickDetailsModal';
 import OpeningGate from './components/intro/OpeningGate';
 import WelcomeBack from './components/intro/WelcomeBack';
 import { jumpToY, scrollToSection, useSmoothScroll } from './hooks/useSmoothScroll';
@@ -25,16 +15,58 @@ import { localizeWedding } from './config/wedding.i18n';
 import { LanguageProvider, useLanguage } from './i18n';
 import { AudioProvider, useAudio } from './audio';
 import { IntroContext } from './intro';
-import { getBoot, markOpened } from './guest';
+import { RSVP_OPEN, getBoot, markOpened } from './guest';
 import { logVisit } from './analytics';
 import { TWINS_PORTRAIT, preloadPhotos } from './photos';
 
-// The parts of the page after the hero: the garden, mandap, couples, village, events, venues, guest guide,
-// RSVP, finale and the footer. Behind the opening doors they are built one at a time, so the doors appear
-// sooner and stay quick to answer while the rest of the page is being prepared.
+const loadGardenCourtyardScene = () => import('./components/garden/GardenCourtyardScene');
+const loadMandapPassage = () => import('./components/mandap/MandapPassage');
+const loadCouplesSection = () => import('./components/couples/CouplesSection');
+const loadVillageScene = () => import('./components/village/VillageScene');
+const loadAjrakDivider = () => import('./components/ui/AjrakDivider');
+const loadEventsSection = () => import('./components/events/EventsSection');
+const loadVenuesSection = () => import('./components/venues/VenuesSection');
+const loadGuestGuide = () => import('./components/guide/GuestGuide');
+const loadRSVPSection = () => import('./components/rsvp/RSVPSection');
+const loadFinaleScene = () => import('./components/finale/FinaleScene');
+const loadFooter = () => import('./components/layout/Footer');
+
+const GardenCourtyardScene = lazy(loadGardenCourtyardScene);
+const MandapPassage = lazy(loadMandapPassage);
+const CouplesSection = lazy(loadCouplesSection);
+const VillageScene = lazy(loadVillageScene);
+const AjrakDivider = lazy(loadAjrakDivider);
+const EventsSection = lazy(loadEventsSection);
+const VenuesSection = lazy(loadVenuesSection);
+const GuestGuide = lazy(loadGuestGuide);
+const RSVPSection = lazy(loadRSVPSection);
+const FinaleScene = lazy(loadFinaleScene);
+const Footer = lazy(loadFooter);
+
+let prefetchedBelowFold = false;
+function prefetchBelowFold() {
+  if (prefetchedBelowFold) return;
+  prefetchedBelowFold = true;
+  [
+    loadGardenCourtyardScene,
+    loadMandapPassage,
+    loadCouplesSection,
+    loadVillageScene,
+    loadAjrakDivider,
+    loadEventsSection,
+    loadVenuesSection,
+    loadGuestGuide,
+    loadRSVPSection,
+    loadFinaleScene,
+    loadFooter,
+  ].forEach((load) => load().catch(() => {}));
+}
+
+// Below-the-fold scenes mount incrementally only after opening starts (or on returning visits /
+// non-throttled idle), keeping initial slow-phone envelope startup lightweight and responsive.
 const LATER_PARTS = 11;
-const whenIdle = (fn) =>
-  window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 400 }) : window.setTimeout(fn, 40);
+const whenIdle = (fn, timeout = 800) =>
+  window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout }) : window.setTimeout(fn, 180);
 const cancelIdle = (id) => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : window.clearTimeout(id));
 
 function AppContent() {
@@ -49,20 +81,39 @@ function AppContent() {
 
   const [gate, setGate] = useState(boot.showGate);
   const [opened, setOpened] = useState(!boot.showGate);
+  const [wantBelowFold, setWantBelowFold] = useState(!boot.showGate || !!boot.hash);
   const [welcome, setWelcome] = useState(boot.returning);
+  const [quickDetailsOpen, setQuickDetailsOpen] = useState(false);
   const pendingHash = useRef(boot.hash);
-  const [built, setBuilt] = useState(boot.showGate ? 0 : LATER_PARTS);
+  const [built, setBuilt] = useState(!boot.showGate || boot.hash ? LATER_PARTS : 0);
 
-  // Behind the doors: batch-build the remaining sections during idle time, and finish immediately once opened
+  // Defer heavy below-the-fold prefetch/mount on initial envelope load so slow phones stay silky responsive;
+  // begin prefetching and building as soon as the guest opens the invitation (or after gentle idle).
+  useEffect(() => {
+    if (wantBelowFold) {
+      prefetchBelowFold();
+      return undefined;
+    }
+    const saveData = navigator.connection?.saveData;
+    if (saveData) return undefined;
+    const t = window.setTimeout(() => {
+      prefetchBelowFold();
+      startTransition(() => setWantBelowFold(true));
+    }, 2400);
+    return () => window.clearTimeout(t);
+  }, [wantBelowFold]);
+
   useEffect(() => {
     if (built >= LATER_PARTS) return undefined;
     if (opened) {
+      prefetchBelowFold();
       startTransition(() => setBuilt(LATER_PARTS));
       return undefined;
     }
-    const id = whenIdle(() => startTransition(() => setBuilt((n) => Math.min(LATER_PARTS, n + 1))));
+    if (!wantBelowFold) return undefined;
+    const id = whenIdle(() => startTransition(() => setBuilt((n) => Math.min(LATER_PARTS, n + 2))));
     return () => cancelIdle(id);
-  }, [built, opened]);
+  }, [built, opened, wantBelowFold]);
 
   // The decorations of parts of the page far off-screen rest until the guest scrolls near them
   usePauseOffscreen('main > *', [built]);
@@ -76,13 +127,12 @@ function AppContent() {
     return () => window.clearTimeout(id);
   }, [built]);
 
-  // The photos download in the background from the moment the doors are up, and are made ready to show,
-  // so each one is already there when the guest scrolls to it, even on slow mobile data, instead of
-  // starting only as the guest gets near it (and then sharing the connection with the music).
+  // Preload couple portrait only after opening/idle starts so cover envelope initial paint never contends for bandwidth
   useEffect(() => {
+    if (!wantBelowFold) return undefined;
     const id = whenIdle(() => preloadPhotos([TWINS_PORTRAIT]));
     return () => cancelIdle(id);
-  }, []);
+  }, [wantBelowFold]);
 
   // #section links start at their section, before the first paint; everything else at the top
   useLayoutEffect(() => {
@@ -104,6 +154,8 @@ function AppContent() {
     if (withMusic && !audio.playing) audio.play();
     if (!withMusic) audio.pause(); // "silent" on the doors: the guest turned the music off
     markOpened(guest);
+    prefetchBelowFold();
+    setWantBelowFold(true);
   };
 
   // The doors open on the page, once the invitation has been read (at once for "Skip")
@@ -125,20 +177,50 @@ function AppContent() {
     setGate(true);
   };
 
+  const goToRsvpFromDetails = () => {
+    if (gate) {
+      markOpened(guest);
+      prefetchBelowFold();
+      setWantBelowFold(true);
+      flushSync(() => setBuilt(LATER_PARTS));
+      setOpened(true);
+      setGate(false);
+    }
+    const scrollWhenReady = (attempt = 0) => {
+      if (document.getElementById('rsvp')) {
+        window.dispatchEvent(new Event(RSVP_OPEN));
+        scrollToSection('rsvp');
+      } else if (attempt < 40) {
+        requestAnimationFrame(() => scrollWhenReady(attempt + 1));
+      }
+    };
+    loadRSVPSection().finally(() => requestAnimationFrame(() => scrollWhenReady(0)));
+  };
+
+  const openFullFromDetails = () => {
+    if (gate) {
+      markOpened(guest);
+      flushSync(() => setBuilt(LATER_PARTS));
+      setOpened(true);
+      setGate(false);
+      jumpToY(0);
+    }
+  };
+
   const intro = useMemo(() => ({ opened, guest }), [opened, guest]);
 
   // The page itself is rebuilt only when the language changes or the next part is added: the music
   // button and the hero's title follow the music and the doors on their own, so taps answer at once.
   const page = useMemo(() => {
     const later = [
-      /* Phase 2 · Garden courtyard + formal invitation, mandap passage (with the twins' story), couples */
+      /* Phase 2 · Garden courtyard + formal invitation, twin story + couples */
       <GardenCourtyardScene key="garden" wedding={w} />,
       <MandapPassage
         key="mandap"
         eyebrow={t('meetEyebrow')}
         title={t('meetTitle')}
         story={w.twinStory}
-        storyBy={`${t('twins')} · ${w.couples[0].groom} & ${w.couples[1].groom}`}
+        storyBy={`${t('twins')} · ${w.couples[0].groom} & ${w.couples[0].bride} · ${w.couples[1].groom} & ${w.couples[1].bride}`}
       />,
       <CouplesSection key="couples" wedding={w} />,
       /* Our native village: Om Chowk, Chelhar */
@@ -155,13 +237,25 @@ function AppContent() {
     ];
     return (
       <>
-        <TopBar wedding={w} />
-        <main className="overflow-x-clip">
+        {!gate && (
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[90] focus:rounded-full focus:border focus:border-gold focus:bg-ivory focus:px-4 focus:py-2 focus:font-sans focus:text-sm focus:font-semibold focus:text-crimson focus:shadow-lg"
+          >
+            {t('skipToContent')}
+          </a>
+        )}
+        <TopBar wedding={w} onQuickDetails={() => setQuickDetailsOpen(true)} onReplay={replay} />
+        <main id="main-content" className="overflow-x-clip">
           {/* Phase 1 · Temple courtyard → doorway light */}
           <HeroScene wedding={w} />
-          {later.slice(0, built)}
+          <Suspense fallback={null}>{later.slice(0, built)}</Suspense>
         </main>
-        {built >= LATER_PARTS && <Footer wedding={w} />}
+        {built >= LATER_PARTS && (
+          <Suspense fallback={null}>
+            <Footer wedding={w} />
+          </Suspense>
+        )}
       </>
     );
   }, [w, t, built, guest]);
@@ -181,9 +275,18 @@ function AppContent() {
               onOpen={openInvitation}
               onEnter={enterInvitation}
               onDone={() => setGate(false)}
+              onQuickDetails={() => setQuickDetailsOpen(true)}
             />
           )}
         </AnimatePresence>
+        <QuickDetailsModal
+          open={quickDetailsOpen}
+          onClose={() => setQuickDetailsOpen(false)}
+          wedding={w}
+          onGoRsvp={goToRsvpFromDetails}
+          onOpenFull={openFullFromDetails}
+          onGate={gate}
+        />
       </IntroContext.Provider>
     </MotionConfig>
   );

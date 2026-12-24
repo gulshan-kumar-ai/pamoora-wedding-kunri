@@ -9,7 +9,7 @@ import { dayAndTown, weddingDays } from '../../config/weddingDays';
 const TONES = {
   light: { couple: 'text-crimson', dash: 'text-saffron-dark' },
   dark: { couple: 'text-ivory', dash: 'text-gold-light' },
-  royal: { couple: 'text-royal-burgundy', dash: 'text-royal-gold' },
+  royal: { couple: 'text-royal-burgundy', dash: 'text-royal-gold-deep' },
 };
 
 export default function WeddingDays({ wedding, tone = 'light', className = '' }) {

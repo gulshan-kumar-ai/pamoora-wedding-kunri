@@ -164,32 +164,35 @@ export default function ScrollBanner({ children, contentClassName = '', sheenSty
     <div
       className="relative mx-auto w-full max-w-[min(520px,calc(100vw-24px))] lg:max-w-[min(620px,calc(100vw-24px))] xl:max-w-[min(680px,calc(100vw-24px))] short:max-w-[min(820px,calc(100vw-24px))]"
     >
-      {/* Rod fades + drops in just before the scroll unfurls */}
+      {/* Brief (420ms) scroll roller settle — plays once per visit, never hides or delays text */}
       <motion.div
-        initial={{ y: -8 }}
+        initial={{ y: -6 }}
         whileInView={{ y: 0 }}
         viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
+        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
       >
         <TopRod />
       </motion.div>
 
-      {/* Scroll body — clips open from top to bottom, like a scroll unfurling */}
-      <motion.div
+      {/* Scroll body — text is 100% readable immediately; soft top-to-bottom light unfurl */}
+      <div
         ref={bodyRef}
         className="relative overflow-hidden"
-        initial={{ clipPath: 'inset(0 0 18% 0)' }}
-        animate={{ clipPath: inView ? 'inset(0 0 0% 0)' : 'inset(0 0 18% 0)' }}
-        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
         style={{
           marginTop: '-2px',
-          // Crimson silk: a faint gold damask over a deep red that glows at the top and darkens to
-          // the edges, with a soft diagonal sheen
           background: `${DAMASK}, linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,225,190,0.07) 46%, rgba(255,255,255,0) 60%), radial-gradient(ellipse at 50% 16%, #C8323A 0%, #9A1B22 42%, #6A0E14 78%, #4A080D 100%)`,
           backgroundSize: '64px 64px, 100% 100%, 100% 100%',
           boxShadow: '0 34px 80px rgba(40,4,4,0.55), 0 10px 24px rgba(40,4,4,0.35), 0 0 0 1px rgba(227,195,113,0.55), inset 0 0 90px rgba(0,0,0,0.42)',
         }}
       >
+        {/* Ceremonial scroll unfurl sheen (brief, non-blocking, plays once) */}
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[#FFE6A3]/20 via-transparent to-transparent"
+          initial={{ y: '-100%', opacity: 0.4 }}
+          animate={inView ? { y: '100%', opacity: 0 } : { y: '-100%', opacity: 0.4 }}
+          transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+        />
         {/* Subtle dynamic gold sheen reacting to 3D tilt */}
         {sheenStyle && (
           <motion.div
@@ -209,7 +212,7 @@ export default function ScrollBanner({ children, contentClassName = '', sheenSty
         <div className={`relative z-20 ${contentClassName}`}>
           {children}
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

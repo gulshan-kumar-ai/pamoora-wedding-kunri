@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { seeded } from '../../layout/random';
 
-/* Petal colours with the lighter tone of their sunlit face */
 const COLORS = [
   ['#B8322A', '#E0685A'],
   ['#E8791C', '#FFB45A'],
@@ -10,19 +9,19 @@ const COLORS = [
 ];
 
 /**
- * A few rose and marigold petals drifting slowly down across the scene.
- * A CSS animation on each petal (see .amb-petal), so the fall runs on the GPU.
+ * Restrained opening burst of rose and marigold petals over the temple scene
+ * (2 gentle passes, then rests cleanly so text & performance stay undisturbed).
  */
-export default function PetalShower({ count = 10 }) {
+export default function PetalShower({ count = 6 }) {
   const petals = useMemo(() => {
     const rand = seeded(7);
     return Array.from({ length: count }, () => ({
-      left: 4 + rand() * 92,
-      size: 9 + rand() * 8,
-      duration: 18 + rand() * 12,
-      delay: rand() * 20,
-      sway: 30 + rand() * 60,
-      spin: (rand() > 0.5 ? 1 : -1) * (120 + rand() * 260),
+      left: 6 + rand() * 88,
+      size: 8 + rand() * 6,
+      duration: 9 + rand() * 5,
+      delay: rand() * 4.5,
+      sway: 24 + rand() * 36,
+      spin: (rand() > 0.5 ? 1 : -1) * (120 + rand() * 180),
       color: COLORS[Math.floor(rand() * COLORS.length)],
     }));
   }, [count]);
@@ -38,6 +37,8 @@ export default function PetalShower({ count = 10 }) {
             left: `${p.left}%`,
             width: p.size,
             height: p.size * 1.4,
+            animationIterationCount: 2,
+            animationFillMode: 'both',
             '--dur': `${p.duration}s`,
             '--delay': `${p.delay}s`,
             '--sway': `${p.sway}px`,

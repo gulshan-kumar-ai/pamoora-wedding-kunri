@@ -9,14 +9,12 @@ const isDevanagari = (s) => /[ऀ-ॿ]/.test(s);
 
 const container = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.11, delayChildren: 0.2 } },
+  show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
 };
 
 const rise = {
-  hidden: { opacity: 0, y: 18, filter: 'blur(5px)' },
-  // Clear the filter once risen: even blur(0px) left in place made the turning Om medallion
-  // inside redraw the whole title on every frame.
-  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] }, transitionEnd: { filter: 'none' } },
+  hidden: { opacity: 0.9, y: 10 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } },
 };
 
 /** A hairline of antique gold, fading out from a tiny diamond at its inner end (`side` it lies on). */
@@ -39,10 +37,10 @@ function Name({ title, name }) {
   );
 }
 
-/** One couple: groom, a gold-ruled "weds", bride. */
+/** One couple: groom, a gold-ruled "weds", bride (revealed together with equal prominence). */
 function Couple({ couple, weds }) {
   return (
-    <motion.span variants={rise} className="flex min-w-0 flex-col items-center">
+    <span className="flex min-w-0 flex-col items-center">
       <Name title={couple.groomTitle} name={groomFull(couple)} />
       <span className="royal-halo my-[0.1em] flex w-[8.5em] max-w-full items-center justify-center font-display text-[0.52em] font-medium italic leading-tight text-royal-gold-deep md:text-[0.46em] rtl:text-[0.58em]">
         <Hairline side="left" className="flex-1" />
@@ -50,7 +48,7 @@ function Couple({ couple, weds }) {
         <Hairline side="right" className="flex-1" />
       </span>
       <Name title={couple.brideTitle} name={brideFull(couple)} />
-    </motion.span>
+    </span>
   );
 }
 
@@ -60,13 +58,13 @@ function Couple({ couple, weds }) {
  */
 function Ampersand() {
   return (
-    <motion.span variants={rise} aria-hidden="true" className="flex items-center justify-center md:h-full md:flex-col short:h-full short:flex-col">
+    <span aria-hidden="true" className="flex items-center justify-center md:h-full md:flex-col short:h-full short:flex-col">
       <span className="h-px w-[2.2em] bg-gradient-to-r from-transparent to-royal-gold/80 md:h-auto md:min-h-[0.25em] md:w-px md:flex-1 md:bg-gradient-to-b short:h-auto short:min-h-[0.2em] short:w-px short:flex-1 short:bg-gradient-to-b" />
       <span className="mx-[0.4em] h-[0.16em] w-[0.16em] rotate-45 bg-royal-gold md:mx-0 md:my-[0.16em] short:mx-0 short:my-[0.1em]" />
       <span className="royal-foil px-[0.12em] font-display text-[1.15em] font-medium italic leading-none md:text-[1.2em] short:text-[1.1em]">&amp;</span>
       <span className="mx-[0.4em] h-[0.16em] w-[0.16em] rotate-45 bg-royal-gold md:mx-0 md:my-[0.16em] short:mx-0 short:my-[0.1em]" />
       <span className="h-px w-[2.2em] bg-gradient-to-l from-transparent to-royal-gold/80 md:h-auto md:min-h-[0.25em] md:w-px md:flex-1 md:bg-gradient-to-t short:h-auto short:min-h-[0.2em] short:w-px short:flex-1 short:bg-gradient-to-t" />
-    </motion.span>
+    </span>
   );
 }
 
@@ -101,7 +99,7 @@ export default function HeroTitle({ wedding, style, animate = true }) {
     <motion.div
       data-hero-title=""
       style={style}
-      className="absolute inset-x-0 top-0 z-20 flex w-full max-w-full flex-col items-center overflow-x-clip px-3 pt-[max(3.6rem,8svh)] text-center will-change-transform sm:px-5 sm:pt-[clamp(60px,9.5svh,104px)] short:pt-[12svh]"
+      className="absolute inset-x-0 top-0 z-20 flex w-full max-w-full flex-col items-center overflow-x-clip px-3 pt-[max(3.6rem,8svh)] text-center sm:px-5 sm:pt-[clamp(60px,9.5svh,104px)] short:pt-[12svh]"
     >
       {/* Golden light gathered round the title: lamplight, not a white wash over the scene */}
       <div
@@ -130,9 +128,11 @@ export default function HeroTitle({ wedding, style, animate = true }) {
           </motion.p>
         )}
 
-        {/* The two couples, of equal weight: stacked on phones, side by side from tablets up (and on
-            phones held sideways), each name kept to one line there */}
-        <h1 className="mt-[1.8svh] grid w-full max-w-[min(96vw,1180px)] grid-cols-1 justify-items-center gap-y-[0.3em] text-[clamp(1.28rem,min(6.3vw,3.9svh),2.3rem)] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-stretch md:gap-x-[0.6em] md:text-[clamp(1.5rem,min(3.1vw,5.3svh),3.25rem)] short:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] short:items-stretch short:gap-x-[0.6em] short:gap-y-0 short:text-[clamp(1rem,5.4svh,1.6rem)]">
+        {/* Both couples reveal together in one coordinated entrance */}
+        <motion.h1
+          variants={rise}
+          className="mt-[1.8svh] grid w-full max-w-[min(96vw,1180px)] grid-cols-1 justify-items-center gap-y-[0.3em] text-[clamp(1.28rem,min(6.3vw,3.9svh),2.3rem)] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-stretch md:gap-x-[0.6em] md:text-[clamp(1.5rem,min(3.1vw,5.3svh),3.25rem)] short:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] short:items-stretch short:gap-x-[0.6em] short:gap-y-0 short:text-[clamp(1rem,5.4svh,1.6rem)]"
+        >
           <span className="sr-only">
             {groomFormal(first)} {t('weds')} {brideFormal(first)}, {groomFormal(second)} {t('weds')} {brideFormal(second)}
           </span>
@@ -141,7 +141,7 @@ export default function HeroTitle({ wedding, style, animate = true }) {
             <Ampersand />
             <Couple couple={second} weds={t('weds')} />
           </span>
-        </h1>
+        </motion.h1>
 
         {/* Where and when: a small ivory-and-gold panel */}
         <motion.div variants={rise} className="mt-[2.2svh] flex w-full max-w-full justify-center px-1 [@media(max-height:720px)]:mt-[1.6svh] short:mt-[1.2svh]">

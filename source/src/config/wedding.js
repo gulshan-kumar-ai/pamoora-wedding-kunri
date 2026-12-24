@@ -9,7 +9,7 @@ export const wedding = {
 
   subtitle: 'A Double Royal Union',
   // The line under it on the opening doors; set to '' to hide
-  tagline: 'Two Twin Brothers, Two Beautiful Love Stories',
+  tagline: 'Twin Brothers. Two Love Stories. One Grand Celebration.',
   // Under "Wedding Invitation" on the band of the closed card (when the link names no guest); '' to hide
   gateFamily: 'Pamoora Pariwar',
 
@@ -99,14 +99,10 @@ export const wedding = {
   //   groomTitle / brideTitle  honorifics shown before the full name
   couples: [
     {
-      // TODO: [CHOSEN STYLE] for his name, e.g. "Dr. Grouve Kumar (Gaurav)" in full mentions and "Grouve"
-      // in short ones, OR "Gaurav" everywhere. Today he is 'Grouve' here (doors, hero date line, tabs,
-      // RSVP, footer, link preview), 'Grouve Kumar (Gaurav)' in groomName (hero, card), "Gaurav Binayak"
-      // (ceremony 05) and "Dr. Grouve Kumar (Gaurav)" in the event titles and descriptions below, the
-      // same in wedding.i18n.js (ur, sd) and in RK_CONFIG (src/rk-invite/RadhaKrishnaInvite.jsx).
       groom: 'Grouve',
-      gateName: 'Gaurav', // on the opening doors, "the weddings of Gaurav & Gulshan" (the grooms only)
-      groomName: 'Grouve Kumar (Gaurav)',
+      groomName: 'Grouve Kumar',
+      // Displayed once in the formal invitation where the complete name is appropriate
+      groomFormalName: 'Grouve Kumar (Gaurav)',
       groomTitle: 'Dr.',
       bride: 'Payal',
       brideName: 'Payal Kumari',
@@ -240,7 +236,7 @@ export const wedding = {
       venueId: 'residence', // TODO: [CONFIRM VENUE] of Grouve's Vinayak (not given; Gulshan's is at Pamoora House)
       dressCode: 'Traditional',
       dressColors: ['sindoor', 'gold'],
-      description: 'The sacred Vinayak Puja for Dr. Grouve Kumar (Gaurav), seeking Lord Ganesha\'s blessings before the baraat.',
+      description: 'The sacred Vinayak Puja for Dr. Grouve Kumar, seeking Lord Ganesha\'s blessings before the baraat.',
     },
     {
       id: 'pre-wedding-party',
@@ -311,7 +307,7 @@ export const wedding = {
       // "Grouve & Payal — 20 January 2027 · Mithi" (see config/weddingDays.js)
       id: 'baraat-grouve',
       motif: 'fire',
-      title: 'Baraat Departure — Dr. Grouve Kumar (Gaurav)',
+      title: 'Baraat Departure — Dr. Grouve Kumar',
       short: 'Grouve Baraat',
       start: '2027-01-20T11:00:00+05:00', // departs Pamoora House, Kunri
       end: null, // TODO: [ARRIVAL TIME] in Mithi, as '2027-01-20THH:MM:00+05:00'
@@ -319,7 +315,7 @@ export const wedding = {
       route: { from: 'Kunri', to: 'Mithi' },
       dressCode: 'Royal Traditional',
       dressColors: ['sindoor', 'gold'],
-      description: 'Dr. Grouve Kumar (Gaurav)\'s royal baraat sets out from Pamoora House, Kunri for Mithi, carrying the family\'s joy and blessings to the bride\'s home.',
+      description: 'Dr. Grouve Kumar\'s royal baraat sets out from Pamoora House, Kunri for Mithi, carrying the family\'s joy and blessings to the bride\'s home.',
     },
     // ── Saturday 30 and Sunday 31 January · Kunri → Karachi ──
     {
@@ -419,11 +415,11 @@ export const wedding = {
     // With an endpoint, also count how often the invitation is opened (Summary and Visits tabs)
     countVisits: true,
     maxGuests: 10,
-    // "Which celebrations?": one choice per couple (couples[0], couples[1]), shown with its dates,
-    // "Grouve & Payal's wedding (17–20 Jan)".
+    // "Which celebrations?": simple choices for Kunri, Mithi Baraat, Karachi Baraat.
     weddings: [
-      { id: 'grouve-payal', couple: 0, from: '2027-01-17', to: '2027-01-20' },
-      { id: 'gulshan-prena', couple: 1, from: '2027-01-30', to: '2027-01-31' },
+      { id: 'kunri', labelKey: 'rsvpKunri', from: '2027-01-17', to: '2027-01-18' },
+      { id: 'mithi', couple: 0, labelKey: 'rsvpMithi', from: '2027-01-20', to: '2027-01-20' },
+      { id: 'karachi', couple: 1, labelKey: 'rsvpKarachi', from: '2027-01-30', to: '2027-01-31' },
     ],
     // Travel questions for guests coming from outside Kunri
     arrivalDates: ['2027-01-16', '2027-01-17', '2027-01-18', '2027-01-19'],
@@ -462,13 +458,17 @@ export const wedding = {
 
   finale: {
     eyebrow: 'The auspicious hour approaches',
-    title: 'Counting Down to the Shubh Vivah',
-    subtitle: 'Starts 17 January, 2027',
+    title: 'Celebrations Begin In',
+    subtitle: '17–31 January 2027 · Kunri, Mithi & Karachi',
     // The moment the countdown runs to (with time zone offset): the start of Lagan Sohan, the
-    // first event. When it has passed, the countdown gives way to arrivedMessage.
+    // first confirmed celebration. Subsequent milestones transition cleanly by date.
     countdownTo: '2027-01-17T10:00:00+05:00',
+    milestones: [
+      { id: 'mithi', couple: 0, date: '2027-01-20', town: 'Mithi' },
+      { id: 'karachi', couple: 1, date: '2027-01-31', town: 'Karachi' },
+    ],
     arrivedMessage: 'The celebrations have begun. Welcome to Kunri!',
-    regards: 'With warm regards,',
+    regards: 'With love and gratitude,',
     family: 'Pamoora & Ratnani Pariwar',
   },
 

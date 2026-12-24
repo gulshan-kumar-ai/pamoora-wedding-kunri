@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { LANGUAGES, strings } from './strings';
 
@@ -21,8 +21,37 @@ const LanguageContext = createContext(null);
 
 /** `initial`: a fixed starting language (the doors drawn at build time); otherwise the guest's own. */
 export function LanguageProvider({ children, initial }) {
-  const [language, setLanguage] = useState(() => initial ?? initialLanguage());
+  const [language, setLanguageState] = useState(() => initial ?? initialLanguage());
   const meta = LANGUAGES.find((l) => l.code === language) ?? LANGUAGES[0];
+  const anchorRef = useRef(null);
+
+  const setLanguage = useCallback((next) => {
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      const candidates = [...document.querySelectorAll('main > section[id], main > section')];
+      let best = null;
+      let bestDist = Infinity;
+      for (const el of candidates) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom > 60 && r.top < window.innerHeight) {
+          const dist = Math.abs(r.top - 100);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = { el, top: r.top };
+          }
+        }
+      }
+      anchorRef.current = best;
+    }
+    setLanguageState(next);
+  }, []);
+
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current;
+    anchorRef.current = null;
+    if (!anchor?.el || typeof window === 'undefined') return;
+    const delta = anchor.el.getBoundingClientRect().top - anchor.top;
+    if (Math.abs(delta) > 2) window.scrollBy(0, delta);
+  }, [language]);
 
   useEffect(() => {
     try {
@@ -131,7 +160,7 @@ export function LanguageMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={`${t('languageLabel')}: ${current.label}`}
-        className="flex h-12 items-center gap-1.5 rounded-full border border-gold/70 bg-ivory/95 px-3.5 text-crimson shadow-[0_4px_24px_rgba(169,50,38,0.18)] transition-colors md:bg-ivory/80 md:backdrop-blur-md hover:bg-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
+        className="flex h-11 items-center gap-1.5 rounded-full border border-gold/70 bg-ivory/95 px-3 text-crimson shadow-[0_4px_18px_rgba(169,50,38,0.16)] transition-colors md:bg-ivory/85 md:backdrop-blur-md hover:bg-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
       >
         <GlobeIcon />
         <span lang={current.code} className="font-sans text-[13px] font-semibold text-charcoal">

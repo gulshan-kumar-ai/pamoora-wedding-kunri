@@ -49,36 +49,33 @@ export default function HeroScene({ wedding }) {
 
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
 
-  // Typography & cues
-  const titleOpacity = useTransform(p, [0, 0.2], [1, 0]);
-  const titleY = useTransform(p, [0, 0.3], [0, -140]);
-  const titleScale = useTransform(p, [0, 0.3], [1, 0.94]);
-  const cueOpacity = useTransform(p, [0, 0.05], [1, 0]);
+  // Typography & cues (immediately visible at scrollY = 0; fades gently as you walk in)
+  const titleOpacity = useTransform(p, [0, 0.14, 0.52], [1, 1, 0]);
+  const titleY = useTransform(p, [0, 0.55], [0, -90]);
+  const titleScale = useTransform(p, [0, 0.55], [1, 0.96]);
+  const cueOpacity = useTransform(p, [0, 0.18], [1, 0]);
 
-  // Depth layers
-  const skyY = useTransform(p, [0, 1], ['0%', '9%']);
-  const skyScale = useTransform(p, [0, 1], [1, 1.12]);
-  const distantScale = useTransform(p, [0, 1], [1, 1.5]);
-  const templeScale = useTransform(p, [0, 1], [1, 3.2]);
-  const veilOpacity = useTransform(p, [0, 0.35], [1, 0]);
-  const hazeScale = useTransform(p, [0, 1], [1, 2.2]);
-  const hazeOpacity = useTransform(p, [0.55, 0.85], [1, 0.3]);
-  const floorScale = useTransform(p, [0, 1], [1, 3.6]);
+  // Depth layers — restrained movement
+  const skyY = useTransform(p, [0, 1], ['0%', '6%']);
+  const skyScale = useTransform(p, [0, 1], [1, 1.08]);
+  const distantScale = useTransform(p, [0, 1], [1, 1.28]);
+  const templeScale = useTransform(p, [0, 1], [1, 2.1]);
+  const veilOpacity = useTransform(p, [0, 0.45], [1, 0]);
+  const hazeScale = useTransform(p, [0, 1], [1, 1.65]);
+  const hazeOpacity = useTransform(p, [0.55, 0.9], [1, 0.35]);
+  const floorScale = useTransform(p, [0, 1], [1, 2.25]);
 
-  // Foreground framing pieces slide out of shot
-  const urnLeftX = useTransform(p, [0, 0.8], ['0%', '-95%']);
-  const urnRightX = useTransform(p, [0, 0.8], ['0%', '95%']);
-  const urnY = useTransform(p, [0, 0.8], ['0%', '28%']);
-  const urnScale = useTransform(p, [0, 0.8], [1, 1.7]);
-  const toranY = useTransform(p, [0, 0.4], ['0%', '-140%']);
-  const petalOpacity = useTransform(p, [0, 0.6], [1, 0]);
+  // Foreground framing pieces slide gently out of shot
+  const urnLeftX = useTransform(p, [0, 0.85], ['0%', '-65%']);
+  const urnRightX = useTransform(p, [0, 0.85], ['0%', '65%']);
+  const urnY = useTransform(p, [0, 0.85], ['0%', '20%']);
+  const urnScale = useTransform(p, [0, 0.85], [1, 1.4]);
+  const toranY = useTransform(p, [0, 0.5], ['0%', '-110%']);
+  const petalOpacity = useTransform(p, [0, 0.65], [1, 0]);
 
-  // Doorway light → ivory hand-off to the next scene. On phones the light fills the
-  // screen a little sooner and the invitation card rises straight out of it, so
-  // there is no empty white screen between the two scenes.
-  const glowOpacity = useTransform(p, small ? [0.4, 0.74] : [0.45, 0.82], [0, 1]);
-  // Light, not a blank page: the garden fades in over it (see GardenCourtyardScene)
-  const whiteout = useTransform(p, small ? [0.6, 0.9] : [0.75, 0.97], [0, 0.8]);
+  // Doorway light → ivory hand-off to the next scene
+  const glowOpacity = useTransform(p, small ? [0.45, 0.82] : [0.45, 0.85], [0, 0.95]);
+  const whiteout = useTransform(p, small ? [0.65, 0.95] : [0.72, 0.98], [0, 0.72]);
 
   // On a short phone screen (or with large text) the names and dates can reach down to the
   // "Scroll to Enter" cue. Measure the layout boxes (not the animated ones): where the words
@@ -88,12 +85,11 @@ export default function HeroScene({ wedding }) {
   useEffect(() => {
     const stage = stageRef.current;
     const title = stage?.querySelector('[data-hero-title]');
-    const cue = stage?.querySelector('[data-scroll-cue]');
+    const cue = stage?.querySelector('[data-hero-cue-anchor]');
     if (!title || !cue || !('ResizeObserver' in window)) return undefined;
     const check = () => {
       const bottom = title.offsetTop + title.offsetHeight;
-      if (bottom + 18 <= cue.offsetTop) setCueMode('full');
-      else if (bottom + 8 <= stage.clientHeight - 52) setCueMode('compact');
+      if (bottom + 12 <= cue.offsetTop) setCueMode('compact');
       else setCueMode('none');
     };
     const ro = new ResizeObserver(check);
@@ -147,10 +143,9 @@ export default function HeroScene({ wedding }) {
 
   const urnRightImage = artwork.urnRight ?? artwork.urnLeft;
 
-  // Phones walk in through 60svh of scrolling, computers 160svh. Either way the garden
-  // (GardenCourtyardScene, -mt-[130svh]) fades in over the last 30vh of it.
+  // Compact, purposeful temple walk-in: 112svh on phones, 145svh on desktop
   return (
-    <section ref={ref} className="relative h-[160svh] bg-[#D9A577] sm:h-[260svh]" aria-label={t('invitationAria')}>
+    <section ref={ref} className="relative h-[112svh] bg-[#D9A577] sm:h-[145svh]" aria-label={t('invitationAria')}>
       <div ref={stageRef} className="stage sticky top-0 h-[100svh] w-full overflow-hidden bg-ivory">
         {/* 1 · Sky */}
         <div className="hero-depth pointer-events-none absolute inset-0" data-depth="3" data-zoom="1.02">
@@ -231,16 +226,16 @@ export default function HeroScene({ wedding }) {
 
         {animate && (
           <motion.div className="absolute inset-0 z-10" style={{ opacity: petalOpacity }}>
-            <PetalShower count={small ? 5 : 10} />
+            <PetalShower count={small ? 4 : 6} />
           </motion.div>
         )}
 
         {/* Typography overlay */}
         <HeroTitle wedding={wedding} animate={animate} style={{ opacity: titleOpacity, y: titleY, scale: titleScale }} />
 
-        {/* The full cue stays laid out (hidden) as the measure for the check above */}
-        <ScrollIndicator tone="dark" style={{ opacity: cueOpacity, visibility: cueMode === 'full' ? undefined : 'hidden' }} onClick={enter} />
-        {cueMode === 'compact' && <ScrollIndicator compact style={{ opacity: cueOpacity }} onClick={enter} />}
+        {/* Subtle downward chevron only when space permits (no "Scroll to Enter" entrance prompt) */}
+        <div data-hero-cue-anchor="" className="pointer-events-none absolute inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] h-12" />
+        {cueMode !== 'none' && <ScrollIndicator compact style={{ opacity: cueOpacity }} onClick={enter} />}
 
         {/* Light pouring from the doorway, then fade to ivory */}
         <motion.div
