@@ -29,8 +29,8 @@ function Unit({ value, name, pad = 2 }) {
   const short = name === 'hour' && one ? t('hour1Short') : one ? label : t(`${name}sShort`);
   const text = String(value).padStart(pad, '0');
   return (
-    <div className="countdown-unit flex min-w-0 flex-col items-center px-1 py-1 sm:px-4">
-      <span className="relative flex h-[1.1em] items-center justify-center overflow-hidden font-display text-[clamp(1.75rem,6.5vw,3rem)] font-semibold leading-none tabular-nums text-gold-pale [text-shadow:0_2px_12px_rgba(20,4,8,0.65)]">
+    <div className="countdown-unit flex min-w-0 flex-col items-center px-1 py-0.5 sm:px-4 sm:py-1">
+      <span className="relative flex h-[1.08em] items-center justify-center overflow-hidden font-display text-[clamp(1.42rem,5.4vw,3rem)] font-semibold leading-none tabular-nums text-gold-pale [text-shadow:0_2px_12px_rgba(20,4,8,0.65)]">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={text}
@@ -43,7 +43,7 @@ function Unit({ value, name, pad = 2 }) {
           </motion.span>
         </AnimatePresence>
       </span>
-      <span className="countdown-label mt-1.5 max-w-full font-sans text-[12px] font-medium uppercase tracking-[0.06em] text-ivory rtl:tracking-normal sm:text-[13px] sm:tracking-[0.18em]">
+      <span className="countdown-label mt-0.5 max-w-full font-sans text-[10px] font-medium uppercase tracking-[0.06em] text-ivory rtl:tracking-normal sm:mt-1.5 sm:text-[13px] sm:tracking-[0.18em]">
         <span className="min-[380px]:hidden">{short}</span>
         <span className="hidden min-[380px]:inline">{label}</span>
       </span>
@@ -107,7 +107,7 @@ function Face({ phase, target, couples, milestones = [], timeZone = 'Asia/Karach
     return (
       <div ref={ref} role="timer" aria-label={t('countdownTo', { date: when })} className="w-full">
         <div
-          className="mx-auto grid w-full max-w-[33rem] grid-cols-4 divide-x divide-gold/25 rounded-2xl border border-gold/30 bg-[rgba(26,8,16,0.6)] px-1 py-2.5 shadow-[0_8px_28px_rgba(16,4,10,0.28)] backdrop-blur-[2px] rtl:divide-x-reverse sm:px-2 sm:py-3"
+          className="mx-auto grid w-full max-w-[33rem] grid-cols-4 divide-x divide-gold/25 rounded-2xl border border-gold/30 bg-[rgba(26,8,16,0.6)] px-1 py-1.5 shadow-[0_8px_28px_rgba(16,4,10,0.28)] backdrop-blur-[2px] rtl:divide-x-reverse sm:px-2 sm:py-3"
           aria-hidden="true"
         >
           <Unit value={left.days} name="day" pad={left.days > 99 ? 3 : 2} />

@@ -23,7 +23,7 @@ function BrassDiya({ lit, justLit, reduce, coupleLabel }) {
 
   return (
     <div className="relative flex flex-col items-center">
-      <div className="relative h-16 w-20 sm:h-[4.5rem] sm:w-24">
+      <div className="relative h-11 w-14 sm:h-[4.5rem] sm:w-24">
         {/* Subtle reflection beneath diya base */}
         <div
           aria-hidden="true"
@@ -110,7 +110,7 @@ function BrassDiya({ lit, justLit, reduce, coupleLabel }) {
       </div>
       <span
         dir="ltr"
-        className="mt-1.5 whitespace-nowrap font-display text-[15px] font-semibold tracking-wide text-gold-pale [text-shadow:0_1px_10px_rgba(16,4,10,0.85)] sm:text-[1.15rem]"
+        className="mt-0.5 whitespace-nowrap font-display text-[13px] font-semibold tracking-wide text-gold-pale [text-shadow:0_1px_10px_rgba(16,4,10,0.85)] sm:mt-1.5 sm:text-[1.15rem]"
       >
         {coupleLabel}
       </span>
@@ -143,7 +143,7 @@ export default function DiyaBlessing({ couples }) {
   };
 
   const diyasRow = (
-    <div dir="ltr" className="relative flex items-center justify-center gap-6 min-[375px]:gap-8 sm:gap-14">
+    <div dir="ltr" className="relative flex items-center justify-center gap-5 min-[375px]:gap-7 sm:gap-14">
       {justLit && !reduce && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-5 flex justify-center">
           {PARTICLES.map((p, i) => (
@@ -166,7 +166,7 @@ export default function DiyaBlessing({ couples }) {
 
   // A solid dark panel, so the words stand clear of the lit temple windows behind them
   const panel =
-    'mx-auto flex w-full max-w-[34rem] flex-col items-center rounded-[1.5rem] border border-gold/70 bg-[#1C0A18]/[0.93] px-4 py-4 text-center shadow-[inset_0_0_0_4px_rgba(28,10,24,1),inset_0_0_0_5px_rgba(212,175,55,0.3),0_18px_44px_rgba(8,2,8,0.6)] sm:px-8 sm:py-5';
+    'mx-auto flex w-full max-w-[34rem] flex-col items-center rounded-[1.2rem] border border-gold/70 bg-[#1C0A18]/[0.93] px-3.5 py-2.5 text-center shadow-[inset_0_0_0_3px_rgba(28,10,24,1),inset_0_0_0_4px_rgba(212,175,55,0.3),0_18px_44px_rgba(8,2,8,0.6)] sm:rounded-[1.5rem] sm:px-8 sm:py-5 sm:shadow-[inset_0_0_0_4px_rgba(28,10,24,1),inset_0_0_0_5px_rgba(212,175,55,0.3),0_18px_44px_rgba(8,2,8,0.6)]';
 
   if (!lit) {
     // The whole panel can be tapped; the gold button shows where
@@ -180,13 +180,13 @@ export default function DiyaBlessing({ couples }) {
           onClick={lightDiyas}
           className={`group cursor-pointer transition hover:border-gold-light focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C0A18] ${panel}`}
         >
-          <span aria-hidden="true" className="font-display text-[1.6rem] font-semibold leading-tight text-gold-pale sm:text-[2rem]">
+          <span aria-hidden="true" className="font-display text-[1.28rem] font-semibold leading-tight text-gold-pale sm:text-[2rem]">
             {t('diyaTitle')}
           </span>
-          <span className="mt-1.5 max-w-[26rem] text-balance font-sans text-[14.5px] leading-relaxed text-ivory sm:text-base">{t('diyaSubtitle')}</span>
-          <span className="mt-1">{diyasRow}</span>
-          <span className="diya-cta mt-3 inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border border-[#FFF1B8] bg-[linear-gradient(180deg,#FFE9A8_0%,#EBC25A_52%,#D09A33_100%)] px-6 py-3 font-sans text-base font-bold text-[#4A0E1B] transition group-hover:brightness-110 group-active:scale-[0.97] sm:px-8 sm:text-lg">
-            <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" aria-hidden="true">
+          <span className="mt-0.5 max-w-[26rem] text-balance font-sans text-[12.5px] leading-snug text-ivory sm:mt-1.5 sm:text-base sm:leading-relaxed">{t('diyaSubtitle')}</span>
+          <span className="mt-0.5 sm:mt-1">{diyasRow}</span>
+          <span className="diya-cta mt-2 inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-[#FFF1B8] bg-[linear-gradient(180deg,#FFE9A8_0%,#EBC25A_52%,#D09A33_100%)] px-4 py-1.5 font-sans text-[13.5px] font-bold text-[#4A0E1B] transition group-hover:brightness-110 group-active:scale-[0.97] sm:mt-3 sm:min-h-[52px] sm:gap-2.5 sm:px-8 sm:py-3 sm:text-lg">
+            <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 sm:h-6 sm:w-6" aria-hidden="true">
               <path d="M12 2C16 7.5 18 11 18 14.5A6 6 0 0 1 6 14.5C6 11 8 7.5 12 2Z" fill="#C2410C" />
               <path d="M12 9.5C13.8 12 14.8 13.6 14.8 15.4A2.8 2.8 0 0 1 9.2 15.4C9.2 13.6 10.2 12 12 9.5Z" fill="#FFE08A" />
             </svg>
@@ -199,15 +199,15 @@ export default function DiyaBlessing({ couples }) {
 
   return (
     <div className={`relative ${panel}`}>
-      <h3 className="font-display text-[1.6rem] font-semibold leading-tight text-gold-pale sm:text-[2rem]">{t('diyaLitHeading')}</h3>
-      <div className="mt-3">{diyasRow}</div>
+      <h3 className="font-display text-[1.28rem] font-semibold leading-tight text-gold-pale sm:text-[2rem]">{t('diyaLitHeading')}</h3>
+      <div className="mt-2 sm:mt-3">{diyasRow}</div>
       <motion.p
         role="status"
         aria-live="polite"
         initial={justLit && !reduce ? { opacity: 0, y: 5 } : { opacity: 1, y: 0 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reduce ? 0.05 : 0.45, delay: justLit && !reduce ? 1.25 : 0, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-3 font-display text-[1.3rem] italic leading-snug text-ivory sm:text-[1.45rem]"
+        className="mt-2 font-display text-[1.1rem] italic leading-snug text-ivory sm:mt-3 sm:text-[1.45rem]"
       >
         {t('diyaThanks')}
       </motion.p>

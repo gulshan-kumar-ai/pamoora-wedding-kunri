@@ -74,7 +74,7 @@ export default function FinaleScene({ wedding }) {
     <section
       id="finale"
       ref={ref}
-      className="stage relative flex min-h-[max(100svh,640px)] scroll-mt-16 w-full flex-col overflow-hidden bg-[#1A0810]"
+      className="stage relative flex min-h-[100svh] sm:min-h-[max(100svh,640px)] scroll-mt-16 w-full flex-col overflow-hidden bg-[#1A0810]"
       aria-labelledby="finale-heading"
     >
       <ArtLayer image={f.sky} style={{ y: skyY }}>
@@ -108,7 +108,7 @@ export default function FinaleScene({ wedding }) {
         )}
       </motion.div>
 
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-between gap-3.5 px-4 pb-[max(3.5rem,calc(29vw*0.42+0.5rem))] pt-[max(4.75rem,7.2svh)] sm:gap-5 sm:pt-[max(3.5rem,5svh)] lg:pb-10 short:pb-6">
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-between gap-2 px-3.5 pb-6 pt-[max(3.65rem,5.4svh)] sm:gap-5 sm:px-4 sm:pb-[max(3.5rem,calc(29vw*0.42+0.5rem))] sm:pt-[max(3.5rem,5svh)] lg:pb-10 short:pb-6">
         {/* Soft unified atmospheric backdrop behind center column (closest-side ensures zero visible box edge) */}
         <div
           aria-hidden="true"
@@ -118,22 +118,22 @@ export default function FinaleScene({ wedding }) {
         {/* Top Area · Countdown */}
         <div className="relative flex w-full flex-col items-center text-center">
           {eyebrow && (
-            <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.2em] text-gold-pale [text-shadow:0_1px_10px_rgba(16,4,10,0.85)] rtl:text-[14px] rtl:tracking-normal sm:text-[13px]">
+            <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.16em] text-gold-pale [text-shadow:0_1px_10px_rgba(16,4,10,0.85)] rtl:text-[13px] rtl:tracking-normal sm:text-[13px] sm:tracking-[0.2em]">
               {eyebrow}
             </p>
           )}
-          <h2 id="finale-heading" className="mt-1.5 max-w-4xl font-display text-[clamp(1.65rem,3.6vw,2.45rem)] font-semibold leading-[1.1] text-ivory [text-shadow:0_2px_16px_rgba(16,4,10,0.75)]">
+          <h2 id="finale-heading" className="mt-0.5 max-w-4xl font-display text-[clamp(1.38rem,5vw,2.45rem)] font-semibold leading-[1.08] text-ivory [text-shadow:0_2px_16px_rgba(16,4,10,0.75)] sm:mt-1.5">
             <AnimatePresence mode="wait" initial={false}>
               <motion.span key={phase} className="block" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45 }}>
                 {headingTitle}
               </motion.span>
             </AnimatePresence>
           </h2>
-          <div className="mt-3 w-full">
+          <div className="mt-1.5 w-full sm:mt-3">
             <Countdown phase={phase} target={finale.countdownTo} couples={couples} milestones={finale.milestones} timeZone={timeZone} />
           </div>
           {phase === 'before' && finale.subtitle && (
-            <p className="mt-2.5 font-display text-[clamp(1.1rem,2vw,1.3rem)] font-semibold text-gold-pale [text-shadow:0_1px_10px_rgba(16,4,10,0.85)]">
+            <p className="mt-1 font-display text-[clamp(0.95rem,3.6vw,1.3rem)] font-semibold text-gold-pale [text-shadow:0_1px_10px_rgba(16,4,10,0.85)] sm:mt-2.5">
               {finale.subtitle}
             </p>
           )}
@@ -153,7 +153,7 @@ export default function FinaleScene({ wedding }) {
           loading="lazy"
           decoding="async"
           draggable="false"
-          className="relative h-24 w-24 rounded-full shadow-[0_0_0_2px_#D9B45A,0_0_0_5px_rgba(60,16,24,0.85),0_0_0_6px_#A47B2C,0_10px_30px_rgba(10,2,8,0.6)] sm:h-32 sm:w-32"
+          className="relative h-14 w-14 rounded-full shadow-[0_0_0_1.5px_#D9B45A,0_0_0_4px_rgba(60,16,24,0.85),0_0_0_5px_#A47B2C,0_8px_22px_rgba(10,2,8,0.6)] sm:h-32 sm:w-32 sm:shadow-[0_0_0_2px_#D9B45A,0_0_0_5px_rgba(60,16,24,0.85),0_0_0_6px_#A47B2C,0_10px_30px_rgba(10,2,8,0.6)]"
         />
 
         {/* Bottom Area · Family Gratitude, Om, Hashtag & Share */}
@@ -161,30 +161,30 @@ export default function FinaleScene({ wedding }) {
           {/* Dusk behind the sign-off: the strings of lights and the lamps on the water stay clear of the words */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-[-1.75rem] -z-10 h-[calc(100%-0.5rem)] w-[min(100vw,42rem)] -translate-x-1/2 bg-[radial-gradient(ellipse_closest-side,rgba(24,7,20,0.94)_0%,rgba(24,7,20,0.9)_55%,rgba(24,7,20,0.5)_80%,rgba(24,7,20,0)_100%)]"
+            className="pointer-events-none absolute left-1/2 top-[-1.25rem] -z-10 h-[calc(100%-0.25rem)] w-[min(100vw,42rem)] -translate-x-1/2 bg-[radial-gradient(ellipse_closest-side,rgba(24,7,20,0.94)_0%,rgba(24,7,20,0.9)_55%,rgba(24,7,20,0.5)_80%,rgba(24,7,20,0)_100%)] sm:top-[-1.75rem] sm:h-[calc(100%-0.5rem)]"
           />
-          <p className="font-display text-[clamp(1.3rem,3vw,1.55rem)] font-medium italic text-ivory [text-shadow:0_1px_10px_rgba(16,4,10,0.85)]">
+          <p className="font-display text-[clamp(1rem,3.6vw,1.55rem)] font-medium italic text-ivory [text-shadow:0_1px_10px_rgba(16,4,10,0.85)]">
             {finale.regards}
           </p>
-          <p className="mt-1.5 font-display text-[clamp(1.7rem,4.2vw,2.5rem)] font-semibold leading-tight text-gold-pale [text-shadow:0_2px_16px_rgba(16,4,10,0.88)] sm:whitespace-nowrap">
+          <p className="mt-0.5 font-display text-[clamp(1.3rem,5vw,2.5rem)] font-semibold leading-tight text-gold-pale [text-shadow:0_2px_16px_rgba(16,4,10,0.88)] sm:mt-1.5 sm:whitespace-nowrap">
             {finale.family}
           </p>
 
           <span
             role="img"
             aria-label="Om"
-            className="mt-2.5 select-none font-deva text-[1.9rem] leading-none text-gold-light [text-shadow:0_0_18px_rgba(232,163,61,0.5)]"
+            className="mt-1 select-none font-deva text-[1.35rem] leading-none text-gold-light [text-shadow:0_0_18px_rgba(232,163,61,0.5)] sm:mt-2.5 sm:text-[1.9rem]"
           >
             ॐ
           </span>
 
           {footer?.hashtag && (
-            <p dir="ltr" className="mt-2 font-sans text-[14px] font-semibold tracking-[0.16em] text-gold-pale [text-shadow:0_1px_8px_rgba(16,4,10,0.85)]">
+            <p dir="ltr" className="mt-1 font-sans text-[12px] font-semibold tracking-[0.14em] text-gold-pale [text-shadow:0_1px_8px_rgba(16,4,10,0.85)] sm:mt-2 sm:text-[14px] sm:tracking-[0.16em]">
               {footer.hashtag}
             </p>
           )}
 
-          <div className="mt-3.5">
+          <div className="mt-2 sm:mt-3.5">
             <ShareButton wedding={wedding} />
           </div>
         </div>
