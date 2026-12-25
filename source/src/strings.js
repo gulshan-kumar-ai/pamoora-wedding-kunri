@@ -12,9 +12,7 @@ export const strings = {
     scroll: 'Scroll to Enter', skipToContent: 'Skip to Invitation',
 
     gateDialog: 'Wedding invitation', gateDear: 'Dear', gateAnd: 'and', gateFromFamily: 'From {family}',
-    gateBefore: 'With immense joy, we invite you to celebrate the weddings of', gateAfter: '',
     gateOpen: 'Open Invitation', gateMusic: 'Opens with soft music', gateSilent: 'Open Without Music',
-    gateSkip: 'Skip Intro',
     quickDetails: 'Quick Details',
     quickDetailsTitle: 'Essential Wedding Details', placeKunri: 'Kunri, Sindh',
     quickDetailsSubtitle: 'Everything at a glance for our cherished guests',
@@ -176,9 +174,7 @@ export const strings = {
     scroll: 'نیچے سکرول کریں', skipToContent: 'دعوت نامے پر جائیں',
 
     gateDialog: 'شادی کا دعوت نامہ', gateDear: 'محترم', gateAnd: 'اور', gateFromFamily: 'منجانب {family}',
-    gateBefore: '', gateAfter: 'کی دوہری شادی میں آپ کو دلی محبت سے مدعو کیا جاتا ہے',
     gateOpen: 'دعوت نامہ کھولیں', gateMusic: 'ہلکی موسیقی کے ساتھ کھلے گا', gateSilent: 'موسیقی کے بغیر کھولیں',
-    gateSkip: 'تعارف چھوڑیں',
     quickDetails: 'مختصر تفصیلات',
     quickDetailsTitle: 'شادی کی اہم تفصیلات', placeKunri: 'کنری، سندھ',
     quickDetailsSubtitle: 'بزرگوں اور مہمانوں کے لیے اہم معلومات ایک نظر میں',
@@ -338,9 +334,7 @@ export const strings = {
     scroll: 'هيٺ سڪرول ڪريو', skipToContent: 'دعوت نامي ڏانهن وڃو',
 
     gateDialog: 'شاديءَ جو دعوت نامو', gateDear: 'محترم', gateAnd: '۽', gateFromFamily: 'پاران {family}',
-    gateBefore: '', gateAfter: 'جي ٻٽي شاديءَ ۾ توهان کي دل جي گهراين سان دعوت ڏجي ٿي',
     gateOpen: 'دعوت نامو کوليو', gateMusic: 'هلڪي موسيقيءَ سان کلندو', gateSilent: 'موسيقيءَ کان سواءِ کوليو',
-    gateSkip: 'تعارف ڇڏيو',
     quickDetails: 'مختصر تفصيل',
     quickDetailsTitle: 'شاديءَ جا اهم تفصيل', placeKunri: 'ڪنري، سنڌ',
     quickDetailsSubtitle: 'بزرگن ۽ مهمانن لاءِ اهم معلومات هڪ نظر ۾',

@@ -311,19 +311,6 @@
     visibility 0s linear 0.35s;
 }
 
-/* Skip Intro pill appears intentionally after 550ms so a double-tap on Open Invitation never skips accidentally */
-.gate-skip {
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease 0.55s, visibility 0s linear 0.55s;
-}
-[data-open] .gate-skip {
-  visibility: visible;
-  opacity: 1;
-  pointer-events: auto;
-}
-
 /* Choreographed 3.4s opening sequence:
    0-200ms: tactile seal press -> 200-650ms: band & seal release -> 650-1400ms: paper hinge unfold ->
    1400-2300ms: inner invitation & petals emerge -> 2300-3400ms: doors open into temple */
@@ -344,19 +331,9 @@
   transform-origin: 0 50%;
 }
 
-/* Second cover follows slightly behind for natural physical opening */
 .gate-flap-r {
   right: 0;
   transform-origin: 100% 50%;
-  transition-delay: 0.56s;
-}
-
-[data-open] .gate-flap-l {
-  transform: rotateY(-166deg);
-}
-
-[data-open] .gate-flap-r {
-  transform: rotateY(166deg);
 }
 
 .gate-face {
@@ -415,42 +392,8 @@
   transition: opacity 0.8s cubic-bezier(0.5, 0, 0.75, 0) 0.4s;
 }
 
-[data-open] .gate-cover .gate-shade {
-  opacity: 0.5;
-}
-
 .gate-lining .gate-shade {
   opacity: 0.55;
-  transition: opacity 0.9s ease-out 1.1s;
-}
-
-[data-open] .gate-lining .gate-shade {
-  opacity: 0.08;
-}
-
-/* Open, the covers fade away as they settle, except where the screen is wide enough to show the card
-   lying open between them */
-[data-open] .gate-face {
-  opacity: 0;
-}
-
-@media (min-width: 1400px) and (min-height: 760px) {
-  [data-open] .gate-face {
-    opacity: 1;
-  }
-}
-
-/* The band round the closed card, and its seal: they are away before the covers move */
-.gate-band-layer {
-  transition:
-    opacity 0.32s ease,
-    transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-[data-open] .gate-band-layer {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(14px);
 }
 
 /* The gilded mandala embossed on the covers round the seal, half on each cover (one drawing, kept
@@ -501,27 +444,8 @@
 }
 
 [data-open] .gate-seal {
-  opacity: 0;
-  transform: translateY(-8px) scale(1.1);
+  transform: scale(1.06);
   filter: drop-shadow(0 0 22px rgba(255, 224, 150, 0.72));
-}
-
-/* The words inside rise one group after another; the couples' names a touch more slowly */
-[data-open] .gate-reveal {
-  animation: gate-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: var(--d, 0s);
-}
-
-@keyframes gate-rise-name {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.985);
-  }
-}
-
-[data-open] .gate-reveal-name {
-  animation-name: gate-rise-name;
-  animation-duration: 1.3s;
 }
 
 /* A glint of light passing once over gold and paper: across the closed card once it has settled,
@@ -571,10 +495,6 @@
   animation-delay: calc(1.5s - var(--gate-elapsed, 0s));
 }
 
-[data-open] .gate-glint-inner::before {
-  animation: gate-glint 1.8s var(--ease-smooth) 0.9s both;
-}
-
 .gate-glint-button::before {
   background: linear-gradient(100deg, rgba(212, 175, 55, 0) 0%, rgba(212, 175, 55, 0.26) 50%, rgba(212, 175, 55, 0) 100%);
   animation: gate-glint 2.2s var(--ease-smooth) 1 both;
@@ -617,7 +537,6 @@
   .gate-invite,
   .gate-controls-in,
   .gate-glint::before,
-  [data-open] .gate-reveal,
   [data-open] .gate-mote {
     animation: none;
   }
@@ -630,26 +549,6 @@
   .gate-flap,
   .gate-seal {
     transition: none;
-  }
-
-  [data-open] .gate-seal,
-  [data-open] .gate-flap-l,
-  [data-open] .gate-flap-r {
-    transform: none;
-  }
-
-  [data-open] .gate-face {
-    opacity: 0;
-    transition: opacity 0.5s ease;
-  }
-
-  [data-open] .gate-band-layer {
-    transform: none;
-    transition: opacity 0.4s ease;
-  }
-
-  [data-open] .gate-skip {
-    transition: opacity 0.2s ease;
   }
 }
 

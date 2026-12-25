@@ -1,5 +1,4 @@
-import { Fragment, memo, useEffect, useId, useMemo, useRef, useState } from 'react';
-import Ornament from '../ui/Ornament';
+import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Toran from '../hero/art/Toran';
 import { GoldGradient } from '../ui/Marigold';
 import { GateCorner, GateLight, GateMotes, GateSeal, HangingStrings } from './GateDecor';
@@ -7,28 +6,20 @@ import { lockScroll } from '../../hooks/scrollLock';
 import { LanguageSwitcher, useLanguage } from '../../i18n';
 
 /*
- * One-tap seamless opening journey (~6.5 seconds; a tap on the opened card goes on sooner):
+ * Direct royal envelope -> temple entrance transition:
  *  - Guest sees the handcrafted burgundy-and-gold envelope with Om wax seal and optional ?to=Name.
- *  - Tapping the wax seal, envelope, or "Open Invitation" illuminates the seal, unfolds the covers,
- *    reveals both couples clearly (Grouve & Payal · Gulshan & Prena) with subtle golden motes and
- *    a short rose-petal reveal, then swings open into the Temple Hero automatically.
- *  - "Open Without Music" follows the same opening silently.
+ *  - Tapping the wax seal, envelope, or "Open Invitation" illuminates the seal, preloads the hero
+ *    behind the closed silk doors, and immediately swings the doors open into the Temple Hero.
+ *  - "Open Without Music" follows the same transition silently.
  *  - "Quick Details" opens an accessible summary overlay for elderly or returning guests.
- *  - "Skip Intro" is available throughout the opening animation.
  */
 
 const DOOR_SECONDS = 0.85;
 const FADE_SECONDS = 0.3;
 const EASE_CSS = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
-const REVEAL_START = 0.58;
-const REVEAL_STEP = 0.12;
-const AUTO_ENTER_MS = 5500;
-const STILL_AUTO_ENTER_MS = 4500;
-const TAP_AFTER_MS = 1300;
-
-/** Split tagline phrases cleanly on sentence/phrase boundaries. */
-const phrases = (text) => text.replace(/([.,،])\s+/g, '$1\n').split('\n').filter(Boolean);
+const MIN_SEAL_MS = 220;
+const MAX_HERO_WAIT_MS = 950;
 
 function usePrefersReducedMotion() {
   const [reduce, setReduce] = useState(
@@ -42,40 +33,6 @@ function usePrefersReducedMotion() {
     return () => mql.removeEventListener('change', update);
   }, []);
   return reduce;
-}
-
-/** Short rose petal reveal shown briefly when the envelope opens. */
-const GATE_PETALS = [
-  { left: '14%', delay: '0.35s', dur: '2.6s', sway: '18px', spin: '160deg', c: '#C63848' },
-  { left: '26%', delay: '0.55s', dur: '2.4s', sway: '-20px', spin: '-180deg', c: '#E8A33D' },
-  { left: '38%', delay: '0.45s', dur: '2.8s', sway: '14px', spin: '210deg', c: '#B02838' },
-  { left: '52%', delay: '0.65s', dur: '2.5s', sway: '-16px', spin: '-150deg', c: '#D85A68' },
-  { left: '66%', delay: '0.40s', dur: '2.7s', sway: '22px', spin: '190deg', c: '#C63848' },
-  { left: '78%', delay: '0.60s', dur: '2.5s', sway: '-18px', spin: '-200deg', c: '#E8A33D' },
-  { left: '88%', delay: '0.50s', dur: '2.6s', sway: '15px', spin: '170deg', c: '#B02838' },
-];
-
-function GatePetals() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      {GATE_PETALS.map((p, i) => (
-        <span
-          key={i}
-          className="amb-petal absolute top-0 block h-3 w-2.5 rounded-[70%_30%_60%_40%] opacity-0"
-          style={{
-            left: p.left,
-            background: p.c,
-            animationDuration: p.dur,
-            animationDelay: p.delay,
-            animationIterationCount: 1,
-            animationFillMode: 'both',
-            '--sway': p.sway,
-            '--spin': p.spin,
-          }}
-        />
-      ))}
-    </div>
-  );
 }
 
 /** A gilded lotus-bud finial crowning an arch. */
@@ -150,19 +107,17 @@ const Cover = memo(function Cover({ side }) {
   );
 });
 
-export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, onQuickDetails }) {
+export default function OpeningGate({ wedding, guest, heroReadyRef, onOpen, onEnter, onDone, onQuickDetails }) {
   const { t } = useLanguage();
   const reduce = usePrefersReducedMotion();
   const [phase, setPhase] = useState('closed');
   const [cardOpen, setCardOpen] = useState(false);
   const stageRef = useRef('closed');
   const doneRef = useRef(false);
-  const autoTimer = useRef(0);
-  const openedAt = useRef(0);
+  const enterRaf = useRef(0);
   const finishTimer = useRef(0);
   const buttonRef = useRef(null);
   const rootRef = useRef(null);
-  const [first, second] = wedding.couples;
 
   useEffect(() => {
     if (reduce || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
@@ -196,24 +151,17 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
     [reduce],
   );
 
-  let step = 0;
-  const reveal = (className = '', hold = false) => {
-    const d = REVEAL_START + REVEAL_STEP * step;
-    if (!hold) step += 1;
-    return { className: `gate-reveal ${className}`, style: { '--d': `${d.toFixed(2)}s` } };
-  };
-
   const finish = () => {
     if (doneRef.current) return;
     doneRef.current = true;
-    window.clearTimeout(autoTimer.current);
+    window.cancelAnimationFrame(enterRaf.current);
     window.clearTimeout(finishTimer.current);
     onDone();
   };
 
   const enter = (fade) => {
     if (stageRef.current === 'leaving') return;
-    window.clearTimeout(autoTimer.current);
+    window.cancelAnimationFrame(enterRaf.current);
     stageRef.current = 'leaving';
     onEnter?.();
     setPhase(fade ? 'fade' : 'enter');
@@ -221,21 +169,26 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
   };
 
   const open = (withMusic) => {
-    const stage = stageRef.current;
-    if (stage !== 'closed') return;
+    if (stageRef.current !== 'closed') return;
     onOpen(withMusic);
-    stageRef.current = 'open';
-    openedAt.current = performance.now();
+    stageRef.current = 'opening';
     setCardOpen(true);
     setPhase('open');
     rootRef.current?.focus({ preventScroll: true });
-    autoTimer.current = window.setTimeout(() => enter(reduce), reduce ? STILL_AUTO_ENTER_MS : AUTO_ENTER_MS);
-  };
 
-  const skipIntro = () => {
-    if (stageRef.current === 'closed') onOpen(false);
-    window.clearTimeout(autoTimer.current);
-    enter(true);
+    const started = performance.now();
+    const minWait = reduce ? 0 : MIN_SEAL_MS;
+    const waitAndEnter = () => {
+      if (stageRef.current !== 'opening') return;
+      const elapsed = performance.now() - started;
+      const heroReady = !heroReadyRef || heroReadyRef.current;
+      if ((elapsed >= minWait && heroReady) || elapsed >= MAX_HERO_WAIT_MS) {
+        enter(reduce);
+        return;
+      }
+      enterRaf.current = window.requestAnimationFrame(waitAndEnter);
+    };
+    enterRaf.current = window.requestAnimationFrame(waitAndEnter);
   };
 
   useEffect(() => {
@@ -248,7 +201,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
     else if (early) open(early !== 'silent');
     else if (stageRef.current === 'closed') buttonRef.current?.focus({ preventScroll: true });
     return () => {
-      window.clearTimeout(autoTimer.current);
+      window.cancelAnimationFrame(enterRaf.current);
       window.clearTimeout(finishTimer.current);
       lockScroll(false);
     };
@@ -257,79 +210,11 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
 
   const tapDoors = (event) => {
     if (event.target.closest('button, a, [role="group"]')) return;
-    if (stageRef.current === 'open') {
-      if (performance.now() - openedAt.current > TAP_AFTER_MS) enter(reduce);
-      return;
-    }
     open(true);
   };
 
   const leaving = phase === 'enter' || phase === 'fade';
   const hasGuest = !!guest?.to?.trim();
-
-  const card = (
-    <>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-[8px] rounded-[0.8rem] border border-gold/45" />
-      <span aria-hidden="true" className="pointer-events-none absolute inset-[13px] rounded-[0.5rem] border border-gold/[0.18]" />
-      <GateCorner className="absolute left-[18px] top-[18px] h-6 w-6 text-gold/60 sm:h-8 sm:w-8" />
-      <GateCorner className="absolute right-[18px] top-[18px] h-6 w-6 -scale-x-100 text-gold/60 sm:h-8 sm:w-8" />
-      <GateCorner className="absolute bottom-[18px] left-[18px] h-6 w-6 -scale-y-100 text-gold/60 sm:h-8 sm:w-8" />
-      <GateCorner className="absolute bottom-[18px] right-[18px] h-6 w-6 -scale-100 text-gold/60 sm:h-8 sm:w-8" />
-      <span aria-hidden="true" className="gate-glint gate-glint-inner" />
-
-      {/* 1 · Om and the invocation */}
-      <div {...reveal('flex flex-col items-center')}>
-        <span aria-hidden="true" className="gold-foil inline-block font-deva text-[clamp(1.85rem,5svh,3rem)] leading-[1.15] short:text-[1.45rem] [@media(max-height:600px)]:text-[1.4rem]">
-          ॐ
-        </span>
-        {wedding.invocation && (
-          <p dir="ltr" className="mt-[0.5svh] font-caps whitespace-nowrap text-[clamp(0.8rem,min(3.9vw,2.1svh),1.1rem)] font-bold uppercase !tracking-[0.12em] text-gold-pale short:mt-0 short:text-[0.68rem] short:!tracking-[0.14em]">
-            {wedding.invocation}
-          </p>
-        )}
-      </div>
-
-      {/* 2 · Title & Tagline */}
-      {wedding.subtitle && (
-        <h2 suppressHydrationWarning {...reveal('nastaliq mt-[1.2svh] max-w-full font-display text-[clamp(1.65rem,min(7vw,4.5svh),2.85rem)] font-semibold uppercase leading-[1.06] tracking-[0.05em] [text-wrap:balance] rtl:text-[clamp(1.9rem,min(8vw,5.2svh),3.4rem)] short:mt-1 short:text-[clamp(1.25rem,6.5svh,1.7rem)]')}>
-          <span className="gold-foil" suppressHydrationWarning>{wedding.subtitle}</span>
-        </h2>
-      )}
-      {wedding.tagline && (
-        <p suppressHydrationWarning {...reveal('nastaliq mt-[0.8svh] max-w-[34ch] font-display text-[clamp(0.95rem,min(4vw,2.4svh),1.3rem)] font-medium italic leading-snug text-ivory-deep/90 [text-wrap:balance] short:mt-0.5 short:max-w-none short:text-[0.9rem]')}>
-          {phrases(wedding.tagline).map((phrase, i) => (
-            <Fragment key={i}>
-              {i > 0 && ' '}
-              <span className="inline-block" suppressHydrationWarning>{phrase}</span>
-            </Fragment>
-          ))}
-        </p>
-      )}
-
-      {/* 3 · Both couples clearly presented */}
-      <div {...reveal('', true)}>
-        <Ornament className="mt-[1.4svh] h-3 w-40 short:hidden [@media(max-height:640px)]:hidden" />
-      </div>
-      <div id="gate-title" className="flex flex-col items-center">
-        <p suppressHydrationWarning hidden={!t('gateBefore')} {...reveal('nastaliq mt-[1svh] max-w-[30ch] font-display text-[clamp(0.98rem,min(4.1vw,2.4svh),1.35rem)] font-medium leading-[1.4] text-ivory/90 [text-wrap:balance] short:max-w-md short:text-[0.9rem]')}>
-          {t('gateBefore')}
-        </p>
-
-        <div dir="ltr" {...reveal('gate-reveal-name mt-[1.2svh] flex flex-col items-center gap-[0.4svh] font-display text-[clamp(1.38rem,min(6vw,3.9svh),2.35rem)] font-semibold leading-[1.15] text-gold-pale short:mt-1 short:text-[clamp(1.05rem,5svh,1.35rem)]')}>
-          <p className="whitespace-nowrap">
-            {first.groom} <span className="font-medium italic text-gold-light">&amp;</span> {first.bride}
-          </p>
-          <p className="whitespace-nowrap">
-            {second.groom} <span className="font-medium italic text-gold-light">&amp;</span> {second.bride}
-          </p>
-        </div>
-
-        <p suppressHydrationWarning hidden={!t('gateAfter')} {...reveal('nastaliq mt-[0.9svh] max-w-[30ch] font-display text-[clamp(0.98rem,min(4.1vw,2.4svh),1.35rem)] font-medium leading-[1.4] text-ivory/90 [text-wrap:balance] short:max-w-md short:text-[0.9rem]')}>
-          {t('gateAfter')}
-        </p>
-      </div>
-    </>
-  );
 
   return (
     <div
@@ -337,7 +222,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
       data-static-gate=""
       role="dialog"
       aria-modal="true"
-      aria-labelledby="gate-title"
+      aria-label={t('gateDialog')}
       tabIndex={-1}
       data-open={cardOpen ? '' : undefined}
       className="fixed inset-0 z-[60] overflow-hidden overscroll-none outline-none"
@@ -381,10 +266,9 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
         </div>
       </div>
 
-      {/* Golden particles + brief rose petal reveal on open */}
+      {/* Golden particles behind/around the doors */}
       <div className="pointer-events-none absolute inset-0 z-[15]" style={phase === 'enter' ? { opacity: 0, transition: 'opacity 0.5s ease' } : undefined}>
         {scenery.motes}
-        {cardOpen && !reduce && <GatePetals />}
       </div>
 
       <div
@@ -403,9 +287,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
             <div className="gate-depth" style={{ '--depth': 12 }}>
               <div className="gate-stage relative">
                 <div className="gate-invite relative">
-                  <div className="gate-card relative flex min-h-[clamp(15.5rem,35svh,21rem)] w-full flex-col items-center justify-center rounded-[1.25rem] px-5 py-[clamp(1.1rem,2.8svh,2.2rem)] sm:min-h-[clamp(18.5rem,39svh,23.5rem)] sm:px-12 lg:px-16 short:!min-h-[14rem] short:!px-6 short:py-3.5 [@media(max-height:600px)]:py-3.5">
-                    {card}
-                  </div>
+                  <div aria-hidden="true" className="gate-card relative min-h-[clamp(15.5rem,35svh,21rem)] w-full rounded-[1.25rem] sm:min-h-[clamp(18.5rem,39svh,23.5rem)] short:!min-h-[14rem]" />
                   <Cover side="left" />
                   <Cover side="right" />
 
@@ -524,16 +406,6 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone, o
                   )}
                 </div>
               </div>
-            </div>
-
-            <div className="gate-skip flex justify-center [grid-area:1/1]">
-              <button
-                type="button"
-                onClick={skipIntro}
-                className="mt-[2.2svh] inline-flex min-h-[44px] items-center gap-2 self-start rounded-full border border-gold/70 bg-black/35 px-5 py-2 font-sans text-[13px] font-semibold uppercase tracking-[0.14em] text-ivory/95 backdrop-blur-sm transition hover:bg-black/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light rtl:tracking-normal"
-              >
-                {t('gateSkip')}
-              </button>
             </div>
           </div>
         </div>

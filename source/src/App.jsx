@@ -108,6 +108,7 @@ function AppContent() {
   }, []);
 
   const replay = useCallback(() => {
+    heroReadyRef.current = false;
     setOpened(false);
     setGate(true);
   }, []);
@@ -170,6 +171,7 @@ function AppContent() {
           key="gate"
           wedding={w}
           guest={guest}
+          heroReadyRef={heroReadyRef}
           onOpen={openInvitation}
           onEnter={enterInvitation}
           onDone={() => setGate(false)}
