@@ -252,7 +252,7 @@ export const wedding = {
       venueId: 'hall',
       dressCode: 'Festive',
       dressColors: ['marigold', 'sindoor'],
-      description: 'A festive dawat with music, games and good company: a joyful afternoon with family and friends before the weddings.',
+      description: 'Join us for an elegant luncheon in honour of the twin brothers as they embark on a new chapter of their lives.',
     },
     {
       id: 'rasam-ghori',
