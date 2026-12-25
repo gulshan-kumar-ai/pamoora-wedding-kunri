@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 import { scrollToSection } from '../../hooks/useSmoothScroll';
 import { RSVP_EVENT, RSVP_OPEN, hasReplied } from '../../guest';
+import { CARD_STICKY_VH } from '../invitation/cardBounds';
 import { useHideOnScroll } from '../../hooks/useHideOnScroll';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 
@@ -102,7 +103,7 @@ export default function QuickNav() {
   // the Invitation showcase and reveal it again as soon as the guest scrolls up.
   const compact = useMediaQuery('(max-width: 1023px), (orientation: landscape) and (max-height: 500px)');
   const navRef = useRef(null);
-  const tucked = useHideOnScroll(navRef, compact, () => Math.max(window.innerHeight * 2.15, 760));
+  const tucked = useHideOnScroll(navRef, compact, () => Math.max(window.innerHeight * CARD_STICKY_VH, 640));
   const show = past && !end && !typing && !tucked;
 
   const item = (selected) =>

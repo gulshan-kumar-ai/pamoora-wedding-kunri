@@ -112,6 +112,7 @@ function AppContent() {
 
   const replay = useCallback(() => {
     heroReadyRef.current = false;
+    window.scrollTo({ top: 0, behavior: 'instant' });
     setOpened(false);
     setGate(true);
   }, []);
