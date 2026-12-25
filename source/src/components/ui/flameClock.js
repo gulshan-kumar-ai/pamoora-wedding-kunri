@@ -22,9 +22,10 @@ let visibilityBound = false;
 
 const isBudgetDevice = () => {
   if (typeof navigator === 'undefined') return false;
+  const coarse = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
   const cores = navigator.hardwareConcurrency || 8;
   const mem = navigator.deviceMemory || 8;
-  return cores <= 4 || mem <= 3;
+  return coarse || cores <= 4 || mem <= 4;
 };
 
 const MIN_FRAME_MS = isBudgetDevice() ? 33 : 16;
@@ -50,7 +51,8 @@ function tick(now) {
     return;
   }
 
-  if (!lastFrameSent || now - lastFrameSent >= MIN_FRAME_MS) {
+  const scrolling = typeof document !== 'undefined' && document.documentElement.classList.contains('is-scrolling');
+  if (!scrolling && (!lastFrameSent || now - lastFrameSent >= MIN_FRAME_MS)) {
     const dt = lastPerf ? Math.min(0.05, Math.max(0.001, (now - lastPerf) / 1000)) : 0.016;
     lastPerf = now;
     lastFrameSent = now;

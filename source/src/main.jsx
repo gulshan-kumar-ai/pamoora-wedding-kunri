@@ -22,16 +22,9 @@ if (hasStaticGate) {
   );
 }
 
-// No service worker any more: unregister any legacy SW and clean old caches.
-try {
-  navigator.serviceWorker
-    ?.getRegistrations()
-    .then((registrations) => registrations.forEach((registration) => registration.unregister()))
-    .catch(() => {});
-  window.caches
-    ?.keys()
-    .then((keys) => keys.filter((key) => key.startsWith('pamoora-wedding')).forEach((key) => caches.delete(key)))
-    .catch(() => {});
-} catch {
-  /* service workers unavailable here */
+// Register versioned service worker for instant reloads on mobile apps & browsers (skip file:// standalone).
+if (typeof window !== 'undefined' && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  });
 }

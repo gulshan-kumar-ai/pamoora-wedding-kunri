@@ -87,7 +87,7 @@ function Couples({ couples, days, t, dir }) {
 
               {/* Row 2 · Groom Name */}
               <div dir="ltr" className={`${colClass} row-start-2 flex min-w-0 items-baseline justify-center`}>
-                <span className="inv-name whitespace-nowrap font-script text-[clamp(20.5px,5.5vw,29px)] leading-[1.12]">
+                <span className="inv-name whitespace-nowrap font-script text-[clamp(17.5px,5.2vw,29px)] leading-[1.12]">
                   {groomPrimary}
                 </span>
               </div>
@@ -119,7 +119,7 @@ function Couples({ couples, days, t, dir }) {
 
               {/* Row 6 · Bride Name */}
               <div dir="ltr" className={`${colClass} row-start-6 flex min-w-0 items-baseline justify-center`}>
-                <span className="inv-name whitespace-nowrap font-script text-[clamp(20.5px,5.5vw,29px)] leading-[1.12]">
+                <span className="inv-name whitespace-nowrap font-script text-[clamp(17.5px,5.2vw,29px)] leading-[1.12]">
                   {brideName}
                 </span>
               </div>
@@ -200,7 +200,7 @@ export default function InvitationCard({ wedding, open }) {
         <ScrollBanner
           open={open}
           sheenStyle={reduce || isCoarse ? undefined : { background: sheenBg }}
-          contentClassName="px-5 pb-6 pt-5 sm:px-9 sm:pb-8 sm:pt-7 short:px-7 short:pb-6 short:pt-5"
+          contentClassName="px-4 pb-8 pt-6 min-[380px]:px-5 sm:px-9 sm:pb-10 sm:pt-8 short:px-7 short:pb-7 short:pt-6 [@media(max-height:680px)]:pb-7 [@media(max-height:680px)]:pt-5"
         >
           {/* Subtle Om watermark on deep royal burgundy */}
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden" aria-hidden="true">
@@ -244,7 +244,7 @@ export default function InvitationCard({ wedding, open }) {
               </p>
             </motion.header>
 
-            <div className="inv-orn-1 flex justify-center py-2 sm:py-3" aria-hidden="true">
+            <div className="inv-orn-1 flex justify-center py-1.5 sm:py-3 [@media(max-height:680px)]:py-1" aria-hidden="true">
               <Ornament className="h-[10px] w-[144px] sm:h-[12px] sm:w-[180px]" />
             </div>
 
@@ -253,7 +253,7 @@ export default function InvitationCard({ wedding, open }) {
               <Couples couples={couples} days={days} t={t} dir={dir} />
             </div>
 
-            <div className="inv-orn-2 flex justify-center py-2 sm:py-3" aria-hidden="true">
+            <div className="inv-orn-2 flex justify-center py-1.5 sm:py-3 [@media(max-height:680px)]:py-1" aria-hidden="true">
               <Ornament className="h-[10px] w-[144px] sm:h-[12px] sm:w-[180px]" />
             </div>
 

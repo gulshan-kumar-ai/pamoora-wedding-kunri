@@ -78,7 +78,7 @@ function AlbumTabs({ couples, active, onChange }) {
             aria-controls={`couple-panel-${i}`}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(i)}
-            className={`album-tab group relative flex min-h-[44px] flex-1 items-center justify-center px-2 py-2 font-display text-[clamp(1rem,4.3vw,1.125rem)] font-semibold leading-none transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-royal-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-deep sm:min-h-[48px] sm:px-4 sm:text-[1.35rem] ${
+            className={`album-tab group relative flex min-h-[44px] flex-1 items-center justify-center px-2 py-2 font-display text-[clamp(0.88rem,4.1vw,1.125rem)] font-semibold leading-none transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-royal-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-deep sm:min-h-[48px] sm:px-4 sm:text-[1.35rem] ${
               selected
                 ? 'text-royal-ivory'
                 : 'text-royal-burgundy hover:text-royal-red'

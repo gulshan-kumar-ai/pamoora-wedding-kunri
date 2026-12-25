@@ -125,7 +125,7 @@ export default function QuickNav() {
             transition={{ type: 'spring', stiffness: 320, damping: 32 }}
             className="pointer-events-none fixed inset-x-0 bottom-[max(0.45rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-2"
           >
-            <div className="pointer-events-auto flex max-w-full items-center gap-0.5 rounded-full border border-gold/65 bg-ivory/95 p-1 shadow-[0_6px_18px_rgba(44,34,30,0.16)] backdrop-blur-md sm:gap-1">
+            <div className="pointer-events-auto flex max-w-full items-center gap-0.5 rounded-full border border-gold/65 bg-ivory/[0.97] p-1 shadow-[0_6px_18px_rgba(44,34,30,0.16)] md:bg-ivory/95 md:backdrop-blur-md sm:gap-1">
               {ITEMS.map(([id, key]) => (
                 <button key={id} type="button" className={item(active === id)} aria-current={active === id ? 'location' : undefined} onClick={() => scrollToSection(id)}>
                   {t(key)}

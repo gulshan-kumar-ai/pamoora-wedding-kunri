@@ -1,16 +1,84 @@
-// The card no longer uses a service worker (see src/main.jsx). This file stays at its old address so
-// that a guest's browser which still has the old worker finds this one when it checks for a newer
-// version: it clears the old worker's saved copies and removes itself. It handles no requests.
-self.addEventListener('install', () => {
-  self.skipWaiting();
+// Versioned service worker for fast repeat opens and reloads on Android/iOS mobile apps.
+// Build stamp is updated by vite.config.js during build so new releases replace stale caches.
+const CACHE_NAME = 'pamoora-wedding-my3j5vwo';
+
+const PRECACHE_URLS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './favicon.svg',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS).catch(() => {}))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
-      .then(() => self.registration.unregister())
-      .catch(() => {}),
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith('pamoora-wedding-') && key !== CACHE_NAME)
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .then(() => self.clients.claim()),
   );
+});
+
+async function networkFirstWithTimeout(request, timeoutMs = 800) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request, { ignoreSearch: true });
+
+  const networkPromise = fetch(request).then((response) => {
+    if (response && response.ok && response.type === 'basic') {
+      cache.put(request, response.clone()).catch(() => {});
+    }
+    return response;
+  });
+
+  if (!cached) {
+    return networkPromise;
+  }
+
+  return Promise.race([
+    networkPromise.catch(() => cached),
+    new Promise((resolve) => setTimeout(() => resolve(cached), timeoutMs)),
+  ]);
+}
+
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+
+  const response = await fetch(request);
+  if (response && response.ok && response.type === 'basic') {
+    cache.put(request, response.clone()).catch(() => {});
+  }
+  return response;
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  if (request.headers.has('range')) return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('/sw.js')) return;
+
+  if (request.mode === 'navigate' || url.pathname === self.registration.scope || url.pathname.endsWith('/index.html')) {
+    event.respondWith(networkFirstWithTimeout(request, 800));
+    return;
+  }
+
+  event.respondWith(cacheFirst(request));
 });

@@ -539,7 +539,7 @@ function buildChowk(lite) {
   add(new CircleGeometry(CANOPY_R, 96).rotateX(Math.PI / 2).translate(0, CANOPY_BOTTOM, 0), white);
   add(new RingGeometry(CANOPY_R - 0.32, CANOPY_R, 128).rotateX(-Math.PI / 2).translate(0, CANOPY_TOP, 0), new MeshStandardMaterial({ color: '#efe3cf', roughness: 0.5 }));
   add(new CylinderGeometry(CANOPY_R - 0.32, CANOPY_R - 0.32, 0.06, 128, 1, true).translate(0, CANOPY_TOP - 0.03, 0), new MeshStandardMaterial({ color: '#efe3cf', roughness: 0.5, side: DoubleSide }), { cast: false });
-  add(new CircleGeometry(CANOPY_R - 0.32, 128).rotateX(-Math.PI / 2).translate(0, CANOPY_TOP - 0.06, 0), new MeshStandardMaterial({ map: gravelTop(lite ? 1024 : 2048, lite ? 9000 : 30000), roughness: 0.9 }), { cast: false });
+  add(new CircleGeometry(CANOPY_R - 0.32, 128).rotateX(-Math.PI / 2).translate(0, CANOPY_TOP - 0.06, 0), new MeshStandardMaterial({ map: gravelTop(lite ? 1024 : 2048, lite ? 4500 : 30000), roughness: 0.9 }), { cast: false });
 
   const lampBody = new CylinderGeometry(0.1, 0.12, 0.26, 16);
   const lampGlass = new CircleGeometry(0.085, 16);
@@ -564,10 +564,11 @@ function buildChowk(lite) {
 
 /* ── Stage ────────────────────────────────────────────────────────────────────────────── */
 export function createChowk(canvas, { lite = false, phone = false, onReady, onLost } = {}) {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  const highDpr = typeof window !== 'undefined' && (window.devicePixelRatio || 1) >= 2;
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: !lite || !highDpr, powerPreference: 'high-performance' });
   // Reading back each shader's log makes the page wait for the GPU to finish compiling it
   renderer.debug.checkShaderErrors = false;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2));
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;

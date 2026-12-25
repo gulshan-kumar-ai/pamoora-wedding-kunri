@@ -65,7 +65,7 @@ export default function HeroScene({ wedding, onReady }) {
   const onPainted = useCallback(
     (src) => {
       arrived.current.add(src);
-      if (arrived.current.size === 3) {
+      if (arrived.current.size >= 3) {
         setPainted(true);
         onReady?.();
       }
@@ -117,6 +117,12 @@ export default function HeroScene({ wedding, onReady }) {
 
   const sceneOpacity = useTransform(walk((v) => (reduceMotion ? 1 - ramp(v, 0.2, 0.5) : 1)));
   const sceneVisibility = useTransform(walk((v, cam) => (v >= (reduceMotion ? 0.5 : cam.through) ? 'hidden' : 'visible')));
+  const [sceneVisible, setSceneVisible] = useState(true);
+  useEffect(() => {
+    setSceneVisible(sceneVisibility.get() !== 'hidden');
+    return sceneVisibility.on('change', (vis) => setSceneVisible(vis !== 'hidden'));
+  }, [sceneVisibility]);
+  const animateHero = animate && sceneVisible;
 
   // Subtle pointer-driven depth parallax on fine-pointer desktops
   useEffect(() => {
@@ -179,7 +185,7 @@ export default function HeroScene({ wedding, onReady }) {
         {/* 1 · The courtyard: temple, stairs, carpet, gardens and diyas in one picture */}
         <motion.div
           data-hero-world=""
-          className={`absolute left-0 top-0 z-10 h-0 w-0 transition-opacity duration-700 will-change-transform ${painted ? 'opacity-100' : 'opacity-0'}`}
+          className={`absolute left-0 top-0 z-10 h-0 w-0 transition-opacity duration-200 will-change-transform ${painted ? 'opacity-100' : 'opacity-0'}`}
           style={{ transform: world, transformOrigin: '0 0' }}
         >
           {/* Inside the doorway, from the back: the shrine, its light, the inner arches */}
@@ -203,7 +209,7 @@ export default function HeroScene({ wedding, onReady }) {
             style={{ left: -95 * unit, top: -125 * unit, width: 190 * unit, height: 250 * unit, opacity: glowOpacity }}
           />
 
-          {animate && (
+          {animateHero && (
             <motion.div className="absolute left-0 top-0" style={{ opacity: restingGlow }} aria-hidden="true">
               <div
                 className="amb amb-doorway absolute rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,236,158,0.62)_0%,rgba(255,208,96,0.26)_46%,transparent_70%)]"
@@ -215,11 +221,11 @@ export default function HeroScene({ wedding, onReady }) {
           {showWings && WINGS.map((piece) => <CourtyardPiece key={piece.src} {...piece} small={small} unit={unit} />)}
           <CourtyardPiece {...FOOT} small={small} unit={unit} />
           <CourtyardPiece {...CORE} small={small} unit={unit} onPainted={onPainted} />
-          {painted && <CourtyardPiece {...FRONT} small={small} unit={unit} />}
+          <CourtyardPiece {...FRONT} small={small} unit={unit} />
           <motion.div style={{ visibility: closeVisibility }}>
-            {painted && <CourtyardPiece {...DOORWAY} small={small} unit={unit} />}
+            <CourtyardPiece {...DOORWAY} small={small} unit={unit} />
           </motion.div>
-          <DiyaFlames place={place} animate={animate} />
+          <DiyaFlames place={place} animate={animateHero} />
         </motion.div>
 
         {/* 2 · Foreground Gem-Studded Floral Kalash Pots with Grounded Courtyard Contact Shadows */}
@@ -244,7 +250,7 @@ export default function HeroScene({ wedding, onReady }) {
               width={284}
               height={440}
               draggable="false"
-              className="relative h-auto w-full select-none drop-shadow-[0_6px_12px_rgba(62,28,8,0.24)]"
+              className="relative h-auto w-full select-none sm:drop-shadow-[0_6px_12px_rgba(62,28,8,0.24)]"
             />
           </div>
 
@@ -265,7 +271,7 @@ export default function HeroScene({ wedding, onReady }) {
               width={284}
               height={438}
               draggable="false"
-              className="relative h-auto w-full select-none drop-shadow-[0_6px_12px_rgba(62,28,8,0.24)]"
+              className="relative h-auto w-full select-none sm:drop-shadow-[0_6px_12px_rgba(62,28,8,0.24)]"
             />
           </div>
         </motion.div>
@@ -332,7 +338,7 @@ export default function HeroScene({ wedding, onReady }) {
           <>
             <div className="hero-depth pointer-events-none absolute inset-x-0 top-0 z-20" data-depth="7">
               <motion.div
-                className="absolute left-0 top-0 w-[clamp(90px,33vw,152px)] [@media(min-width:640px)_and_(min-height:501px)]:w-[clamp(148px,24vw,230px)] short:w-[15vw]"
+                className="absolute left-0 top-0 w-[clamp(72px,22vw,106px)] [@media(min-width:640px)_and_(min-height:501px)]:w-[clamp(148px,24vw,230px)] short:w-[15vw]"
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <img
@@ -341,14 +347,14 @@ export default function HeroScene({ wedding, onReady }) {
                   width={435}
                   height={398}
                   draggable="false"
-                  className={`h-auto w-full select-none drop-shadow-[0_6px_14px_rgba(92,42,12,0.18)] ${
-                    animate ? 'amb amb-sway' : ''
+                  className={`h-auto w-full select-none sm:drop-shadow-[0_6px_14px_rgba(92,42,12,0.18)] ${
+                    animateHero ? 'amb amb-sway' : ''
                   }`}
-                  style={animate ? { '--dur': '9s', '--amp': '0.55deg', transformOrigin: '0% 0%' } : undefined}
+                  style={animateHero ? { '--dur': '9s', '--amp': '0.55deg', transformOrigin: '0% 0%' } : undefined}
                 />
               </motion.div>
               <motion.div
-                className="absolute right-0 top-0 w-[clamp(90px,33vw,152px)] [@media(min-width:640px)_and_(min-height:501px)]:w-[clamp(148px,24vw,230px)] short:w-[15vw]"
+                className="absolute right-0 top-0 w-[clamp(72px,22vw,106px)] [@media(min-width:640px)_and_(min-height:501px)]:w-[clamp(148px,24vw,230px)] short:w-[15vw]"
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <div className="-scale-x-100">
@@ -358,10 +364,10 @@ export default function HeroScene({ wedding, onReady }) {
                     width={435}
                     height={398}
                     draggable="false"
-                    className={`h-auto w-full select-none drop-shadow-[0_6px_14px_rgba(92,42,12,0.18)] ${
-                      animate ? 'amb amb-sway' : ''
+                    className={`h-auto w-full select-none sm:drop-shadow-[0_6px_14px_rgba(92,42,12,0.18)] ${
+                      animateHero ? 'amb amb-sway' : ''
                     }`}
-                    style={animate ? { '--dur': '10.2s', '--amp': '0.55deg', '--delay': '1.2s', transformOrigin: '0% 0%' } : undefined}
+                    style={animateHero ? { '--dur': '10.2s', '--amp': '0.55deg', '--delay': '1.2s', transformOrigin: '0% 0%' } : undefined}
                   />
                 </div>
               </motion.div>
@@ -421,7 +427,7 @@ export default function HeroScene({ wedding, onReady }) {
         )}
 
         {/* 5 · Subtle Floating Rose Petals (kept clear of the text center) */}
-        {animate && (
+        {animateHero && (
           <motion.div className="pointer-events-none absolute inset-0 z-[15]" style={{ opacity: petalOpacity, scale: nearScale, transformOrigin: fromPivot, visibility: nearVisibility }}>
             <PetalShower count={small ? 3 : 4} narrow={small} />
           </motion.div>

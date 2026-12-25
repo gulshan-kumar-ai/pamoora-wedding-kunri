@@ -217,6 +217,19 @@ function staticGate() {
       }
 
       page.source = html;
+
+      // Stamp sw.js in dist with a unique build ID so new releases replace old caches cleanly
+      try {
+        const swSrc = readFileSync(here('./public/sw.js'), 'utf8');
+        const buildId = Date.now().toString(36);
+        this.emitFile({
+          type: 'asset',
+          fileName: 'sw.js',
+          source: swSrc.replace('__BUILD_ID__', buildId),
+        });
+      } catch {
+        /* sw.js optional in non-web builds */
+      }
     },
   };
 }

@@ -189,17 +189,20 @@ export default function ScrollBanner({ children, open, contentClassName = '', sh
       </div>
 
       <div className="relative flow-root" style={{ marginTop: '-2px' }}>
-      {/* Warm lamplight behind the card, lifting it off the court. It and the shadow grow down
-          with the cloth, so nothing shows below the rod before the scroll gets there. */}
+      {/* Warm lamplight behind the card, lifting it off the court. Fades with opacity only (zero shadow re-blur on mobile). */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-3 bottom-[3%] top-0 rounded-[48px]"
-        style={{ scaleY: open, originY: 0, opacity: shadow, willChange: layer, background: 'rgba(255,214,140,0.34)', boxShadow: '0 0 60px 18px rgba(255,206,128,0.26)' }}
+        className="pointer-events-none absolute -inset-x-4 -bottom-5 -top-4"
+        style={{
+          opacity: shadow,
+          willChange: layer,
+          background: 'radial-gradient(ellipse 68% 62% at 50% 48%, rgba(255,210,132,0.44) 0%, rgba(255,200,118,0.18) 52%, transparent 78%)',
+        }}
       />
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
-        style={{ scaleY: open, originY: 0, opacity: shadow, willChange: layer, boxShadow: '0 22px 52px rgba(22,2,4,0.46), 0 6px 16px rgba(22,2,4,0.26)' }}
+        style={{ scaleY: open, originY: 0, opacity: shadow, willChange: layer, boxShadow: '0 18px 40px rgba(22,2,4,0.42)' }}
       />
       {/* Scroll body, uncovered from the top down */}
       <motion.div className="relative -m-[2px] overflow-hidden" style={{ y: windowY, willChange: layer }}>

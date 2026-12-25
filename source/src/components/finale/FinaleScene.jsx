@@ -108,7 +108,7 @@ export default function FinaleScene({ wedding }) {
         )}
       </motion.div>
 
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-between gap-2 px-3.5 pb-6 pt-[max(3.65rem,5.4svh)] sm:gap-5 sm:px-4 sm:pb-[max(3.5rem,calc(29vw*0.42+0.5rem))] sm:pt-[max(3.5rem,5svh)] lg:pb-10 short:pb-6">
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-between gap-1.5 px-3.5 pb-4 pt-[max(3rem,4.2svh)] sm:gap-5 sm:px-4 sm:pb-[max(3.5rem,calc(29vw*0.42+0.5rem))] sm:pt-[max(3.5rem,5svh)] lg:pb-10 short:pb-6">
         {/* Soft unified atmospheric backdrop behind center column (closest-side ensures zero visible box edge) */}
         <div
           aria-hidden="true"
@@ -184,7 +184,7 @@ export default function FinaleScene({ wedding }) {
             </p>
           )}
 
-          <div className="mt-2 sm:mt-3.5">
+          <div className="mt-1.5 sm:mt-3.5">
             <ShareButton wedding={wedding} />
           </div>
         </div>

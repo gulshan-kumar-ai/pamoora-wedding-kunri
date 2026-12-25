@@ -34,29 +34,32 @@ const loadQuickDetails = () => {
 const InvitationExperience = lazy(loadExperience);
 const QuickDetailsModal = lazy(loadQuickDetails);
 
-function getHeroPreloadList() {
+function getHeroPreloadList(criticalOnly = false) {
   if (typeof window === 'undefined') return [];
   const isDesktop = window.matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
   const small = window.matchMedia('(max-width: 767px)').matches;
   const narrowPhone = window.matchMedia('(max-width: 479px)').matches;
   const wide = window.matchMedia(WINGS_QUERY).matches;
-  return [
+  const critical = [
     { fallback: 'art/hero/ganesha.webp' },
+    { fallback: pickSrc(CORE, small) },
+    { fallback: pickSrc(SHRINE, small) },
+    { fallback: pickSrc(ARCHES, small) },
     ...(isDesktop
-      ? [
-          { fallback: window.matchMedia('(max-width: 1366px)').matches ? 'art/hero/arch-desktop-md.webp' : 'art/hero/arch-desktop.webp' },
-          { fallback: 'art/hero/bell-desktop-body.webp' },
-        ]
+      ? [{ fallback: window.matchMedia('(max-width: 1366px)').matches ? 'art/hero/arch-desktop-md.webp' : 'art/hero/arch-desktop.webp' }]
       : [
           { fallback: narrowPhone ? 'art/hero/golden-arch-md.webp' : 'art/hero/golden-arch.webp' },
           { fallback: 'art/hero/floral-corner-left.webp' },
-          { fallback: 'art/hero/bell-body.webp' },
         ]),
+  ];
+  if (criticalOnly) return critical;
+  return [
+    ...critical,
+    ...(isDesktop
+      ? [{ fallback: 'art/hero/bell-desktop-body.webp' }]
+      : [{ fallback: 'art/hero/bell-body.webp' }]),
     { fallback: 'art/hero/bell-clapper.webp' },
-    { fallback: pickSrc(CORE, small) },
     ...(wide ? WINGS.map((p) => ({ fallback: pickSrc(p, small) })) : []),
-    { fallback: pickSrc(SHRINE, small) },
-    { fallback: pickSrc(ARCHES, small) },
     { fallback: pickSrc(FOOT, small) },
     { fallback: 'art/hero/kalash-left.webp' },
     { fallback: 'art/hero/kalash-right.webp' },
@@ -84,6 +87,30 @@ function AppContent() {
     if (prepareHero) ensureFullCss();
   }, [prepareHero]);
 
+  // Silently warm CSS, hero bundle, and critical hero images shortly after the gate paints
+  useEffect(() => {
+    if (!gate || prepareHero) return undefined;
+    let cancelled = false;
+    const warm = () => {
+      if (cancelled) return;
+      ensureFullCss().catch(() => {});
+      loadExperience()
+        .then(() => {
+          if (!cancelled) startTransition(() => setPrepareHero(true));
+        })
+        .catch(() => {});
+      preloadPhotos(getHeroPreloadList(true), 4);
+    };
+    const timer = window.setTimeout(() => {
+      if (window.requestIdleCallback) window.requestIdleCallback(warm, { timeout: 600 });
+      else warm();
+    }, 180);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [gate, prepareHero]);
+
   const registerRsvpOpener = useCallback((fn) => {
     rsvpOpenerRef.current = fn;
   }, []);
@@ -99,8 +126,8 @@ function AppContent() {
       if (!withMusic) audio.pause();
       markOpened(guest);
       setPrepareHero(true);
-      loadExperience().then((m) => m.prefetchBelowFold?.()).catch(() => {});
-      preloadPhotos(getHeroPreloadList());
+      loadExperience().catch(() => {});
+      preloadPhotos(getHeroPreloadList(false), 5);
     },
     [audio, guest],
   );

@@ -18,25 +18,41 @@ const supportsWebp = () =>
   }));
 
 const kept = []; // the fetched photos stay in memory for the page to use
+const seen = new Set();
 
-/**
- * Downloads the photos one after another, in the order the guest meets them, and gets each ready to
- * show. Pictures not on the screen come after the page's fonts, so the page itself is not held up.
- */
-export async function preloadPhotos(images) {
-  const webp = await supportsWebp();
-  for (const image of images) {
-    const src = (webp && image?.webp) || image?.fallback;
-    if (!src) continue;
+function loadOne(src) {
+  if (!src || seen.has(src)) return Promise.resolve();
+  seen.add(src);
+  return new Promise((resolve) => {
     const img = new Image();
     img.decoding = 'async';
-    const done = new Promise((resolve) => {
-      img.onload = resolve;
-      img.onerror = resolve;
-    });
+    img.onload = () => {
+      img.decode?.().catch(() => {}).finally(resolve);
+    };
+    img.onerror = resolve;
     img.src = src;
     kept.push(img);
-    await done;
-    await img.decode?.().catch(() => {});
-  }
+  });
+}
+
+/**
+ * Downloads photos in bounded parallel batches so HTTP/2 fetches concurrently without blocking
+ * the main thread with serial round trips.
+ */
+export async function preloadPhotos(images, concurrency = 4) {
+  const webp = await supportsWebp();
+  const queue = images
+    .map((image) => (webp && image?.webp) || image?.fallback)
+    .filter((src) => src && !seen.has(src));
+  if (!queue.length) return;
+
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(concurrency, queue.length) }, async () => {
+    while (cursor < queue.length) {
+      const idx = cursor;
+      cursor += 1;
+      await loadOne(queue[idx]);
+    }
+  });
+  await Promise.all(workers);
 }

@@ -5,7 +5,6 @@ import { OmMedallion } from '../ui/SacredEmblem';
 import { useAmbient } from '../../hooks/useAmbient';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n';
-import { useIntro } from '../../intro';
 
 /* Two pictures of the chowk in public/art/village/ (relative paths, so the card also works from disk) */
 const TOP = {
@@ -81,7 +80,6 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail }) {
   const canvasRef = useRef(null);
   const chowkRef = useRef(null);
   const startRef = useRef(null);
-  const { opened } = useIntro();
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -114,9 +112,9 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail }) {
         });
     };
 
-    // Built as the page comes within two screens, or sooner, when the page is quiet after the doors
-    // have opened (the effect below)
-    const near = new IntersectionObserver(([e]) => e.isIntersecting && start(), { rootMargin: '200% 0px' });
+    // Built only as the guest approaches the village section so 513 KB Three.js + WebGL shaders
+    // never spike CPU or network while reading the hero or invitation card
+    const near = new IntersectionObserver(([e]) => e.isIntersecting && start(), { rootMargin: '140% 0px' });
     near.observe(section);
     startRef.current = start;
 
@@ -132,22 +130,6 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail }) {
     // The callbacks are state setters and `p` a motion value: all stable
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Not built behind the doors: the guest taps them while it would be building, and on a phone that
-  // made the doors slow to answer. Once they have opened and the page has settled, it is built when
-  // the page is next quiet, so the building never lands in the middle of a scroll.
-  useEffect(() => {
-    if (!opened) return undefined;
-    let idle = 0;
-    const wait = window.setTimeout(() => {
-      const start = () => startRef.current?.();
-      idle = window.requestIdleCallback ? window.requestIdleCallback(start, { timeout: 6000 }) : window.setTimeout(start, 200);
-    }, 2500);
-    return () => {
-      window.clearTimeout(wait);
-      if (idle) (window.cancelIdleCallback || window.clearTimeout)(idle);
-    };
-  }, [opened]);
 
   useMotionValueEvent(p, 'change', (v) => chowkRef.current?.setTarget(v));
 

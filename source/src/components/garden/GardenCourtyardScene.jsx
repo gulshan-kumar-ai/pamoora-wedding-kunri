@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useSpring, useTransform } from 'framer-motion';
 import PetalRain from '../ui/PetalRain';
 import InvitationCard from '../invitation/InvitationCard';
@@ -53,7 +53,7 @@ function CourtFrame({ landscape }) {
       </>
     );
   }
-  const corner = 'absolute top-0 h-auto w-[clamp(90px,33vw,230px)] select-none';
+  const corner = 'absolute top-0 h-auto w-[clamp(72px,22vw,106px)] sm:w-[clamp(148px,24vw,230px)] select-none';
   return (
     <>
       <img src="art/hero/floral-corner-left.webp" alt="" draggable="false" className={`${corner} left-0`} />
@@ -93,6 +93,13 @@ export default function GardenCourtyardScene({ wedding }) {
   const windowBox = useTransform(follow((v, cam) => (still ? 'none' : cam.courtWindow(v)[0])));
   const courtBox = useTransform(follow((v, cam) => (still ? 'none' : cam.courtWindow(v)[1])));
   const courtVisibility = useTransform(follow((v) => (!still && v < PASS ? 'hidden' : 'visible')));
+  const courtActiveFlag = useTransform(follow((v, cam, y) => (still || v >= PASS - 0.03) && y <= cam.H * (CARD_STICKY_VH + 0.55)));
+  const [courtActive, setCourtActive] = useState(false);
+  useEffect(() => {
+    setCourtActive(courtActiveFlag.get());
+    return courtActiveFlag.on('change', setCourtActive);
+  }, [courtActiveFlag]);
+  const animateCourt = animate && courtActive;
   const veil = useTransform(follow((v) => (still ? 0 : 1 - ramp(v, PASS, 0.815))));
 
   // The invitation: small coiled preview in the doorway, unrolling top-to-down in full view,
@@ -174,7 +181,7 @@ export default function GardenCourtyardScene({ wedding }) {
               className="absolute max-w-none select-none"
               style={at(court.x, court.y, court.width, court.height)}
             />
-            <DiyaFlames place={at} animate={animate} />
+            <DiyaFlames place={at} animate={animateCourt} />
             {birds.map((box, i) => (
               <div key={box.left} className="absolute" style={box}>
                 {!wide && (
@@ -190,7 +197,7 @@ export default function GardenCourtyardScene({ wedding }) {
         </motion.div>
 
         {/* Marigold petals drifting through the court */}
-        {animate && (
+        {animateCourt && (
           <motion.div className="absolute inset-0" style={{ visibility: courtVisibility, opacity: cardOpacity }}>
             <PetalRain />
           </motion.div>

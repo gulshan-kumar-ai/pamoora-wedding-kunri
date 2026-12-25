@@ -50,7 +50,6 @@ const assets = [
   ...art('photos'),
   ...art('rk-invite'),
   'audio/ambient.mp3',
-  'sw.js',
   'manifest.webmanifest',
   'favicon.svg',
   'apple-touch-icon.png',
@@ -67,6 +66,15 @@ for (const file of assets) {
   mkdirSync(dirname(to(dest)), { recursive: true });
   copyFileSync(from(`public/${file}`), to(dest));
   copied.push(dest);
+}
+
+const distSw = from('dist/sw.js');
+if (existsSync(distSw)) {
+  copyFileSync(distSw, to('sw.js'));
+  copied.push('sw.js');
+} else if (existsSync(from('public/sw.js'))) {
+  copyFileSync(from('public/sw.js'), to('sw.js'));
+  copied.push('sw.js');
 }
 
 const chowk = from('dist-chowk3d/chowk3d.js');

@@ -115,9 +115,15 @@ export default function InvitationExperience({
   useEffect(() => {
     if (built >= LATER_PARTS) return undefined;
     if (opened) {
-      prefetchBelowFold();
-      const id = whenIdle(() => startTransition(() => setBuilt(LATER_PARTS)), 350);
-      return () => cancelIdle(id);
+      let idleId = 0;
+      const timer = window.setTimeout(() => {
+        prefetchBelowFold();
+        idleId = whenIdle(() => startTransition(() => setBuilt(LATER_PARTS)), 400);
+      }, 650);
+      return () => {
+        window.clearTimeout(timer);
+        if (idleId) cancelIdle(idleId);
+      };
     }
     return undefined;
   }, [built, opened]);

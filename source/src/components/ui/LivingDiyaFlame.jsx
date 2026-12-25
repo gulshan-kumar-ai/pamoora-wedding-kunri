@@ -24,10 +24,10 @@ export function buildSheathPath(m) {
 
   return [
     'M -2.2 1.2',
-    `C ${(-w).toFixed(2)} ${(-h * 0.14).toFixed(2)}, ${(-w * 0.96 + waistX).toFixed(2)} ${(-h * 0.42).toFixed(2)}, ${(-w * 0.34 + neckX).toFixed(2)} ${(-h * 0.72).toFixed(2)}`,
-    `C ${(-w * 0.11 + neckX * 1.04).toFixed(2)} ${(-h * 0.87).toFixed(2)}, ${(tipX - 1.1).toFixed(2)} ${(-h * 0.96).toFixed(2)}, ${tipX.toFixed(2)} ${(-h).toFixed(2)}`,
-    `C ${(tipX + 1.1).toFixed(2)} ${(-h * 0.96).toFixed(2)}, ${(w * 0.11 + neckX * 1.04).toFixed(2)} ${(-h * 0.87).toFixed(2)}, ${(w * 0.34 + neckX).toFixed(2)} ${(-h * 0.72).toFixed(2)}`,
-    `C ${(w * 0.96 + waistX).toFixed(2)} ${(-h * 0.42).toFixed(2)}, ${w.toFixed(2)} ${(-h * 0.14).toFixed(2)}, 2.2 1.2`,
+    `C ${(-w).toFixed(1)} ${(-h * 0.14).toFixed(1)}, ${(-w * 0.96 + waistX).toFixed(1)} ${(-h * 0.42).toFixed(1)}, ${(-w * 0.34 + neckX).toFixed(1)} ${(-h * 0.72).toFixed(1)}`,
+    `C ${(-w * 0.11 + neckX * 1.04).toFixed(1)} ${(-h * 0.87).toFixed(1)}, ${(tipX - 1.1).toFixed(1)} ${(-h * 0.96).toFixed(1)}, ${tipX.toFixed(1)} ${(-h).toFixed(1)}`,
+    `C ${(tipX + 1.1).toFixed(1)} ${(-h * 0.96).toFixed(1)}, ${(w * 0.11 + neckX * 1.04).toFixed(1)} ${(-h * 0.87).toFixed(1)}, ${(w * 0.34 + neckX).toFixed(1)} ${(-h * 0.72).toFixed(1)}`,
+    `C ${(w * 0.96 + waistX).toFixed(1)} ${(-h * 0.42).toFixed(1)}, ${w.toFixed(1)} ${(-h * 0.14).toFixed(1)}, 2.2 1.2`,
     'Q 0 2.5, -2.2 1.2 Z',
   ].join(' ');
 }
@@ -43,10 +43,10 @@ export function buildOuterFlamePath(m) {
 
   return [
     'M -1.6 0.6',
-    `C ${(-w * (1 - swayBias * 0.06)).toFixed(2)} ${(-h * 0.13).toFixed(2)}, ${(-w * 0.94 + waistX).toFixed(2)} ${(-h * 0.42).toFixed(2)}, ${(-w * 0.32 + neckX).toFixed(2)} ${(-h * 0.72).toFixed(2)}`,
-    `C ${(-w * 0.08 + neckX * 1.05).toFixed(2)} ${(-h * 0.87).toFixed(2)}, ${(tipX - 0.6).toFixed(2)} ${(-h * 0.96).toFixed(2)}, ${tipX.toFixed(2)} ${(-h).toFixed(2)}`,
-    `C ${(tipX + 0.6).toFixed(2)} ${(-h * 0.96).toFixed(2)}, ${(w * 0.08 + neckX * 1.05).toFixed(2)} ${(-h * 0.87).toFixed(2)}, ${(w * 0.32 + neckX).toFixed(2)} ${(-h * 0.72).toFixed(2)}`,
-    `C ${(w * 0.94 + waistX).toFixed(2)} ${(-h * 0.42).toFixed(2)}, ${(w * (1 + swayBias * 0.06)).toFixed(2)} ${(-h * 0.13).toFixed(2)}, 1.6 0.6`,
+    `C ${(-w * (1 - swayBias * 0.06)).toFixed(1)} ${(-h * 0.13).toFixed(1)}, ${(-w * 0.94 + waistX).toFixed(1)} ${(-h * 0.42).toFixed(1)}, ${(-w * 0.32 + neckX).toFixed(1)} ${(-h * 0.72).toFixed(1)}`,
+    `C ${(-w * 0.08 + neckX * 1.05).toFixed(1)} ${(-h * 0.87).toFixed(1)}, ${(tipX - 0.6).toFixed(1)} ${(-h * 0.96).toFixed(1)}, ${tipX.toFixed(1)} ${(-h).toFixed(1)}`,
+    `C ${(tipX + 0.6).toFixed(1)} ${(-h * 0.96).toFixed(1)}, ${(w * 0.08 + neckX * 1.05).toFixed(1)} ${(-h * 0.87).toFixed(1)}, ${(w * 0.32 + neckX).toFixed(1)} ${(-h * 0.72).toFixed(1)}`,
+    `C ${(w * 0.94 + waistX).toFixed(1)} ${(-h * 0.42).toFixed(1)}, ${(w * (1 + swayBias * 0.06)).toFixed(1)} ${(-h * 0.13).toFixed(1)}, 1.6 0.6`,
     'Q 0 1.6, -1.6 0.6 Z',
   ].join(' ');
 }
@@ -59,9 +59,9 @@ export function buildMidFlamePath(m) {
 
   return [
     'M -1.0 -1.0',
-    `C ${(-w).toFixed(2)} ${(-h * 0.18).toFixed(2)}, ${(-w * 0.85 + waistX).toFixed(2)} ${(-h * 0.5).toFixed(2)}, ${(-w * 0.24 + tipX * 0.82).toFixed(2)} ${(-h * 0.82).toFixed(2)}`,
-    `Q ${tipX.toFixed(2)} ${(-h - 1.0).toFixed(2)}, ${(w * 0.24 + tipX * 0.82).toFixed(2)} ${(-h * 0.82).toFixed(2)}`,
-    `C ${(w * 0.85 + waistX).toFixed(2)} ${(-h * 0.5).toFixed(2)}, ${w.toFixed(2)} ${(-h * 0.18).toFixed(2)}, 1.0 -1.0`,
+    `C ${(-w).toFixed(1)} ${(-h * 0.18).toFixed(1)}, ${(-w * 0.85 + waistX).toFixed(1)} ${(-h * 0.5).toFixed(1)}, ${(-w * 0.24 + tipX * 0.82).toFixed(1)} ${(-h * 0.82).toFixed(1)}`,
+    `Q ${tipX.toFixed(1)} ${(-h - 1.0).toFixed(1)}, ${(w * 0.24 + tipX * 0.82).toFixed(1)} ${(-h * 0.82).toFixed(1)}`,
+    `C ${(w * 0.85 + waistX).toFixed(1)} ${(-h * 0.5).toFixed(1)}, ${w.toFixed(1)} ${(-h * 0.18).toFixed(1)}, 1.0 -1.0`,
     'Q 0 0.1, -1.0 -1.0 Z',
   ].join(' ');
 }
@@ -74,8 +74,8 @@ export function buildCoreFlamePath(m) {
 
   return [
     'M -0.65 -2.2',
-    `C ${(-w).toFixed(2)} ${(-h * 0.22 - 2.2).toFixed(2)}, ${(-w * 0.72 + waistX).toFixed(2)} ${(-h * 0.58 - 2.2).toFixed(2)}, ${tipX.toFixed(2)} ${(-h - 2.2).toFixed(2)}`,
-    `C ${(w * 0.72 + waistX).toFixed(2)} ${(-h * 0.58 - 2.2).toFixed(2)}, ${w.toFixed(2)} ${(-h * 0.22 - 2.2).toFixed(2)}, 0.65 -2.2`,
+    `C ${(-w).toFixed(1)} ${(-h * 0.22 - 2.2).toFixed(1)}, ${(-w * 0.72 + waistX).toFixed(1)} ${(-h * 0.58 - 2.2).toFixed(1)}, ${tipX.toFixed(1)} ${(-h - 2.2).toFixed(1)}`,
+    `C ${(w * 0.72 + waistX).toFixed(1)} ${(-h * 0.58 - 2.2).toFixed(1)}, ${w.toFixed(1)} ${(-h * 0.22 - 2.2).toFixed(1)}, 0.65 -2.2`,
     'Q 0 -1.4, -0.65 -2.2 Z',
   ].join(' ');
 }

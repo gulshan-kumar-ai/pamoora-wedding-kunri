@@ -88,7 +88,12 @@ html.lenis body {
     linear-gradient(180deg, #F8D8B5 0%, #FCE6CA 16%, #FFF0D8 37%, #FDE9CE 55%, #F7DBB8 100%);
 }
 
-/* The words of the first screen: one set of sizes per kind of screen, shared by both couples */
+@media (max-width: 359px) {
+  .hero-type {
+    --hero-name: clamp(0.9rem, 4.7vw, 1.05rem);
+    --hero-mantra: clamp(1.04rem, 4.8vw, 1.25rem);
+  }
+}
 .hero-type {
   --hero-gap: clamp(5px, 1.45svh, 15px);
   --hero-name: clamp(1.06rem, min(5.4vw, 3.25svh), 1.62rem);
@@ -1519,7 +1524,6 @@ html[dir='rtl'] .dio-plaque-kunri .dio-plaque-town {
 /* The portraits: subtle realistic depth under compact ornamental twin crests */
 .album-frame {
   width: min(100%, 6.35rem);
-  filter: drop-shadow(0 4px 6px rgba(60, 18, 14, 0.16)) drop-shadow(0 1px 1px rgba(60, 18, 14, 0.14));
 }
 @media (max-width: 359px) {
   .album-frame {

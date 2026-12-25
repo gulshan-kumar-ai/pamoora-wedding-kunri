@@ -14,12 +14,12 @@ import { LanguageSwitcher, useLanguage } from '../../i18n';
  *  - "Quick Details" opens an accessible summary overlay for elderly or returning guests.
  */
 
-const DOOR_SECONDS = 0.85;
-const FADE_SECONDS = 0.3;
+const DOOR_SECONDS = 0.68;
+const FADE_SECONDS = 0.25;
 const EASE_CSS = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
-const MIN_SEAL_MS = 220;
-const MAX_HERO_WAIT_MS = 950;
+const MIN_SEAL_MS = 140;
+const MAX_HERO_WAIT_MS = 500;
 
 function usePrefersReducedMotion() {
   const [reduce, setReduce] = useState(
@@ -77,7 +77,7 @@ const Door = memo(function Door({ side, swing }) {
       <div className={`gate-lower-panel absolute bottom-[6%] h-[21%] w-[72%] ${place} rounded-[10px]`}>
         <div className="gate-arch-line absolute inset-[6px] rounded-[6px] sm:inset-[9px]" />
       </div>
-      <div className={`absolute top-[66%] flex flex-col items-center drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)] ${left ? 'right-[4%]' : 'left-[4%]'}`}>
+      <div className={`absolute top-[48%] flex flex-col items-center drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)] ${left ? 'right-[4%]' : 'left-[4%]'}`}>
         <span className="h-2 w-2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#F6E6A6,#B8922C_60%,#7A5C12)]" />
         <span className="-mt-0.5 h-5 w-5 rounded-full border-2 border-[#C9A24B]" />
       </div>
@@ -145,7 +145,7 @@ export default function OpeningGate({ wedding, guest, heroReadyRef, onOpen, onEn
     () => ({
       light: <GateLight />,
       strings: <HangingStrings animate={!reduce} />,
-      toran: <Toran variant="gate" className="h-full w-full" shadow="drop-shadow-[0_6px_8px_rgba(10,0,4,0.48)]" animate={false} />,
+      toran: <Toran variant="gate" className="h-full w-full" shadow="sm:drop-shadow-[0_6px_8px_rgba(10,0,4,0.48)]" animate={false} />,
       motes: <GateMotes />,
     }),
     [reduce],
@@ -273,7 +273,7 @@ export default function OpeningGate({ wedding, guest, heroReadyRef, onOpen, onEn
 
       <div
         data-gate-card=""
-        className="absolute inset-0 z-20 flex flex-col overflow-y-auto overflow-x-hidden overscroll-contain px-3 pb-[max(2svh,env(safe-area-inset-bottom))] pt-[clamp(48px,8svh,108px)] text-center short:px-6 short:pt-3"
+        className="absolute inset-0 z-20 flex flex-col overflow-y-auto overflow-x-hidden overscroll-contain px-3 pb-[max(2svh,env(safe-area-inset-bottom))] pt-[clamp(48px,8svh,108px)] text-center [@media(max-height:600px)]:pt-[max(34px,4svh)] short:px-6 short:pt-3"
         style={phase === 'enter' ? { opacity: 0, transform: 'scale(1.03)', pointerEvents: 'none', transition: 'opacity 0.45s ease, transform 0.55s ease' } : undefined}
       >
         <div className="m-auto grid w-full max-w-[min(90vw,25rem)] justify-items-center sm:max-w-[33rem] lg:max-w-[38rem] short:!max-w-[min(50rem,calc(100vw-2rem))] short:grid-cols-[minmax(0,1fr)_14.5rem] short:items-center short:gap-x-6">

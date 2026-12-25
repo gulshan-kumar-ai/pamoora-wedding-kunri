@@ -77,7 +77,7 @@ export function HangingStrings({ animate = true }) {
           }}
         >
           {/* the shadow it casts on the doors behind, a little below and to the side: it hangs clear of them */}
-          <div className="drop-shadow-[3px_8px_5px_rgba(18,2,6,0.5)]">
+          <div className="sm:drop-shadow-[3px_8px_5px_rgba(18,2,6,0.5)]">
             <MarigoldString flowers={s.flowers} kinds={s.kinds} turns={s.turns} defsId={defsId} />
           </div>
         </div>

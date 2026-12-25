@@ -6,7 +6,7 @@ function CompactCue({ style, onClick, cue }) {
   return (
     <motion.div
       data-scroll-cue=""
-      className="absolute inset-x-0 bottom-[max(0.85rem,2.4svh,env(safe-area-inset-bottom))] z-30 flex justify-center short:hidden"
+      className="absolute inset-x-0 bottom-[max(0.85rem,2.4svh,env(safe-area-inset-bottom))] z-30 flex justify-center short:inset-x-auto short:bottom-2.5 short:right-3"
       style={style}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
