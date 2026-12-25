@@ -167,14 +167,7 @@ export default function VenuesSection({ wedding }) {
         {/* Selected Venue Card (single panel, single map) */}
         <div className="venue-grid mt-3.5 w-full overflow-hidden rounded-[1.25rem] border border-gold/70 bg-ivory shadow-[0_20px_50px_rgba(80,30,10,0.12)] sm:mt-4 sm:rounded-[1.5rem]">
           <div className="venue-top p-3.5 pb-3 sm:p-7 sm:pb-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full border border-gold/60 bg-ivory-deep px-2.5 py-0.5 font-sans text-[11px] font-semibold text-crimson sm:gap-1.5 sm:px-3 sm:text-[12px]">
-                <PinIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                {venue.town}
-              </span>
-            </div>
-
-            <h3 className="mt-1.5 font-display text-[1.35rem] font-semibold leading-tight text-crimson sm:mt-2 sm:text-[2rem]">
+            <h3 className="font-display text-[1.35rem] font-semibold leading-tight text-crimson sm:text-[2rem]">
               {venue.name}
             </h3>
             <p className="mt-0.5 flex items-start gap-1.5 font-sans text-[13px] font-medium leading-snug text-charcoal sm:mt-1 sm:gap-2 sm:text-[15px] sm:leading-relaxed">
@@ -198,7 +191,7 @@ export default function VenuesSection({ wedding }) {
           </div>
 
           {/* The selected venue's Google Map (deferred until the guest asks to load it) */}
-          <div className="venue-map relative min-h-[175px] w-full border-y border-gold/50 sm:min-h-[260px] lg:min-h-0 lg:border-y-0 lg:border-s">
+          <div className={`venue-map relative w-full border-y border-gold/50 lg:min-h-0 lg:border-y-0 lg:border-s ${mapLoadedFor === venue.id ? 'min-h-[210px] sm:min-h-[260px]' : 'min-h-[126px] sm:min-h-[220px]'}`}>
             {venue.mapQuery ? (
               mapLoadedFor === venue.id ? (
                 <iframe
@@ -214,18 +207,14 @@ export default function VenuesSection({ wedding }) {
                   allowFullScreen
                 />
               ) : (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(rgba(212,175,55,0.22)_1px,transparent_1px)] bg-gold-pale/35 px-4 text-center [background-size:18px_18px] sm:gap-3 sm:px-6">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[radial-gradient(rgba(212,175,55,0.22)_1px,transparent_1px)] bg-gold-pale/35 px-4 text-center [background-size:18px_18px] sm:gap-3 sm:px-6">
                   <span className="flex h-9 w-9 items-center justify-center rounded-full border border-gold/70 bg-ivory text-crimson shadow-sm sm:h-12 sm:w-12">
                     <PinIcon className="h-4 w-4 sm:h-6 sm:w-6" />
                   </span>
-                  <div>
-                    <p className="font-display text-base font-semibold text-crimson sm:text-lg">{displayName}</p>
-                    <p className="mt-0.5 font-sans text-[12px] text-charcoal-soft sm:text-[13.5px]">{venue.address}</p>
-                  </div>
                   <button
                     type="button"
                     onClick={() => setMapLoadedFor(venue.id)}
-                    className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-gold bg-ivory px-4 py-1.5 font-sans text-[12px] font-semibold text-crimson shadow-sm transition hover:bg-gold-pale/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-marigold sm:min-h-[44px] sm:gap-2 sm:px-5 sm:py-2 sm:text-[13px]"
+                    className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-gold bg-ivory px-4 py-1.5 font-sans text-[12.5px] font-semibold text-crimson shadow-sm transition hover:bg-gold-pale/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-marigold sm:min-h-[44px] sm:gap-2 sm:px-5 sm:py-2 sm:text-[13px]"
                   >
                     <PinIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     {t('showMap')}
