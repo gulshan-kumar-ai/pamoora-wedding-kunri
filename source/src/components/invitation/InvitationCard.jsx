@@ -211,7 +211,7 @@ export default function InvitationCard({ wedding, open }) {
         <ScrollBanner
           open={open}
           sheenStyle={reduce || isCoarse ? undefined : { background: sheenBg }}
-          contentClassName="px-[max(18px,1.2em)] py-[max(14px,1.15em)] sm:px-[max(40px,2.2em)] sm:py-[max(26px,1.75em)] short:px-[max(22px,1.4em)] short:py-[max(12px,0.75em)]"
+          contentClassName="px-[max(24px,1.5em)] pt-[max(24px,1.6em)] pb-[max(30px,2.1em)] sm:px-[max(40px,2.2em)] sm:pt-[max(30px,1.9em)] sm:pb-[max(36px,2.3em)] short:px-[max(28px,1.6em)] short:pt-[max(22px,1.1em)] short:pb-[max(28px,1.5em)]"
         >
 
           {/* Om watermark — subtly visible on the dark red */}
@@ -279,7 +279,7 @@ export default function InvitationCard({ wedding, open }) {
                 </blockquote>
               )}
               {invitation.compliments && (
-                <p className="inv-gilt mt-[0.55em] text-balance font-caps text-[max(9px,0.84em)] font-bold tracking-[0.14em] rtl:tracking-normal">
+                <p className="mt-[0.65em] max-w-[32em] px-[0.6em] text-balance font-caps text-[max(9.5px,0.86em)] font-bold leading-snug tracking-[0.12em] text-[#FCE5A2] [text-shadow:0_1px_4px_rgba(30,2,4,0.7)] rtl:tracking-normal">
                   {invitation.compliments}
                 </p>
               )}
