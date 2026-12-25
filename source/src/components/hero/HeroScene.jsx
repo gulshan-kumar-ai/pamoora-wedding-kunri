@@ -2,11 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useTransform } from 'framer-motion';
 import DiyaFlames from './art/DiyaFlames';
 import PetalShower from './art/PetalShower';
+import TempleBell from './TempleBell';
+import { triggerBellEntrance } from './bellClock';
 import HeroTitle from './HeroTitle';
 import ScrollIndicator from '../ui/ScrollIndicator';
 import { scrollToY } from '../../hooks/useSmoothScroll';
 import { useAmbient } from '../../hooks/useAmbient';
 import { useIsSmallScreen, useMediaQuery } from '../../hooks/useMediaQuery';
+import { useIntro } from '../../intro';
 import { useLanguage } from '../../i18n';
 import {
   ARCHES, AXIS, CORE, DOORWAY, FOOT, FRONT, LIGHT, PASS, SHRINE, WINGS, WINGS_QUERY, clamp01, pickSrc, ramp,
@@ -45,6 +48,7 @@ export default function HeroScene({ wedding, onReady }) {
   const ref = useRef(null);
   const stageRef = useRef(null);
   const { t } = useLanguage();
+  const { opened } = useIntro();
   const animate = useAmbient(ref);
   const small = useIsSmallScreen();
   const narrowPhone = useMediaQuery('(max-width: 479px)');
@@ -98,6 +102,18 @@ export default function HeroScene({ wedding, onReady }) {
   const cueOpacity = useTransform(walk((v) => 1 - clamp01(v / 0.1)));
   const cueVisibility = useTransform(walk((v) => (v > 0.1 ? 'hidden' : 'visible')));
   const petalOpacity = useTransform(follow((v) => 1 - ramp(v, 0.35, 0.65)));
+
+  const [upperVisible, setUpperVisible] = useState(true);
+  useEffect(() => {
+    setUpperVisible(upperVisibility.get() !== 'hidden');
+    return upperVisibility.on('change', (vis) => setUpperVisible(vis !== 'hidden'));
+  }, [upperVisibility]);
+
+  useEffect(() => {
+    if (opened && !reduceMotion) triggerBellEntrance();
+  }, [opened, reduceMotion]);
+
+  const animateBells = animate && upperVisible;
 
   const sceneOpacity = useTransform(walk((v) => (reduceMotion ? 1 - ramp(v, 0.2, 0.5) : 1)));
   const sceneVisibility = useTransform(walk((v, cam) => (v >= (reduceMotion ? 0.5 : cam.through) ? 'hidden' : 'visible')));
@@ -270,31 +286,11 @@ export default function HeroScene({ wedding, onReady }) {
                   draggable="false"
                   className="block h-full w-full select-none drop-shadow-[0_4px_12px_rgba(120,65,12,0.16)]"
                 />
-                <div className="absolute -translate-x-1/2" style={{ left: '33.54%', top: '16.67%', width: '2.35%' }}>
-                  <img
-                    src="art/hero/bell.webp"
-                    alt=""
-                    width={72}
-                    height={172}
-                    draggable="false"
-                    className={`h-auto w-full select-none drop-shadow-[0_4px_6px_rgba(90,45,8,0.2)] ${
-                      animate ? 'amb amb-sway' : ''
-                    }`}
-                    style={animate ? { '--dur': '6.4s', '--amp': '1.15deg', transformOrigin: '50% 0%' } : undefined}
-                  />
+                <div className="absolute -translate-x-1/2" style={{ left: '33.54%', top: '12.07%', width: '2.35%' }}>
+                  <TempleBell side="left" desktop animate={animateBells} />
                 </div>
-                <div className="absolute -translate-x-1/2" style={{ left: '66.46%', top: '16.67%', width: '2.35%' }}>
-                  <img
-                    src="art/hero/bell.webp"
-                    alt=""
-                    width={72}
-                    height={172}
-                    draggable="false"
-                    className={`h-auto w-full select-none drop-shadow-[0_4px_6px_rgba(90,45,8,0.2)] ${
-                      animate ? 'amb amb-sway' : ''
-                    }`}
-                    style={animate ? { '--dur': '7.6s', '--amp': '0.95deg', '--delay': '1.7s', transformOrigin: '50% 0%' } : undefined}
-                  />
+                <div className="absolute -translate-x-1/2" style={{ left: '66.46%', top: '12.07%', width: '2.35%' }}>
+                  <TempleBell side="right" desktop animate={animateBells} />
                 </div>
               </motion.div>
             </div>
@@ -386,31 +382,11 @@ export default function HeroScene({ wedding, onReady }) {
                 />
 
                 <div className="absolute -translate-x-1/2" style={{ left: '20.89%', top: '35.6%', width: '8.45%' }}>
-                  <img
-                    src="art/hero/bell.webp"
-                    alt=""
-                    width={72}
-                    height={172}
-                    draggable="false"
-                    className={`h-auto w-full select-none drop-shadow-[0_4px_6px_rgba(90,45,8,0.2)] ${
-                      animate ? 'amb amb-sway' : ''
-                    }`}
-                    style={animate ? { '--dur': '6.4s', '--amp': '1.15deg', transformOrigin: '50% 0%' } : undefined}
-                  />
+                  <TempleBell side="left" animate={animateBells} />
                 </div>
 
                 <div className="absolute -translate-x-1/2" style={{ left: '79.11%', top: '35.6%', width: '8.45%' }}>
-                  <img
-                    src="art/hero/bell.webp"
-                    alt=""
-                    width={72}
-                    height={172}
-                    draggable="false"
-                    className={`h-auto w-full select-none drop-shadow-[0_4px_6px_rgba(90,45,8,0.2)] ${
-                      animate ? 'amb amb-sway' : ''
-                    }`}
-                    style={animate ? { '--dur': '7.6s', '--amp': '0.95deg', '--delay': '1.7s', transformOrigin: '50% 0%' } : undefined}
-                  />
+                  <TempleBell side="right" animate={animateBells} />
                 </div>
 
                 <div

@@ -43,11 +43,16 @@ function getHeroPreloadList() {
   return [
     { fallback: 'art/hero/ganesha.webp' },
     ...(isDesktop
-      ? [{ fallback: window.matchMedia('(max-width: 1366px)').matches ? 'art/hero/arch-desktop-md.webp' : 'art/hero/arch-desktop.webp' }]
+      ? [
+          { fallback: window.matchMedia('(max-width: 1366px)').matches ? 'art/hero/arch-desktop-md.webp' : 'art/hero/arch-desktop.webp' },
+          { fallback: 'art/hero/bell-desktop-body.webp' },
+        ]
       : [
           { fallback: narrowPhone ? 'art/hero/golden-arch-md.webp' : 'art/hero/golden-arch.webp' },
           { fallback: 'art/hero/floral-corner-left.webp' },
+          { fallback: 'art/hero/bell-body.webp' },
         ]),
+    { fallback: 'art/hero/bell-clapper.webp' },
     { fallback: pickSrc(CORE, small) },
     ...(wide ? WINGS.map((p) => ({ fallback: pickSrc(p, small) })) : []),
     { fallback: pickSrc(SHRINE, small) },
@@ -55,7 +60,6 @@ function getHeroPreloadList() {
     { fallback: pickSrc(FOOT, small) },
     { fallback: 'art/hero/kalash-left.webp' },
     { fallback: 'art/hero/kalash-right.webp' },
-    { fallback: 'art/hero/bell.webp' },
     { fallback: pickSrc(FRONT, small) },
     { fallback: pickSrc(DOORWAY, small) },
   ];
