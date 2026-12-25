@@ -78,7 +78,7 @@ function AlbumTabs({ couples, active, onChange }) {
             aria-controls={`couple-panel-${i}`}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(i)}
-            className={`album-tab group relative flex min-h-[52px] flex-1 items-center justify-center px-1.5 pb-2.5 pt-3 font-display text-[14.5px] font-semibold leading-none transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-royal-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-deep min-[360px]:px-2 min-[360px]:text-[16px] min-[380px]:text-lg sm:min-h-[60px] sm:px-4 sm:text-2xl ${
+            className={`album-tab group relative flex min-h-[44px] flex-1 items-center justify-center px-2 py-2 font-display text-[clamp(1rem,4.3vw,1.125rem)] font-semibold leading-none transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-royal-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-deep sm:min-h-[48px] sm:px-4 sm:text-[1.35rem] ${
               selected
                 ? 'text-royal-ivory'
                 : 'text-royal-burgundy hover:text-royal-red'
@@ -88,7 +88,7 @@ function AlbumTabs({ couples, active, onChange }) {
               <motion.span
                 layoutId="album-tab"
                 aria-hidden="true"
-                className="album-tab-active absolute inset-x-0 -top-1.5 bottom-0"
+                className="album-tab-active absolute inset-x-0 -top-1 bottom-0"
                 transition={{ duration: 0.18, ease: EASE }}
               >
                 <span className="album-tab-gem" />
@@ -121,16 +121,16 @@ function CouplePage({ couple, index, active, slideDir }) {
       inert={active ? undefined : ''}
       tabIndex={active ? 0 : -1}
       style={{ '--slide-x': `${slideDir * 8}px` }}
-      className={`album-paper relative flex flex-col justify-center px-5 pb-6 pt-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-royal-gold sm:px-10 sm:pb-7 sm:pt-8 lg:px-12 [grid-area:1/1] ${
+      className={`album-paper relative flex flex-col justify-center px-3.5 pb-5 pt-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-royal-gold sm:px-10 sm:pb-7 sm:pt-6 lg:px-12 [grid-area:1/1] ${
         active ? 'tab-panel-active pointer-events-auto relative z-10 opacity-100' : 'pointer-events-none z-0 opacity-0'
       }`}
     >
-      <div className="pointer-events-none absolute inset-2.5 sm:inset-3.5" aria-hidden="true">
-        <FiligreeCorners className="h-6 w-6 sm:h-10 sm:w-10" />
+      <div className="pointer-events-none absolute inset-2 sm:inset-3" aria-hidden="true">
+        <FiligreeCorners className="h-5 w-5 sm:h-8 sm:w-8" />
       </div>
 
-      <div className="relative grid items-center gap-y-3 sm:gap-y-6 lg:grid-cols-[1fr_1.22fr_1fr] lg:gap-x-8 xl:gap-x-12">
-        <div className="mx-auto grid w-full max-w-[18.5rem] grid-cols-2 items-start gap-x-4 sm:max-w-[34rem] sm:gap-x-8 lg:contents">
+      <div className="relative flex flex-col items-center">
+        <div className="mx-auto grid w-full max-w-[26rem] grid-cols-2 items-start gap-x-2 sm:max-w-[34rem] sm:gap-x-8 lg:max-w-[38rem]">
           <ArchPortrait
             name={groomFull(couple)}
             title={couple.groomTitle}
@@ -139,7 +139,6 @@ function CouplePage({ couple, index, active, slideDir }) {
             alt={t('portraitOf', { name: groomFull(couple) })}
             initial={couple.groom}
             shown
-            className="lg:order-1 lg:self-start"
           />
           <ArchPortrait
             name={brideFull(couple)}
@@ -149,32 +148,14 @@ function CouplePage({ couple, index, active, slideDir }) {
             alt={t('portraitOf', { name: brideFull(couple) })}
             initial={couple.bride}
             shown
-            className="lg:order-3 lg:self-start"
           />
         </div>
 
-        <div className="text-center lg:order-2">
-          <p className="album-label font-sans text-[10.5px] font-semibold uppercase tracking-[0.2em] text-royal-gold-deep sm:text-[12px] sm:tracking-[0.26em]">
-            {couple.tagline}
-          </p>
-          <h3 dir="ltr" className="mt-1.5 flex flex-wrap items-baseline justify-center gap-x-2 font-display font-semibold leading-none text-royal-burgundy sm:mt-2.5 sm:gap-x-3 lg:mt-3.5 lg:flex-col lg:items-center lg:gap-y-1">
-            <span className="text-[clamp(1.6rem,6.6vw,2.15rem)] sm:text-[clamp(2.1rem,6vw,2.85rem)] lg:text-[clamp(2.85rem,4.1vw,3.6rem)]">
-              {couple.groom}
-            </span>
-            <span className="flex items-center gap-2 text-[clamp(1.45rem,6vw,1.95rem)] sm:gap-3 sm:text-[clamp(1.95rem,5.5vw,2.6rem)] lg:text-[3.1rem]">
-              <span className="hidden h-px w-12 bg-gradient-to-r from-transparent to-royal-gold lg:block" aria-hidden="true" />
-              <span className="royal-foil px-0.5 font-normal italic sm:px-1">&amp;</span>
-              <span className="hidden h-px w-12 bg-gradient-to-l from-transparent to-royal-gold lg:block" aria-hidden="true" />
-            </span>
-            <span className="text-[clamp(1.6rem,6.6vw,2.15rem)] sm:text-[clamp(2.1rem,6vw,2.85rem)] lg:text-[clamp(2.85rem,4.1vw,3.6rem)]">
-              {couple.bride}
-            </span>
-          </h3>
-          <Ornament className="mx-auto mt-2 h-2.5 w-36 sm:mt-3.5 sm:h-3 sm:w-52" />
-          <p className="mx-auto mt-2 max-w-[20.5rem] text-pretty font-display text-[0.98rem] leading-[1.52] text-charcoal sm:mt-4 sm:max-w-md sm:text-[1.22rem] sm:leading-relaxed">
-            {couple.story}
-          </p>
-        </div>
+        <Ornament className="mx-auto my-2.5 h-2 w-28 sm:my-3.5 sm:h-2.5 sm:w-40" />
+
+        <p className="mx-auto max-w-[21.5rem] text-balance text-center font-display text-[clamp(0.875rem,3.6vw,0.9375rem)] italic leading-[1.48] text-[#5C3418] rtl:not-italic rtl:leading-[1.62] sm:max-w-lg sm:text-[1.125rem] sm:leading-[1.52]">
+          {couple.story}
+        </p>
       </div>
 
       {photos.length > 0 && (

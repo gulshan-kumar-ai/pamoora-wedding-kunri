@@ -1516,32 +1516,31 @@ html[dir='rtl'] .dio-plaque-kunri .dio-plaque-town {
   transform: translateX(-50%) rotate(45deg);
 }
 
-/* The portraits: a soft shadow under each frame, and the light that runs once round its gold */
-/* The portrait frames: proportional twin crests on mobile, generous frames from tablet up */
+/* The portraits: subtle realistic depth under compact ornamental twin crests */
 .album-frame {
-  width: min(100%, 7.75rem);
-  filter: drop-shadow(0 8px 10px rgba(60, 18, 14, 0.24)) drop-shadow(0 2px 2px rgba(60, 18, 14, 0.2));
+  width: min(100%, 6.35rem);
+  filter: drop-shadow(0 4px 6px rgba(60, 18, 14, 0.16)) drop-shadow(0 1px 1px rgba(60, 18, 14, 0.14));
 }
 @media (max-width: 359px) {
   .album-frame {
-    width: min(100%, 6.75rem);
+    width: min(100%, 5.75rem);
   }
 }
 @media (min-width: 640px) {
   .album-frame {
-    width: min(100%, 14rem);
-    filter: drop-shadow(0 10px 12px rgba(60, 18, 14, 0.26)) drop-shadow(0 2px 2px rgba(60, 18, 14, 0.22));
+    width: min(100%, 10.75rem);
+    filter: drop-shadow(0 6px 8px rgba(60, 18, 14, 0.18)) drop-shadow(0 1px 2px rgba(60, 18, 14, 0.14));
   }
 }
 @media (min-width: 1024px) {
   .album-frame {
-    width: min(100%, 15.75rem);
+    width: min(100%, 12.25rem);
   }
 }
-/* A phone held sideways is short: smaller frames, so a portrait and its name fit on the screen */
+/* A phone held sideways is short: compact frames fit portrait, name, and story cleanly */
 @media (orientation: landscape) and (max-height: 500px) {
   .album-frame {
-    width: min(100%, 10.5rem);
+    width: min(100%, 8.25rem);
   }
 }
 .pf-glint {

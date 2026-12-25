@@ -116,9 +116,8 @@ export const wedding = {
       groomPhoto: null,
       bridePhoto: null,
       tagline: 'The doctor of the twins',
-      // TODO: replace with their own story
       story:
-        'Two doctors, one shared calling to care for others. Dr. Grouve and Dr. Payal bring together healing hands and kind hearts, and both families feel blessed to see them begin this journey together.',
+        'Two doctors, united by compassion, beginning a lifetime of love and togetherness.',
       gallery: [
         { src: null, caption: 'Where it began' },
         { src: null, caption: 'Roka ceremony' },
@@ -141,9 +140,8 @@ export const wedding = {
       groomPhoto: null,
       bridePhoto: null,
       tagline: 'The engineer of the twins',
-      // TODO: replace with their own story
       story:
-        'An engineer who builds and a doctor who heals. Engr. Gulshan and Dr. Prena make a partnership built on strong foundations and gentle care, and their families cannot wait to celebrate them.',
+        'An engineer and a doctor, building a beautiful future together with love and care.',
       gallery: [
         { src: null, caption: 'Where it began' },
         { src: null, caption: 'Roka ceremony' },
