@@ -23,9 +23,9 @@ function useCardPlace(ref, stageW, stageH) {
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
-  const { topClear, bottomClear } = getCardViewportBounds(stageW, stageH);
+  const { topClear, bottomClear, avail } = getCardViewportBounds(stageW, stageH);
   const top = Math.max(topClear, Math.round((topClear + (stageH - bottomClear) - height) / 2));
-  return { height, top };
+  return { height, top, avail };
 }
 
 /** The golden arch and its flowers, carried by two pillars where the screen is wide enough for them. */
@@ -95,10 +95,19 @@ export default function GardenCourtyardScene({ wedding }) {
   const courtVisibility = useTransform(follow((v) => (!still && v < PASS ? 'hidden' : 'visible')));
   const veil = useTransform(follow((v) => (still ? 0 : 1 - ramp(v, PASS, 0.815))));
 
-  // The invitation: small coiled preview in the doorway, then unrolling top-to-down in full view
+  // The invitation: small coiled preview in the doorway, unrolling top-to-down in full view,
+  // plus a gentle vertical read pan whenever the readable scroll height exceeds short phone screens.
   const cardWidth = Math.min(W - 24, 680);
   const cardScale = useTransform(follow((v, cam) => (still ? 1 : cam.cardScale(v, cardWidth))));
-  const cardY = useTransform(follow((v, cam) => (still ? 0 : cam.cardDrop(v, cardWidth, place.current.top))));
+  const cardY = useTransform(follow((v, cam, y) => {
+    if (still) return 0;
+    const { top, height, avail } = place.current;
+    const drop = cam.cardDrop(v, cardWidth, top);
+    const overflow = Math.max(0, height - avail + 12);
+    if (!overflow) return drop;
+    const readPan = overflow * ramp(y / Math.max(1, cam.H), CARD_UNROLL_END + 0.04, CARD_STICKY_VH - 0.14);
+    return drop - readPan;
+  }));
   const cardOpacity = useTransform(follow((v) => (still ? ramp(v, 0.5, 0.8) : ramp(v, PASS + 0.01, 0.8))));
   const unrolled = useTransform(follow((_v, cam, y) => {
     if (still) return 1;

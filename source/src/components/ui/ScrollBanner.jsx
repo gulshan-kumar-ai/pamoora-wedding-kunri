@@ -78,40 +78,47 @@ function BorderDecoration({ w, h }) {
   );
 }
 
-/* A faint gold damask (a four-petal flower on a diamond lattice), tiled over the crimson */
+/* A faint gold damask (a four-petal flower on a diamond lattice), tiled subtly over deep burgundy */
 const DAMASK = `url("data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">' +
-    '<g fill="none" stroke="#F3D98B" stroke-opacity="0.07" stroke-width="1">' +
+    '<g fill="none" stroke="#F3D98B" stroke-opacity="0.05" stroke-width="0.9">' +
     '<path d="M32 0 L64 32 L32 64 L0 32 Z"/>' +
     '<path d="M32 22 C36 27 36 37 32 42 C28 37 28 27 32 22 Z M22 32 C27 28 37 28 42 32 C37 36 27 36 22 32 Z"/>' +
-    '</g><circle cx="32" cy="32" r="1.6" fill="#F3D98B" fill-opacity="0.1"/>' +
+    '</g><circle cx="32" cy="32" r="1.4" fill="#F3D98B" fill-opacity="0.075"/>' +
     '</svg>',
 )}")`;
 
 /* ── Tassel ──────────────────────────────────────────────────────── */
 function Tassel() {
   return (
-    <div className="absolute z-30 flex flex-col items-center" style={{ left: '-0.5rem', top: '100%' }}>
-      {/* Gold bead / knot */}
-      <div className="h-3 w-3 rounded-full"
-           style={{ background: 'radial-gradient(circle at 35% 35%, #FFF5A0, #C9960E 60%, #7A5C12)' }} />
-      {/* Thin cord */}
-      <div className="w-[2.5px] h-5"
-           style={{ background: 'linear-gradient(to bottom, #D4AF37, #A93226)' }} />
-      {/* Teardrop head */}
-      <div className="h-7 w-5 rounded-b-full"
-           style={{ background: 'linear-gradient(160deg, #C0392B 0%, #7B1818 100%)',
-                    boxShadow: 'inset 1px 1px 4px rgba(255,255,255,0.15)' }} />
-      {/* Fringe threads */}
-      <div className="flex gap-[1.5px] mt-[1px]">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i}
-               className="h-9 w-[2px] rounded-b-full"
-               style={{
-                 background: 'linear-gradient(to bottom, #B03020, #7B1818)',
-                 transformOrigin: 'top center',
-                 transform: `rotate(${(i - 3.5) * 4}deg)`,
-               }} />
+    <div className="absolute left-1/2 top-[92%] z-30 flex -translate-x-1/2 flex-col items-center">
+      {/* Satin gold bead */}
+      <div
+        className="h-2.5 w-2.5 rounded-full"
+        style={{ background: 'radial-gradient(circle at 35% 32%, #FFF7C8, #C99616 58%, #704E09)' }}
+      />
+      {/* Slender cord */}
+      <div className="h-4 w-[2px]" style={{ background: 'linear-gradient(to bottom, #D4AF37, #8A1E1E)' }} />
+      {/* Silk teardrop crown */}
+      <div
+        className="h-5 w-4 rounded-b-full"
+        style={{
+          background: 'linear-gradient(160deg, #A3262A 0%, #631014 100%)',
+          boxShadow: 'inset 1px 1px 3px rgba(255,255,255,0.14)',
+        }}
+      />
+      {/* Delicate fringe threads */}
+      <div className="mt-[1px] flex gap-[1.5px]">
+        {Array.from({ length: 7 }).map((_, i) => (
+          <div
+            key={i}
+            className="h-7 w-[1.5px] rounded-b-full"
+            style={{
+              background: 'linear-gradient(to bottom, #942024, #580D11)',
+              transformOrigin: 'top center',
+              transform: `rotate(${(i - 3) * 3.8}deg)`,
+            }}
+          />
         ))}
       </div>
     </div>
@@ -120,31 +127,32 @@ function Tassel() {
 
 /* ── Gold rod (top, with the tassel, and bottom) ─────────────────── */
 function Rod({ tassel = false }) {
-  /* Cap scales with viewport so it looks proportional on any phone or landscape viewport */
-  const capSize = 'clamp(22px, min(8vw, 5.2vh), 44px)';
-  const rodHeight = 'clamp(11px, min(3.2vw, 2.4vh), 20px)';
+  /* Reduced ~15% rod thickness and ~20% end-sphere size with satin brass highlights */
+  const capSize = 'clamp(18px, min(6.2vw, 4.1vh), 35px)';
+  const rodHeight = 'clamp(9.5px, min(2.7vw, 2.05vh), 17px)';
   const capStyle = {
-    width: capSize, height: capSize,
+    width: capSize,
+    height: capSize,
     borderRadius: '50%',
-    background: 'radial-gradient(circle at 32% 32%, #FFF5A0, #C9960E 52%, #6B4D00 88%)',
-    boxShadow: '2px 3px 10px rgba(0,0,0,0.55), inset -1px -1px 4px rgba(0,0,0,0.25)',
+    background: 'radial-gradient(circle at 34% 30%, #FFF8D2 0%, #E0B952 42%, #9B6F18 76%, #664509 100%)',
+    boxShadow: '1px 2px 6px rgba(28,3,6,0.42), inset -1px -1px 3px rgba(68,42,0,0.28), inset 1.5px 1.5px 3px rgba(255,248,204,0.42)',
     flexShrink: 0,
   };
   return (
-    <div className="relative flex items-center" style={{ height: capSize, marginLeft: '6px', marginRight: '6px' }}>
-      {/* Left cap (the top rod's tassel attaches here) */}
+    <div className="relative flex items-center" style={{ height: capSize, marginLeft: '5px', marginRight: '5px' }}>
       <div className="relative z-20" style={capStyle}>
         {tassel && <Tassel />}
       </div>
 
-      {/* Rod body */}
-      <div className="flex-1" style={{
-        height: rodHeight,
-        background: 'linear-gradient(to bottom, #FFF5A0 0%, #D4AF37 22%, #8B6914 52%, #D4AF37 80%, #FDF5B0 100%)',
-        boxShadow: '0 2px 10px rgba(0,0,0,0.45), inset 0 1px 3px rgba(255,255,255,0.3)',
-      }} />
+      <div
+        className="flex-1"
+        style={{
+          height: rodHeight,
+          background: 'linear-gradient(to bottom, #8E6818 0%, #FFF4BA 22%, #D7AF41 48%, #7C5810 74%, #E8C76A 100%)',
+          boxShadow: '0 2px 6px rgba(32,3,6,0.34), inset 0 1px 2px rgba(255,250,210,0.35)',
+        }}
+      />
 
-      {/* Right cap */}
       <div className="relative z-20" style={capStyle} />
     </div>
   );
@@ -186,12 +194,12 @@ export default function ScrollBanner({ children, open, contentClassName = '', sh
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-3 bottom-[3%] top-0 rounded-[48px]"
-        style={{ scaleY: open, originY: 0, opacity: shadow, willChange: layer, background: 'rgba(255,214,140,0.5)', boxShadow: '0 0 90px 30px rgba(255,206,128,0.42)' }}
+        style={{ scaleY: open, originY: 0, opacity: shadow, willChange: layer, background: 'rgba(255,214,140,0.34)', boxShadow: '0 0 60px 18px rgba(255,206,128,0.26)' }}
       />
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
-        style={{ scaleY: open, originY: 0, opacity: shadow, willChange: layer, boxShadow: '0 34px 80px rgba(40,4,4,0.55), 0 10px 24px rgba(40,4,4,0.35)' }}
+        style={{ scaleY: open, originY: 0, opacity: shadow, willChange: layer, boxShadow: '0 22px 52px rgba(22,2,4,0.46), 0 6px 16px rgba(22,2,4,0.26)' }}
       />
       {/* Scroll body, uncovered from the top down */}
       <motion.div className="relative -m-[2px] overflow-hidden" style={{ y: windowY, willChange: layer }}>
@@ -200,9 +208,9 @@ export default function ScrollBanner({ children, open, contentClassName = '', sh
         ref={bodyRef}
         className="relative overflow-hidden"
         style={{
-          background: `${DAMASK}, linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,225,190,0.07) 46%, rgba(255,255,255,0) 60%), radial-gradient(ellipse at 50% 16%, #C8323A 0%, #9A1B22 42%, #6A0E14 78%, #4A080D 100%)`,
+          background: `${DAMASK}, linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,225,190,0.05) 46%, rgba(255,255,255,0) 60%), radial-gradient(ellipse at 50% 24%, #8E1B24 0%, #6D1119 46%, #4D0910 80%, #37050A 100%)`,
           backgroundSize: '64px 64px, 100% 100%, 100% 100%',
-          boxShadow: '0 0 0 1px rgba(227,195,113,0.55), inset 0 0 90px rgba(0,0,0,0.42)',
+          boxShadow: '0 0 0 1px rgba(227,195,113,0.5), inset 0 0 64px rgba(18,1,3,0.44)',
         }}
       >
         {/* Subtle dynamic gold sheen reacting to 3D tilt */}
@@ -240,12 +248,12 @@ export default function ScrollBanner({ children, open, contentClassName = '', sh
             }}
           />
           <motion.div
-            className="absolute inset-x-[2px] top-1/2 -mt-[21px] h-[42px] rounded-[10px]"
+            className="absolute inset-x-[2px] top-1/2 -mt-[16px] h-[32px] rounded-[8px]"
             style={{
               scaleY: rollScale,
               willChange: layer,
-              background: 'linear-gradient(to bottom, #5A0B11 0%, #D4A94A 6%, #C8323A 30%, #9A1B22 55%, #3E060A 100%)',
-              boxShadow: '0 10px 18px rgba(40,4,4,0.45)',
+              background: 'linear-gradient(to bottom, #3E060A 0%, #C79C3E 6%, #8E1B24 30%, #6D1119 56%, #2F0407 100%)',
+              boxShadow: '0 8px 14px rgba(28,3,4,0.42)',
             }}
           />
           <Rod />

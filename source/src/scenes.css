@@ -1578,56 +1578,22 @@ html[dir='rtl'] .album-label {
 }
 
 /* ── The invitation card ──────────────────────────────────────────────────
-   Everything inside is sized in em from this one font size; --fit (set by
-   InvitationCard) shrinks the whole card so it fits on one screen. */
-.inv-card {
-  --inv-base: 12px;
-  font-size: calc(var(--inv-base) * var(--fit, 1));
-}
-@media (min-width: 360px) {
-  .inv-card {
-    --inv-base: 13px;
-  }
-}
-/* Portrait default: stack everything vertically, centred */
+   Fluid clamp typography handles readability cleanly across phones, tablets, and desktops;
+   compact landscape phone viewports arrange header+closing beside the couple columns. */
 .inv-grid {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
-@media (min-width: 390px) {
-  .inv-card {
-    --inv-base: 14px;
-  }
-}
-@media (min-width: 480px) {
-  .inv-card {
-    --inv-base: 15px;
-  }
-}
-@media (min-width: 640px) {
-  .inv-card {
-    --inv-base: 16px;
-  }
-}
-@media (min-width: 1024px) and (min-height: 760px) {
-  .inv-card {
-    --inv-base: 17px;
-  }
-}
-/* Phone on its side: an open, two-page card (the request and the closing words beside the couples) */
 @media (orientation: landscape) and (max-height: 500px) {
-  .inv-card {
-    --inv-base: 9.8px;
-  }
   .inv-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     grid-template-areas:
       'head couples'
       'close couples';
-    column-gap: 1.5em;
-    row-gap: 0.25em;
+    column-gap: 1.4rem;
+    row-gap: 0.25rem;
     align-items: center;
   }
   .inv-head {
@@ -1646,29 +1612,19 @@ html[dir='rtl'] .album-label {
   }
 }
 
-/* The invitation card's names and gilded lines. Names: warm gold with a soft lamplight glow and a
-   dark under-edge, so the script reads crisply on the crimson silk (a gradient fill would break on
-   the per-letter animation). Gilt: gold leaf on the small capitals. */
+/* The invitation card's names and gilded lines: champagne gold with warm contrast on deep burgundy. */
 .inv-name {
   color: #f6dc95;
   text-shadow:
-    0 1px 0 rgba(70, 8, 8, 0.75),
-    0 2px 6px rgba(40, 4, 4, 0.45),
-    0 0 22px rgba(255, 205, 110, 0.28);
+    0 1px 0 rgba(56, 4, 8, 0.72),
+    0 2px 6px rgba(32, 3, 5, 0.4),
+    0 0 18px rgba(255, 205, 110, 0.22);
 }
 .inv-gilt {
-  background: linear-gradient(180deg, #fff1b8 0%, #e8c66f 45%, #c79a3c 100%);
+  background: linear-gradient(180deg, #fff1b8 0%, #e8c66f 48%, #c79a3c 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-/* The two weddings' dates: a dark gilt-edged band on the silk */
-.inv-dates {
-  background: linear-gradient(180deg, rgba(40, 3, 6, 0.38), rgba(40, 3, 6, 0.22));
-  border: 1px solid rgba(227, 195, 113, 0.5);
-  box-shadow:
-    inset 0 0 0 3px rgba(40, 3, 6, 0.25),
-    inset 0 0 0 4px rgba(227, 195, 113, 0.22);
 }
 
 /* The venue panel (VenuesSection): on phones the name and actions, the map, then what happens there;

@@ -1,11 +1,11 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useMemo } from 'react';
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import ScrollBanner from '../ui/ScrollBanner';
 import GaneshaEmblem from '../ui/GaneshaEmblem';
 import Ornament from '../ui/Ornament';
-import WeddingDays from '../ui/WeddingDays';
+import { weddingDays } from '../../config/weddingDays';
 import { artwork } from '../../config/artwork';
-import { brideFull, groomFormalScroll } from '../ui/names';
+import { brideFull, groomFull, groomFormalScroll } from '../ui/names';
 import { useLanguage } from '../../i18n';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 
@@ -14,150 +14,137 @@ const reveal = {
   show: { opacity: 1, y: 0 },
 };
 
-import { getCardViewportBounds } from './cardBounds';
-
-function useFitToScreen(ref, key) {
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    let frame = 0;
-    let busy = false;
-    const fit = () => {
-      frame = 0;
-      if (busy) return;
-      busy = true;
-      try {
-        const w = window.innerWidth;
-        const h = document.documentElement.clientHeight;
-        const { avail, minFit } = getCardViewportBounds(w, h);
-        const targetH = avail - 4;
-        let s = 1;
-        el.style.setProperty('--fit', '1');
-        for (let i = 0; i < 8; i += 1) {
-          const ch = el.offsetHeight;
-          if (ch <= targetH || s <= minFit) break;
-          s = Math.max(minFit, s * (targetH / ch) * 0.985);
-          el.style.setProperty('--fit', s.toFixed(3));
-        }
-      } finally {
-        busy = false;
-      }
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(fit);
-    };
-    fit();
-    let lastW = window.innerWidth;
-    let lastH = document.documentElement.clientHeight;
-    const onResize = () => {
-      const w = window.innerWidth;
-      const h = document.documentElement.clientHeight;
-      if (w === lastW && Math.abs(h - lastH) < 2) return;
-      lastW = w;
-      lastH = h;
-      schedule();
-    };
-    const cssLink = document.querySelector('link[data-full-css]');
-    cssLink?.addEventListener('load', schedule);
-    window.addEventListener('resize', onResize);
-    window.visualViewport?.addEventListener('resize', schedule);
-    document.fonts?.ready.then(schedule);
-    document.fonts?.addEventListener?.('loadingdone', schedule);
-    const ro = 'ResizeObserver' in window
-      ? new ResizeObserver(() => {
-          if (busy) return;
-          const { avail } = getCardViewportBounds(window.innerWidth, document.documentElement.clientHeight);
-          if (el.offsetHeight > avail) schedule();
-        })
-      : null;
-    ro?.observe(el);
-    return () => {
-      cancelAnimationFrame(frame);
-      cssLink?.removeEventListener('load', schedule);
-      window.removeEventListener('resize', onResize);
-      window.visualViewport?.removeEventListener('resize', schedule);
-      document.fonts?.removeEventListener?.('loadingdone', schedule);
-      ro?.disconnect();
-    };
-  }, [ref, key]);
-}
-
 /* ── Typography helpers ──────────────────────────────────────────── */
-/* On the dark crimson scroll all text is ivory / gold — not dark charcoal */
 
-function Lineage({ template, names, className = '', small = false }) {
+function Lineage({ template, names, dir }) {
   const [before, after = ''] = template.split('{name}');
   return (
-    <p className={`font-display leading-snug text-ivory/90 ${small ? 'text-[0.82em]' : 'text-[0.95em]'} ${className}`}>
-      {before}<bdi className="font-semibold text-gold-light">{names}</bdi>{after}
+    <p dir={dir} className="font-display text-[clamp(12px,3.1vw,13.5px)] leading-snug text-[#FBF3E4]/90 [text-wrap:balance]">
+      {before}
+      <bdi className="font-semibold text-[#F6D68A]">{names}</bdi>
+      {after}
     </p>
   );
 }
 
-function Name({ honorific, name }) {
-  return (
-    <div dir="ltr" className="flex min-w-0 w-full flex-col items-center overflow-hidden">
-      {honorific && (
-        <span className="font-caps font-bold tracking-[0.24em] text-[#F6C77A]"
-              style={{ fontSize: 'max(9px, 0.8em)' }}>
-          {honorific}
-        </span>
-      )}
-      <span className="inv-name text-balance font-script text-[2.05em] leading-[1.12] sm:text-[2.35em]">
-        {name}
-      </span>
-    </div>
-  );
-}
-
-/* WEDS badge — dark medallion with gold lettering */
-const WedsBadge = ({ label }) => (
-  <div className="my-[0.38em] flex w-full items-center gap-[0.5em] px-[0.4em]" aria-hidden="true">
-    <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/50" />
-    <span
-      className="flex items-center justify-center rounded-full border border-gold/70 px-[0.75em] py-[0.18em] font-caps font-bold uppercase tracking-[0.22em] text-gold-light rtl:font-display rtl:text-[0.9em] rtl:font-semibold rtl:tracking-normal"
-      style={{ fontSize: 'max(8px, 0.6em)', background: 'rgba(0,0,0,0.30)' }}
-    >
+const WedsDivider = ({ label, dir }) => (
+  <div dir={dir} className="my-1 flex w-full max-w-[116px] items-center gap-1.5 sm:my-1.5 sm:max-w-[144px]" aria-hidden="true">
+    <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/45" />
+    <span className="font-caps text-[clamp(11px,2.6vw,12px)] font-bold uppercase tracking-[0.16em] text-[#F4D078] rtl:font-display rtl:text-[clamp(12px,3vw,13.5px)] rtl:tracking-normal">
       {label}
     </span>
-    <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/50" />
+    <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/45" />
   </div>
 );
 
 const honorificOf = (prefix, title) => [prefix, title].filter(Boolean).join(' ');
 
-/* Two vertical couple columns with a gold centre divider */
-function Couples({ couples }) {
-  const { t } = useLanguage();
-  const [a, b] = couples;
+function groomParts(couple) {
+  const primary = groomFull(couple);
+  const formal = groomFormalScroll(couple);
+  if (!formal || formal === primary) return { primary, alias: '' };
+  const alias = formal.startsWith(primary) ? formal.slice(primary.length).trim() : '';
+  return { primary, alias };
+}
 
-  // Each couple takes the same four rows (groom · WEDS · bride · her father), shared across both
-  // columns through a subgrid: a groom's name that wraps to two lines moves the other side down with
-  // it, so the two WEDS, the two brides and the two fathers' lines stay level. The shorter name sits
-  // in the middle of its row.
-  const CouplePair = ({ couple }) => (
-    <div className="row-span-4 grid min-w-0 grid-rows-subgrid justify-items-center">
-      <div className="flex w-full self-center">
-        <Name honorific={honorificOf(couple.groomPrefix, couple.groomTitle)} name={groomFormalScroll(couple)} />
-      </div>
-      <WedsBadge label={t('weds')} />
-      <div className="flex w-full self-center">
-        <Name honorific={honorificOf(couple.bridePrefix, couple.brideTitle)} name={brideFull(couple)} />
-      </div>
-      {couple.brideParents ? (
-        <Lineage template={t('daughterOf')} names={couple.brideParents} className="mt-[0.3em] text-center" />
-      ) : (
-        <span />
-      )}
-    </div>
-  );
+/**
+ * Shared 9-row two-column CSS Grid so both couples share identical horizontal baselines:
+ *   1: Groom title       2: Groom name       3: Alias (or reserved track)
+ *   4: Weds              5: Bride title      6: Bride name
+ *   7: Daughter of       8: Wedding date     9: Wedding city
+ */
+function Couples({ couples, days, t, dir }) {
+  const [a, b] = couples;
+  const cols = [
+    { couple: a, day: days[0] ?? {}, colClass: 'col-start-1' },
+    { couple: b, day: days[1] ?? {}, colClass: 'col-start-3' },
+  ];
+  const hasAnyAlias = cols.some(({ couple }) => !!groomParts(couple).alias);
 
   return (
     <motion.div variants={reveal} className="w-full">
-      <div className="grid grid-cols-[1fr_1px_1fr] grid-rows-[repeat(4,auto)] gap-x-[0.5em]">
-        <CouplePair couple={a} />
-        <div className="row-span-4 mt-[0.4em] self-stretch bg-gradient-to-b from-transparent via-gold/55 to-transparent" />
-        <CouplePair couple={b} />
+      <div dir="ltr" className="grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] grid-rows-[repeat(9,auto)] gap-x-2.5 sm:gap-x-5">
+        {/* Delicate single vertical golden divider spanning all 9 shared rows */}
+        <div
+          aria-hidden="true"
+          className="col-start-2 row-span-9 row-start-1 my-1 w-px self-stretch bg-gradient-to-b from-transparent via-gold/55 to-transparent"
+        />
+
+        {cols.map(({ couple, day, colClass }, idx) => {
+          const { primary: groomPrimary, alias: groomAlias } = groomParts(couple);
+          const groomHonorific = honorificOf(couple.groomPrefix, couple.groomTitle);
+          const brideHonorific = honorificOf(couple.bridePrefix, couple.brideTitle);
+          const brideName = brideFull(couple);
+
+          return (
+            <div key={idx} className="contents">
+              {/* Row 1 · Groom Professional Title */}
+              <div dir="ltr" className={`${colClass} row-start-1 flex items-end justify-center`}>
+                <span className="font-caps text-[clamp(11px,2.8vw,13px)] font-bold uppercase tracking-[0.12em] text-[#F4CA7B] sm:tracking-[0.16em]">
+                  {groomHonorific || '\u00A0'}
+                </span>
+              </div>
+
+              {/* Row 2 · Groom Name */}
+              <div dir="ltr" className={`${colClass} row-start-2 flex min-w-0 items-baseline justify-center`}>
+                <span className="inv-name whitespace-nowrap font-script text-[clamp(20.5px,5.5vw,29px)] leading-[1.12]">
+                  {groomPrimary}
+                </span>
+              </div>
+
+              {/* Row 3 · Additional Name / Alias (reserved across both columns so vertical rhythm matches) */}
+              <div dir="ltr" className={`${colClass} row-start-3 -mt-0.5 flex items-start justify-center`}>
+                {groomAlias ? (
+                  <span className="font-display text-[clamp(13px,3.4vw,15.5px)] italic leading-tight text-[#F6D68A]/95">
+                    {groomAlias}
+                  </span>
+                ) : hasAnyAlias ? (
+                  <span aria-hidden="true" className="invisible select-none font-display text-[clamp(13px,3.4vw,15.5px)] leading-tight">
+                    &nbsp;
+                  </span>
+                ) : null}
+              </div>
+
+              {/* Row 4 · Weds */}
+              <div className={`${colClass} row-start-4 flex items-center justify-center`}>
+                <WedsDivider label={t('weds')} dir={dir} />
+              </div>
+
+              {/* Row 5 · Bride Professional Title */}
+              <div dir="ltr" className={`${colClass} row-start-5 flex items-end justify-center`}>
+                <span className="font-caps text-[clamp(11px,2.8vw,13px)] font-bold uppercase tracking-[0.12em] text-[#F4CA7B] sm:tracking-[0.16em]">
+                  {brideHonorific || '\u00A0'}
+                </span>
+              </div>
+
+              {/* Row 6 · Bride Name */}
+              <div dir="ltr" className={`${colClass} row-start-6 flex min-w-0 items-baseline justify-center`}>
+                <span className="inv-name whitespace-nowrap font-script text-[clamp(20.5px,5.5vw,29px)] leading-[1.12]">
+                  {brideName}
+                </span>
+              </div>
+
+              {/* Row 7 · Family Relationship (Daughter of ...) */}
+              <div className={`${colClass} row-start-7 mt-0.5 flex items-start justify-center text-center`}>
+                {couple.brideParents ? <Lineage template={t('daughterOf')} names={couple.brideParents} dir={dir} /> : <span />}
+              </div>
+
+              {/* Row 8 · Wedding Date */}
+              <div dir={dir} className={`${colClass} row-start-8 mt-1.5 flex items-end justify-center text-center sm:mt-2`}>
+                <span className="font-display text-[clamp(13px,3.4vw,14.5px)] font-semibold leading-snug text-[#FCE5A2]">
+                  {day.day || ''}
+                </span>
+              </div>
+
+              {/* Row 9 · Wedding City */}
+              <div dir={dir} className={`${colClass} row-start-9 flex items-start justify-center text-center`}>
+                <span className="font-display text-[clamp(12.5px,3.2vw,14px)] leading-snug text-[#FBF3E4]/90">
+                  {day.town || ''}
+                </span>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </motion.div>
   );
@@ -167,10 +154,9 @@ function Couples({ couples }) {
 export default function InvitationCard({ wedding, open }) {
   const { family, invitation, couples } = wedding;
   const { t, language } = useLanguage();
-  const cardRef = useRef(null);
   const reduce = useReducedMotion();
   const isCoarse = useMediaQuery('(pointer: coarse)');
-  useFitToScreen(cardRef, language);
+  const days = useMemo(() => weddingDays(wedding, language), [wedding, language]);
 
   /* 3-D tilt on cursor (desktop) + subtle scroll-linked entrance pitch */
   const scrollPitch = useTransform(open, (v) => (reduce ? 0 : 5 * (1 - v)));
@@ -181,7 +167,7 @@ export default function InvitationCard({ wedding, open }) {
   const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-5, 5]), { stiffness: 180, damping: 26 });
   const sheenX = useSpring(useTransform(mouseX, [-0.5, 0.5], [20, 80]), { stiffness: 160, damping: 26 });
   const sheenY = useSpring(useTransform(mouseY, [-0.5, 0.5], [18, 72]), { stiffness: 160, damping: 26 });
-  const sheenBg = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255,235,170,0.14) 0%, rgba(255,235,170,0) 60%)`;
+  const sheenBg = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255,235,170,0.12) 0%, rgba(255,235,170,0) 60%)`;
 
   const handlePointerMove = (e) => {
     if (reduce || isCoarse) return;
@@ -191,9 +177,12 @@ export default function InvitationCard({ wedding, open }) {
   };
   const handlePointerLeave = () => { mouseX.set(0); mouseY.set(0); };
 
+  const dir = language === 'en' ? 'ltr' : 'rtl';
+  const signOffPrefix = invitation.complimentsPrefix;
+  const signOffFamily = invitation.complimentsFamily;
+
   return (
     <div
-      ref={cardRef}
       className="inv-card mx-auto w-full max-w-[min(520px,calc(100vw-24px))] lg:max-w-[min(620px,calc(100vw-24px))] xl:max-w-[min(680px,calc(100vw-24px))] short:max-w-[min(820px,calc(100vw-24px))]"
       style={{ perspective: '1200px' }}
     >
@@ -211,77 +200,108 @@ export default function InvitationCard({ wedding, open }) {
         <ScrollBanner
           open={open}
           sheenStyle={reduce || isCoarse ? undefined : { background: sheenBg }}
-          contentClassName="px-[max(24px,1.5em)] pt-[max(24px,1.6em)] pb-[max(30px,2.1em)] sm:px-[max(40px,2.2em)] sm:pt-[max(30px,1.9em)] sm:pb-[max(36px,2.3em)] short:px-[max(28px,1.6em)] short:pt-[max(22px,1.1em)] short:pb-[max(28px,1.5em)]"
+          contentClassName="px-5 pb-6 pt-5 sm:px-9 sm:pb-8 sm:pt-7 short:px-7 short:pb-6 short:pt-5"
         >
-
-          {/* Om watermark — subtly visible on the dark red */}
+          {/* Subtle Om watermark on deep royal burgundy */}
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden" aria-hidden="true">
-            <span className="select-none font-script leading-none text-gold opacity-[0.07]"
-                  style={{ fontSize: 'min(9em, 38vw)' }}>ॐ</span>
+            <span
+              className="select-none font-script leading-none text-gold opacity-[0.06]"
+              style={{ fontSize: 'min(8.5rem, 36vw)' }}
+            >
+              ॐ
+            </span>
           </div>
 
-          <article
-            className="inv-grid relative text-center"
-            aria-label={t('invitationAria')}
-          >
+          <article className="inv-grid relative text-center" aria-label={t('invitationAria')}>
             <h2 className="sr-only">{t('formalInvitation')}</h2>
-            {/* Header — hosts & request */}
+
+            {/* Header · Invocation, Parents & Cordial Invitation */}
             <motion.header variants={reveal} className="inv-head flex flex-col items-center">
-              <GaneshaEmblem image={artwork.ganesha} label={t('ganesha')} className="h-[3.5em] w-[3.5em] drop-shadow-[0_0_14px_rgba(255,214,120,0.35)] short:h-[2.6em] short:w-[2.6em]" />
-              <p dir="ltr" className="inv-gilt mt-[0.35em] font-caps text-[max(9px,0.86em)] font-bold tracking-[0.22em]">
+              <GaneshaEmblem
+                image={artwork.ganesha}
+                label={t('ganesha')}
+                className="h-[44px] w-[44px] drop-shadow-[0_0_12px_rgba(255,214,120,0.3)] sm:h-[52px] sm:w-[52px] short:h-[38px] short:w-[38px]"
+              />
+              <p
+                dir="ltr"
+                className="inv-gilt mt-1 font-caps text-[clamp(11px,2.8vw,12.5px)] font-bold tracking-[0.12em] sm:tracking-[0.2em]"
+              >
                 {invitation.mantra}
               </p>
               {family.blessings && (
-                <p className="mt-[0.55em] max-w-[26em] font-display text-[0.98em] italic leading-snug text-ivory/90">
+                <p className="mt-1.5 max-w-[30ch] font-display text-[clamp(13px,3.2vw,14.5px)] italic leading-snug text-[#FBF3E4]/90">
                   {family.blessings}
                 </p>
               )}
-              <p dir="ltr" className="mt-[0.4em] font-display text-[1.48em] font-bold leading-tight tracking-[0.01em] text-ivory [text-shadow:0_2px_10px_rgba(0,0,0,0.35)]">
+              <p
+                dir="ltr"
+                className="mt-1.5 font-display text-[clamp(17px,4.5vw,22px)] font-semibold leading-tight text-[#FCE5A2] [text-shadow:0_1px_6px_rgba(0,0,0,0.35)]"
+              >
                 {family.hosts}
               </p>
-              <p className="mt-[0.35em] max-w-[30em] text-balance font-display text-[1.04em] leading-snug text-ivory">
+              <p className="mt-1.5 max-w-[34ch] text-balance font-display text-[clamp(14px,3.6vw,15.5px)] leading-[1.42] text-[#FBF3E4]">
                 {invitation.request}
               </p>
             </motion.header>
 
-            <div className="inv-orn-1 flex justify-center py-[0.65em]" aria-hidden="true">
-              <Ornament className="h-[0.75em] w-[13em]" />
+            <div className="inv-orn-1 flex justify-center py-2 sm:py-3" aria-hidden="true">
+              <Ornament className="h-[10px] w-[144px] sm:h-[12px] sm:w-[180px]" />
             </div>
 
-            <div className="inv-couples">
-              <Couples couples={couples} />
+            {/* Equal-Width 9-Row Couple Columns */}
+            <div className="inv-couples w-full">
+              <Couples couples={couples} days={days} t={t} dir={dir} />
             </div>
 
-            <div className="inv-orn-2 flex justify-center py-[0.65em]" aria-hidden="true">
-              <Ornament className="h-[0.75em] w-[13em]" />
+            <div className="inv-orn-2 flex justify-center py-2 sm:py-3" aria-hidden="true">
+              <Ornament className="h-[10px] w-[144px] sm:h-[12px] sm:w-[180px]" />
             </div>
 
-            {/* Closing */}
-            <motion.div variants={reveal} className="inv-close mt-[0.5em] flex flex-col items-center">
-              {/* The two weddings, then where the celebrations begin */}
-              <div className="inv-dates w-[calc(100%-1.2em)] max-w-[30em] rounded-[0.4em] px-[0.85em] py-[0.5em]">
-                <WeddingDays wedding={wedding} tone="dark" className="gap-[0.25em] font-display text-[1em] font-semibold text-gold-pale rtl:text-[1.02em]" />
-                {wedding.startLine && (
-                  <p className="mt-[0.35em] border-t border-gold/30 pt-[0.35em] font-display text-[0.95em] italic text-ivory/90">{wedding.startLine}</p>
-                )}
+            {/* Celebrations Begin, Closing Blessing, Personal Quote & Signature */}
+            <motion.div variants={reveal} className="inv-close flex flex-col items-center">
+              <div className="flex flex-col items-center">
+                <p className="font-caps text-[clamp(10.5px,2.7vw,12px)] font-bold uppercase tracking-[0.14em] text-[#E8C66F] rtl:font-display rtl:text-[clamp(12px,3vw,13.5px)] rtl:tracking-normal">
+                  {t('heroBeginHeading')}
+                </p>
+                <p className="mt-0.5 font-display text-[clamp(13px,3.4vw,14.5px)] font-semibold text-[#FBF3E4]/95">
+                  {t('heroBeginDetail')}
+                </p>
               </div>
-              <p className="mt-[0.55em] font-display text-[1.02em] italic text-ivory">{invitation.closing}</p>
+
+              <p className="mt-2 max-w-[34ch] font-display text-[clamp(13.5px,3.5vw,15px)] italic leading-snug text-[#FBF3E4] sm:mt-2.5">
+                {invitation.closing}
+              </p>
+
               {invitation.quote && (
-                <blockquote className="mt-[0.55em] w-full max-w-[30em] border-y border-gold/45 px-[0.6em] py-[0.45em]">
-                  <p className="font-display text-[1.02em] italic leading-snug text-ivory">
+                <blockquote className="mt-2 max-w-[34ch] px-1 sm:mt-2.5">
+                  <p className="font-display text-[clamp(13px,3.3vw,14.5px)] italic leading-relaxed text-[#FBF3E4]/95 [text-wrap:balance]">
                     “{invitation.quote}”
                   </p>
                   {invitation.quoteBy && (
-                    <cite className="mt-[0.3em] block font-caps text-[max(9px,0.8em)] font-bold not-italic tracking-[0.18em] text-[#F6C77A]">
-                      — <bdi dir="ltr">{invitation.quoteBy}</bdi>
+                    <cite dir="ltr" className="mt-1 block font-caps text-[clamp(10.5px,2.7vw,12px)] font-bold not-italic tracking-[0.12em] text-[#F4CA7B] sm:tracking-[0.16em]">
+                      — {invitation.quoteBy}
                     </cite>
                   )}
                 </blockquote>
               )}
-              {invitation.compliments && (
-                <p className="mt-[0.65em] max-w-[32em] px-[0.6em] text-balance font-caps text-[max(9.5px,0.86em)] font-bold leading-snug tracking-[0.12em] text-[#FCE5A2] [text-shadow:0_1px_4px_rgba(30,2,4,0.7)] rtl:tracking-normal">
-                  {invitation.compliments}
-                </p>
+
+              {(signOffPrefix || signOffFamily || invitation.compliments) && (
+                <div className="mt-2.5 flex flex-col items-center px-1 sm:mt-3">
+                  {signOffPrefix ? (
+                    <>
+                      <p className="font-display text-[clamp(12px,3.1vw,13.5px)] italic leading-snug text-[#FBF3E4]/90">
+                        {signOffPrefix}
+                      </p>
+                      <p className="mt-0.5 font-display text-[clamp(12.5px,3.4vw,14.5px)] font-semibold tracking-[0.04em] text-[#FCE5A2] rtl:tracking-normal">
+                        {signOffFamily}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="font-display text-[clamp(12px,3.2vw,14px)] font-semibold text-[#FCE5A2]">
+                      {invitation.compliments}
+                    </p>
+                  )}
+                </div>
               )}
             </motion.div>
           </article>

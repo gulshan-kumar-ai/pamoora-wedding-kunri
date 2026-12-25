@@ -65,12 +65,14 @@ export const wedding = {
 
   invitation: {
     mantra: 'Om Shri Ganeshaya Namah',
-    request: 'With the blessings of ancestors and grace of the Almighty, we cordially invite you to join us for the wedding ceremony of our beloved sons.',
-    closing: 'Your presence will make the celebrations complete.',
+    request: 'With the blessings of our ancestors and the grace of the Almighty, we cordially invite you to celebrate the weddings of our beloved sons.',
+    closing: 'Your presence will be our greatest blessing.',
     quote: 'Saj-dhaj kar aana, khushiyaan sang laana, mere judwa bhaiyon ki shaadi mein zaroor-zaroor aana.',
     quoteBy: 'Chohiet Pamoora',
-    // Optional sign-off line at the bottom of the card; '' to hide
-    compliments: 'With warm regards, the Pamoora & Ratnani Pariwar',
+    // Two-tier family sign-off line at the bottom of the card
+    complimentsPrefix: 'With warm regards,',
+    complimentsFamily: 'Pamoora & Ratnani Pariwar',
+    compliments: 'With warm regards, Pamoora & Ratnani Pariwar',
   },
 
   venue: {
