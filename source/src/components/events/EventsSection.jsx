@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useLanguage } from '../../i18n';
+import { scrollToSection } from '../../hooks/useSmoothScroll';
 import SectionHeading from '../ui/SectionHeading';
 import { mehrabPath } from '../layout/mehrab';
 import AddToCalendar from './AddToCalendar';
@@ -167,7 +168,7 @@ function EventRow({ event, venue, timeZone, confirmed, flag, last }) {
 
   const openVenue = () => {
     window.dispatchEvent(new CustomEvent('venue:select', { detail: { venueId: event.venueId } }));
-    document.getElementById('venues')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToSection('venues');
   };
 
   return (

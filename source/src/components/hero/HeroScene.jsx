@@ -152,7 +152,7 @@ export default function HeroScene({ wedding, onReady }) {
   }, [animateBig, isDesktopHero]);
 
   // Through the doorway and smoothly unroll the invitation card into calm reading view
-  const enter = () => scrollToY(Math.round(CARD_REST_AT * camera.H), 3.6);
+  const enter = () => scrollToY(Math.round(CARD_REST_AT * camera.H), 1.8);
 
   const { unit } = camera;
   const place = (x, y, width, height) => ({ left: (x - AXIS) * unit, top: (y - DOOR_Y) * unit, width: width * unit, height: height * unit });
@@ -367,9 +367,9 @@ export default function HeroScene({ wedding, onReady }) {
               </motion.div>
             </div>
 
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center [@media(max-width:639px)_and_(min-height:600px)]:pt-[max(12px,1.5svh)] [@media(min-width:640px)_and_(min-height:501px)]:pt-[max(4px,0.5svh)]">
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center [@media(max-width:639px)_and_(min-height:501px)]:pt-[max(46px,calc(env(safe-area-inset-top)+40px))] [@media(max-width:639px)_and_(min-height:700px)]:pt-[max(54px,6svh)] [@media(min-width:640px)_and_(min-height:501px)]:pt-[max(16px,2svh)] short:pt-0">
               <motion.div
-                className="relative mx-auto aspect-[852/490] w-[min(100vw,calc(23.5svh*1.739))] [@media(min-width:640px)_and_(min-height:501px)]:w-[min(78vw,calc(25.2svh*1.739),560px)] short:w-[min(28vw,130px)]"
+                className="relative mx-auto aspect-[852/490] w-[min(100vw,calc(22.5svh*1.739))] [@media(max-width:639px)_and_(min-height:700px)]:w-[min(100vw,calc(23.5svh*1.739))] [@media(min-width:640px)_and_(min-height:501px)]:w-[min(78vw,calc(25.2svh*1.739),560px)] short:w-[min(28vw,130px)]"
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <img
@@ -413,7 +413,7 @@ export default function HeroScene({ wedding, onReady }) {
                 />
               </motion.div>
 
-              <div className="mt-[clamp(2px,0.7svh,10px)] w-full short:mt-0.5">
+              <div className="mt-[clamp(0px,0.5svh,8px)] w-full short:mt-0.5">
                 <HeroTitle wedding={wedding} style={{ opacity: titleOpacity, y: titleY, visibility: upperVisibility }} />
               </div>
             </div>

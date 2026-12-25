@@ -189,7 +189,7 @@ export default function CouplesSection({ wedding }) {
   const twins = `${groomFull(couples[0])} & ${groomFull(couples[1])} · ${t('twins')}`;
 
   return (
-    <section className="relative bg-ivory-deep px-4 pb-6 pt-2.5 sm:px-8 sm:pb-9 sm:pt-4" aria-label={t('meetTitle')}>
+    <section id="couples" className="relative scroll-mt-14 bg-ivory-deep px-4 pb-6 pt-2.5 sm:px-8 sm:pb-9 sm:pt-4" aria-label={t('meetTitle')}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[30rem] bg-[radial-gradient(ellipse_44%_50%_at_50%_34%,rgba(255,244,214,0.75),rgba(255,244,214,0))]" />
 
       <div className="relative mx-auto max-w-6xl">

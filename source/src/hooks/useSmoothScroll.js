@@ -43,7 +43,7 @@ export function scrollToSection(id, { immediate = false } = {}) {
   const y = sectionY(id);
   if (y == null) return;
   if (immediate) jumpToY(y);
-  else scrollToY(y, 0.9);
+  else scrollToY(y, 0.7);
 }
 
 /**
@@ -88,29 +88,27 @@ export function useSmoothScroll() {
     if (reducedMotion || coarsePointer || narrowScreen) return undefined;
 
     const lenis = new Lenis({
-      lerp: 0.16,
+      lerp: 0.22,
       smoothWheel: true,
-      wheelMultiplier: 1.25,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 1.15,
+      touchMultiplier: 1.25,
     });
     instance = lenis;
     registerScrollController(lenis);
     if (isScrollLocked()) lenis.stop();
 
-    // Lenis needs a call on every frame while it eases the page, but only then: a loop that ran for
-    // ever would have the browser prepare a frame 60 times a second for nothing. It wakes on the
-    // wheel (and on scrollToY / jumpToY) and rests once the page has stood still for a few frames.
+    // Lenis needs a call on every frame while it eases the page, then rests gracefully after
+    // ~0.5s of stillness without resetting its internal clock (prevents first-frame stutter on wake).
     let frame = 0;
     let still = 0;
     const raf = (time) => {
       lenis.raf(time);
       still = lenis.isScrolling ? 0 : still + 1;
-      frame = still > 8 ? 0 : requestAnimationFrame(raf);
+      frame = still > 30 ? 0 : requestAnimationFrame(raf);
     };
     const wake = () => {
       still = 0;
       if (frame) return;
-      lenis.time = 0; // the first frame back counts no time, so the easing carries on from where it is
       frame = requestAnimationFrame(raf);
     };
     wakeLenis = wake;
