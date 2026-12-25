@@ -1,17 +1,16 @@
 import { useCallback, useRef } from 'react';
-import DiyaFlame from '../../ui/DiyaFlame';
+import LivingDiyaFlame from '../../ui/LivingDiyaFlame';
 import { AXIS, FLAMES } from '../heroCamera';
 
 /*
- * Animated realistic flames & dynamic golden courtyard illumination for every painted brass diya
- * along both sides of the red carpet.
+ * Animated living flames & dynamic courtyard lighting for all 8 brass diyas lining the red carpet.
  *
- * Each entry in FLAMES is `[centre x, tip y, wick foot y]` in courtyard art units:
- * - Placed inside the exact transformed courtyard container via `place(left, top, width, height)`,
- *   so flames, bowl reflections, and floor light stay 100% locked during scroll, doorway zoom,
- *   parallax transitions, and viewport resizing.
- * - Behind the animated flame sits a soft amber courtyard-blend cushion that merges any static
- *   painted flame pixels seamlessly into warm wick light with zero duplicate outlines or ghosting.
+ * Each lamp in FLAMES is `[centre x, tip y, wick foot y]` in courtyard art units:
+ * - Coordinates map through `place(left, top, width, height)` inside the transformed courtyard
+ *   container so every flame, wick glow, bowl highlight, and marble reflection stays locked across
+ *   scrolling, doorway zoom, parallax, and viewport resizing.
+ * - LivingDiyaFlame renders 3 independently deforming SVG Bézier flame layers driven by
+ *   performance.now() elapsed time — flames burn continuously when the page is completely still.
  */
 const BASE_HEIGHT = 55.2;
 
@@ -22,86 +21,86 @@ function CarpetDiya({ x, top, foot, index, place, animate }) {
 
   const h = foot - top;
   const k = h / BASE_HEIGHT;
-  // Subtle perspective luminance: foreground lamps slightly warmer/brighter, distant lamps softer
-  const depthAlpha = Math.min(1, 0.78 + k * 0.22);
+  // Perspective attenuation: foreground lamps fuller/brighter, distant lamps naturally softer
+  const depthAlpha = Math.min(1, 0.82 + k * 0.18);
   const inward = x < AXIS ? 7 * k : -7 * k;
 
-  // Map DiyaFlame viewBox (-26 -60 52 68), where wick base sits at (0, 0) & resting flame reaches -44
-  const flameSpan = h * 1.16;
-  const unit = flameSpan / 44;
-  const svgW = 52 * unit;
-  const svgH = 68 * unit;
-  const svgLeft = x - 26 * unit;
-  const svgTop = foot - 60 * unit + 2 * k;
+  // Map LivingDiyaFlame viewBox (-30 -66 60 74), where wick anchors at (0, 0) & resting tip is at -48
+  const flameSpan = h * 1.28;
+  const unit = flameSpan / 48;
+  const svgW = 60 * unit;
+  const svgH = 74 * unit;
+  const svgLeft = x - 30 * unit;
+  const svgTop = foot - 66 * unit + 2 * k;
 
-  // Cushion directly over painted flame footprint to eliminate static duplicate edges when swaying
+  // Soft warm core cushion & ambient halo around the brass lamp
   const veilW = 34 * k;
-  const veilH = 68 * k;
-
-  // Warm ambient aura + concentrated bowl rim reflection + polished marble/carpet edge reflection
-  const haloSize = 98 * k;
-  const rimW = 38 * k;
-  const rimH = 15 * k;
-  const floorW = 112 * k;
-  const floorH = 38 * k;
+  const veilH = 66 * k;
+  const haloSize = 104 * k;
+  const rimW = 40 * k;
+  const rimH = 16 * k;
+  const floorW = 118 * k;
+  const floorH = 40 * k;
 
   const handleIntensity = useCallback(
     (lum) => {
       const f = (lum * depthAlpha).toFixed(3);
       if (haloRef.current) haloRef.current.style.opacity = f;
-      if (rimRef.current) rimRef.current.style.opacity = Math.min(1, lum * 0.86 * depthAlpha).toFixed(3);
-      if (floorRef.current) floorRef.current.style.opacity = Math.min(1, lum * 0.84 * depthAlpha).toFixed(3);
+      if (rimRef.current) rimRef.current.style.opacity = Math.min(1, lum * 0.9 * depthAlpha).toFixed(3);
+      if (floorRef.current) floorRef.current.style.opacity = Math.min(1, lum * 0.88 * depthAlpha).toFixed(3);
     },
     [depthAlpha],
   );
 
   return (
     <span aria-hidden="true">
-      {/* 1 · Soft golden marble floor & carpet-edge bounce reflection below the brass bowl */}
+      {/* 1 · Synchronised golden marble floor & carpet-edge bounce light */}
       <span
         ref={floorRef}
-        className="pointer-events-none absolute rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,196,88,0.34)_0%,rgba(242,148,42,0.14)_48%,transparent_74%)]"
+        className="pointer-events-none absolute rounded-full bg-[radial-gradient(closest-side,rgba(255,196,88,0.36)_0%,rgba(242,148,42,0.15)_52%,rgba(242,148,42,0)_100%)]"
         style={{
           ...place(x + inward - floorW / 2, foot + 18 * k - floorH / 2, floorW, floorH),
-          opacity: (0.82 * depthAlpha).toFixed(3),
+          opacity: (0.85 * depthAlpha).toFixed(3),
         }}
       />
 
-      {/* 2 · Soft amber halo surrounding wick & lamp upper courtyard */}
+      {/* 2 · Soft amber courtyard halo */}
       <span
         ref={haloRef}
-        className="pointer-events-none absolute rounded-full bg-[radial-gradient(circle,rgba(255,222,126,0.42)_0%,rgba(250,176,68,0.16)_44%,transparent_72%)]"
+        className="pointer-events-none absolute rounded-full bg-[radial-gradient(closest-side,rgba(255,222,126,0.44)_0%,rgba(250,176,68,0.18)_48%,rgba(250,176,68,0)_100%)]"
         style={{
-          ...place(x - haloSize / 2, foot - 24 * k - haloSize / 2, haloSize, haloSize),
+          ...place(x - haloSize / 2, foot - 25 * k - haloSize / 2, haloSize, haloSize),
           opacity: depthAlpha.toFixed(3),
         }}
       />
 
-      {/* 3 · Soft luminous core blend cushion preventing ghosting from baked flame stroke */}
+      {/* 3 · Soft luminous core cushion blending painted backdrop glow into flame */}
       <span
-        className="pointer-events-none absolute rounded-full bg-[radial-gradient(ellipse_at_50%_62%,rgba(255,212,110,0.42)_0%,rgba(255,176,64,0.18)_46%,transparent_74%)]"
-        style={place(x - veilW / 2, top - 4 * k, veilW, veilH)}
+        className="pointer-events-none absolute rounded-full bg-[radial-gradient(closest-side,rgba(255,212,110,0.36)_0%,rgba(255,176,64,0.16)_52%,rgba(255,176,64,0)_100%)]"
+        style={place(x - veilW / 2, top - 2 * k, veilW, veilH)}
       />
 
-      {/* 4 · Oil basin sheen & brass lip metallic catchlight */}
+      {/* 4 · Oil basin & brass rim reflection responding to flame flicker */}
       <span
         ref={rimRef}
-        className="pointer-events-none absolute rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,232,158,0.52)_0%,rgba(245,168,54,0.22)_52%,transparent_78%)]"
+        className="pointer-events-none absolute rounded-full bg-[radial-gradient(closest-side,rgba(255,232,158,0.56)_0%,rgba(245,168,54,0.24)_56%,rgba(245,168,54,0)_100%)]"
         style={{
           ...place(x - rimW / 2, foot + 2.5 * k - rimH / 2, rimW, rimH),
-          opacity: (0.84 * depthAlpha).toFixed(3),
+          opacity: (0.86 * depthAlpha).toFixed(3),
         }}
       />
 
-      {/* 5 · Organic layered SVG teardrop flame locked to the wick */}
-      <DiyaFlame
+      {/* 5 · Living 3-layer SVG flame anchored immovably to the wick */}
+      <LivingDiyaFlame
         className="absolute max-w-none"
         style={{
           ...place(svgLeft, svgTop, svgW, svgH),
-          opacity: Math.min(1, 0.88 + k * 0.12).toFixed(2),
+          opacity: Math.min(1, 0.9 + k * 0.1).toFixed(2),
         }}
         animate={animate}
-        seed={index * 1.37 + 0.8}
+        seed={index * 1.93 + 0.61}
+        scaleX={1.08}
+        scaleY={1.02}
         showHalo={false}
         onIntensity={animate ? handleIntensity : undefined}
       />

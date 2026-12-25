@@ -1,5 +1,5 @@
 import { useCallback, useId, useRef } from 'react';
-import DiyaFlame from '../ui/DiyaFlame';
+import LivingDiyaFlame from '../ui/LivingDiyaFlame';
 import { CAN_LIFT } from '../layout/BoardPiece';
 
 /**
@@ -656,9 +656,9 @@ export function BrassPedestalDiya({ className = '', animate = true, seed = 1 }) 
       </svg>
 
       {/* Organic teardrop flame anchored cleanly to oil cup wick at (75, 86) */}
-      <DiyaFlame
+      <LivingDiyaFlame
         className="absolute left-1/2 -translate-x-1/2"
-        style={{ top: '16.5%', width: '35%', height: '46%' }}
+        style={{ top: '15.8%', width: '38%', height: '46.5%' }}
         animate={animate}
         seed={seed * 1.45}
         scaleX={1.06}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import DiyaFlame from '../ui/DiyaFlame';
+import LivingDiyaFlame from '../ui/LivingDiyaFlame';
 import { useAmbient } from '../../hooks/useAmbient';
 import { useLanguage } from '../../i18n';
 
@@ -192,17 +192,17 @@ function BrassDiya({ lit, justLit, reduce, animateFlame, seed, coupleLabel }) {
               left: '50%',
               top: '53.5%',
               x: '-50%',
-              y: '-88.235%',
-              transformOrigin: '50% 88%',
+              y: '-89.189%',
+              transformOrigin: '50% 89%',
             }}
-            className="pointer-events-none absolute w-[48%] aspect-[52/68]"
+            className="pointer-events-none absolute w-[52%] aspect-[60/74]"
           >
-            <DiyaFlame
+            <LivingDiyaFlame
               className="h-full w-full"
               animate={animateFlame && !reduce}
               seed={seed}
-              scaleX={1.12}
-              scaleY={1.18}
+              scaleX={1.1}
+              scaleY={1.14}
               showHalo={false}
               onIntensity={animateFlame ? onIntensity : undefined}
             />
@@ -253,7 +253,7 @@ export default function DiyaBlessing({ couples }) {
         justLit={justLit}
         reduce={reduce}
         animateFlame={ambient}
-        seed={1.7}
+        seed={1.37}
         coupleLabel={`${couples[0].groom} & ${couples[0].bride}`}
       />
       <BrassDiya
@@ -261,7 +261,7 @@ export default function DiyaBlessing({ couples }) {
         justLit={justLit}
         reduce={reduce}
         animateFlame={ambient}
-        seed={4.1}
+        seed={5.83}
         coupleLabel={`${couples[1].groom} & ${couples[1].bride}`}
       />
     </div>
@@ -271,50 +271,49 @@ export default function DiyaBlessing({ couples }) {
   const panel =
     'mx-auto flex w-full max-w-[34rem] flex-col items-center rounded-[1.2rem] border border-gold/70 bg-[#1C0A18]/[0.93] px-3.5 py-2.5 text-center shadow-[inset_0_0_0_3px_rgba(28,10,24,1),inset_0_0_0_4px_rgba(212,175,55,0.3),0_18px_44px_rgba(8,2,8,0.6)] sm:rounded-[1.5rem] sm:px-8 sm:py-5 sm:shadow-[inset_0_0_0_4px_rgba(28,10,24,1),inset_0_0_0_5px_rgba(212,175,55,0.3),0_18px_44px_rgba(8,2,8,0.6)]';
 
-  if (!lit) {
-    // The whole panel can be tapped; the gold button shows where
-    return (
-      <div ref={panelRef} className="relative">
-        <h3 className="sr-only">{t('diyaTitle')}</h3>
-        <button
-          type="button"
-          data-diya-trigger=""
-          aria-label={`${t('diyaAction')}. ${t('diyaSubtitle')}`}
-          onClick={lightDiyas}
-          className={`group cursor-pointer transition hover:border-gold-light focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C0A18] ${panel}`}
-        >
-          <span aria-hidden="true" className="font-display text-[1.28rem] font-semibold leading-tight text-gold-pale sm:text-[2rem]">
-            {t('diyaTitle')}
-          </span>
-          <span className="mt-0.5 max-w-[26rem] text-balance font-sans text-[12.5px] leading-snug text-ivory sm:mt-1.5 sm:text-base sm:leading-relaxed">{t('diyaSubtitle')}</span>
-          <span className="mt-0.5 sm:mt-1">{diyasRow}</span>
-          <span className="diya-cta mt-2 inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-[#FFF1B8] bg-[linear-gradient(180deg,#FFE9A8_0%,#EBC25A_52%,#D09A33_100%)] px-4 py-1.5 font-sans text-[13.5px] font-bold text-[#4A0E1B] transition group-hover:brightness-110 group-active:scale-[0.97] sm:mt-3 sm:min-h-[52px] sm:gap-2.5 sm:px-8 sm:py-3 sm:text-lg">
-            <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 sm:h-6 sm:w-6" aria-hidden="true">
-              <path d="M12 2.5C15.5 7.8 18 11.5 18 15A6 6 0 0 1 6 15C6 11.5 8.5 7.8 12 2.5Z" fill="#C8460C" />
-              <path d="M12 7.5C14 10.8 15.2 12.8 15.2 15A3.2 3.2 0 0 1 8.8 15C8.8 12.8 10 10.8 12 7.5Z" fill="#FFBD38" />
-              <path d="M12 11C13 12.8 13.6 13.9 13.6 15.2A1.6 1.6 0 0 1 10.4 15.2C10.4 13.9 11 12.8 12 11Z" fill="#FFF8DC" />
-            </svg>
-            {t('diyaAction')}
-          </span>
-        </button>
-      </div>
-    );
-  }
-
   return (
-    <div ref={panelRef} className={`relative ${panel}`}>
-      <h3 className="font-display text-[1.28rem] font-semibold leading-tight text-gold-pale sm:text-[2rem]">{t('diyaLitHeading')}</h3>
-      <div className="mt-2 sm:mt-3">{diyasRow}</div>
-      <motion.p
-        role="status"
-        aria-live="polite"
-        initial={justLit && !reduce ? { opacity: 0, y: 5 } : { opacity: 1, y: 0 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduce ? 0.05 : 0.45, delay: justLit && !reduce ? 1.15 : 0, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-2 font-display text-[1.1rem] italic leading-snug text-ivory sm:mt-3 sm:text-[1.45rem]"
-      >
-        {t('diyaThanks')}
-      </motion.p>
+    <div ref={panelRef} className="relative">
+      {!lit ? (
+        <>
+          <h3 className="sr-only">{t('diyaTitle')}</h3>
+          <button
+            type="button"
+            data-diya-trigger=""
+            aria-label={`${t('diyaAction')}. ${t('diyaSubtitle')}`}
+            onClick={lightDiyas}
+            className={`group cursor-pointer transition hover:border-gold-light focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C0A18] ${panel}`}
+          >
+            <span aria-hidden="true" className="font-display text-[1.28rem] font-semibold leading-tight text-gold-pale sm:text-[2rem]">
+              {t('diyaTitle')}
+            </span>
+            <span className="mt-0.5 max-w-[26rem] text-balance font-sans text-[12.5px] leading-snug text-ivory sm:mt-1.5 sm:text-base sm:leading-relaxed">{t('diyaSubtitle')}</span>
+            <span className="mt-0.5 sm:mt-1">{diyasRow}</span>
+            <span className="diya-cta mt-2 inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-[#FFF1B8] bg-[linear-gradient(180deg,#FFE9A8_0%,#EBC25A_52%,#D09A33_100%)] px-4 py-1.5 font-sans text-[13.5px] font-bold text-[#4A0E1B] transition group-hover:brightness-110 group-active:scale-[0.97] sm:mt-3 sm:min-h-[52px] sm:gap-2.5 sm:px-8 sm:py-3 sm:text-lg">
+              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 sm:h-6 sm:w-6" aria-hidden="true">
+                <path d="M12 2.5C15.5 7.8 18 11.5 18 15A6 6 0 0 1 6 15C6 11.5 8.5 7.8 12 2.5Z" fill="#C8460C" />
+                <path d="M12 7.5C14 10.8 15.2 12.8 15.2 15A3.2 3.2 0 0 1 8.8 15C8.8 12.8 10 10.8 12 7.5Z" fill="#FFBD38" />
+                <path d="M12 11C13 12.8 13.6 13.9 13.6 15.2A1.6 1.6 0 0 1 10.4 15.2C10.4 13.9 11 12.8 12 11Z" fill="#FFF8DC" />
+              </svg>
+              {t('diyaAction')}
+            </span>
+          </button>
+        </>
+      ) : (
+        <div className={panel}>
+          <h3 className="font-display text-[1.28rem] font-semibold leading-tight text-gold-pale sm:text-[2rem]">{t('diyaLitHeading')}</h3>
+          <div className="mt-2 sm:mt-3">{diyasRow}</div>
+          <motion.p
+            role="status"
+            aria-live="polite"
+            initial={justLit && !reduce ? { opacity: 0, y: 5 } : { opacity: 1, y: 0 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduce ? 0.05 : 0.45, delay: justLit && !reduce ? 1.15 : 0, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-2 font-display text-[1.1rem] italic leading-snug text-ivory sm:mt-3 sm:text-[1.45rem]"
+          >
+            {t('diyaThanks')}
+          </motion.p>
+        </div>
+      )}
     </div>
   );
 }
