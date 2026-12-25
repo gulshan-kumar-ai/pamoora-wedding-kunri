@@ -58,22 +58,10 @@
     }
   }
 
-  var forceIntro = !!(params && params.has('intro'));
-  var seen = false;
-  try {
-    seen = localStorage.getItem('pamoora-opened:' + guest) === '1';
-  } catch (e) {}
+  if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+  window.scrollTo(0, 0);
 
-  if (seen && !forceIntro) {
-    root.setAttribute('data-boot-skip', '');
-    if (window.__FULL_CSS) {
-      var fl = document.createElement('link');
-      fl.rel = 'stylesheet';
-      fl.href = window.__FULL_CSS;
-      fl.setAttribute('data-full-css', '');
-      document.head.appendChild(fl);
-    }
-  } else if (guest) {
+  if (guest) {
     root.setAttribute('data-boot-guest', '');
   }
 

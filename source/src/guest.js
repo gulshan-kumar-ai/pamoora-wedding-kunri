@@ -18,22 +18,18 @@ export const SECTION_IDS = ['invitation', 'events', 'venues', 'rsvp'];
 
 const GUEST_KEY = 'pamoora-guest';
 const OPENED_KEY = 'pamoora-opened';
-const SESSION_KEY = 'pamoora-session';
 
 const store = {
-  resolve(kind) {
-    return kind === 'session' ? window.sessionStorage : window.localStorage;
-  },
-  get(key, kind = 'local') {
+  get(key) {
     try {
-      return this.resolve(kind).getItem(key);
+      return window.localStorage.getItem(key);
     } catch {
       return null;
     }
   },
-  set(key, value, kind = 'local') {
+  set(key, value) {
     try {
-      this.resolve(kind).setItem(key, value);
+      window.localStorage.setItem(key, value);
     } catch {
       /* private mode or storage disabled: the invite still works, it just won't remember */
     }
@@ -84,26 +80,19 @@ export function getBoot(maxGuests) {
   if (boot) return boot;
   const params = new URLSearchParams(window.location.search);
   const guest = readGuest(maxGuests);
-  const seen = store.get(openedKey(guest)) === '1';
-  const firstLoadThisSession = !store.get(SESSION_KEY, 'session');
-  store.set(SESSION_KEY, '1', 'session');
-
   const hashId = window.location.hash.slice(1);
-  // First-time visitors (or ?intro) see the opening envelope; returning visitors enter directly
-  // with a warm Welcome Back note and a Replay Invitation option.
-  const forceIntro = params.has('intro');
-  const showGate = forceIntro || !seen;
+  // Show the opening envelope on every reload and every link open so guests always begin at the first screen.
+  const showGate = true;
 
   // Every opening of the link, and every reload, starts at the top of the card: the browser does not
   // put the guest back where they were.
   if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+  window.scrollTo(0, 0);
 
   boot = {
     guest,
     showGate,
-    // A returning guest opening the link again: a "Welcome back" (by name), still at the top; only
-    // when the doors are off, as they greet the guest themselves
-    returning: !showGate && firstLoadThisSession,
+    returning: false,
     hash: SECTION_IDS.includes(hashId) ? hashId : null,
   };
 
