@@ -1,5 +1,6 @@
-import { useId } from 'react';
+import { useCallback, useId, useRef } from 'react';
 import { BoardPiece } from '../../layout/BoardPiece';
+import { DiyaFlameDefs, DiyaFlameGroup } from '../../ui/DiyaFlame';
 
 /**
  * Gradient ids for one SVG's diyas. Diyas are drawn in several SVGs on the page, so each SVG
@@ -7,7 +8,11 @@ import { BoardPiece } from '../../layout/BoardPiece';
  */
 export function useDiyaIds() {
   const uid = useId().replace(/:/g, '');
-  return { glow: `diya-glow-${uid}`, brass: `diya-brass-${uid}`, flame: `diya-flame-${uid}` };
+  return {
+    glow: `diya-glow-${uid}`,
+    brass: `diya-brass-${uid}`,
+    flamePrefix: `diya-fl-${uid}`,
+  };
 }
 
 /** Gradients used by <DiyaGlyph>. Include once inside the <defs> of any SVG that draws diyas. */
@@ -15,21 +20,16 @@ export function DiyaDefs({ ids }) {
   return (
     <>
       <radialGradient id={ids.glow} cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stopColor="#FFE9A8" stopOpacity="0.95" />
-        <stop offset="0.35" stopColor="#FFC46B" stopOpacity="0.45" />
+        <stop offset="0" stopColor="#FFE9A8" stopOpacity="0.9" />
+        <stop offset="0.38" stopColor="#FFC05C" stopOpacity="0.4" />
         <stop offset="1" stopColor="#FFB04A" stopOpacity="0" />
       </radialGradient>
       <linearGradient id={ids.brass} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#F1D27A" />
+        <stop offset="0" stopColor="#F5DA88" />
         <stop offset="0.45" stopColor="#D4AF37" />
-        <stop offset="1" stopColor="#8C6A1C" />
+        <stop offset="1" stopColor="#856216" />
       </linearGradient>
-      <linearGradient id={ids.flame} x1="0" y1="1" x2="0" y2="0">
-        <stop offset="0" stopColor="#E67E22" />
-        <stop offset="0.35" stopColor="#FFB347" />
-        <stop offset="0.75" stopColor="#FFE08A" />
-        <stop offset="1" stopColor="#FFF6D6" />
-      </linearGradient>
+      <DiyaFlameDefs prefix={ids.flamePrefix} />
     </>
   );
 }
@@ -38,49 +38,50 @@ export function DiyaDefs({ ids }) {
  * Brass diya drawn around its base point (0, 0), ~70 units wide.
  * Place with x/y and scale; `seed` desynchronises the flicker between lamps.
  */
-const timing = (seed) => ({ dur: 1.1 + ((seed * 37) % 10) / 14, delay: ((seed * 53) % 10) / 10 });
+const timing = (seed) => ({ dur: 1.4 + ((seed * 37) % 10) / 14, delay: ((seed * 53) % 10) / 10 });
 
-/* The diya's three parts, drawn about its base point: its pool of glow, the brass lamp, and the flame
-   (with its white heart) */
 const Glow = ({ ids, ...props }) => <circle cx="27" cy="-34" r="54" fill={`url(#${ids.glow})`} {...props} />;
 const Lamp = ({ ids }) => (
   <>
-    <ellipse cx="0" cy="9" rx="13" ry="3.5" fill="#8C6A1C" />
+    <ellipse cx="0" cy="9" rx="13" ry="3.5" fill="#7C5C14" />
     <path d="M-30 -14 Q-26 6 0 8 Q24 6 36 -19 Q16 -12 0 -12 Q-16 -12 -30 -14 Z" fill={`url(#${ids.brass})`} />
-    <ellipse cx="2" cy="-12.8" rx="24" ry="2.4" fill="#6E4310" opacity="0.85" />
+    <ellipse cx="2" cy="-12.8" rx="24" ry="2.4" fill="#6E4310" opacity="0.88" />
+    <ellipse cx="14" cy="-13.4" rx="14" ry="1.8" fill="#E69828" opacity="0.65" />
     <path d="M-30 -14 Q-16 -12 0 -12 Q16 -12 36 -19" fill="none" stroke="#FBEFC2" strokeWidth="1.4" />
   </>
 );
-const Flame = ({ ids, ...props }) => <path d="M0 0 C-7 -6 -6 -18 0 -32 C6 -18 7 -6 0 0 Z" fill={`url(#${ids.flame})`} {...props} />;
-const FlameHeart = () => <path d="M0 -2 C-3 -5 -2.5 -10 0 -15 C2.5 -10 3 -5 0 -2 Z" fill="#FFFDF2" />;
 
 /**
  * Brass diya drawn around its base point (0, 0), ~70 units wide.
  * Place with x/y and scale; `seed` desynchronises the flicker between lamps.
  */
 export function DiyaGlyph({ ids, x = 0, y = 0, scale = 1, animate = true, seed = 0 }) {
-  const { dur, delay } = timing(seed);
+  const glowRef = useRef(null);
+  const onIntensity = useCallback((lum) => {
+    if (glowRef.current) glowRef.current.style.opacity = Math.min(1, 0.85 * lum).toFixed(3);
+  }, []);
+
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <Glow
-        ids={ids}
-        className={animate ? 'amb amb-glow' : undefined}
-        style={animate ? { '--dur': `${dur * 2.2}s`, '--delay': `${delay}s` } : undefined}
-      />
+      <Glow ref={glowRef} ids={ids} opacity="0.85" />
       <Lamp ids={ids} />
-      <g transform="translate(29 -17)">
-        <Flame ids={ids} className={animate ? 'amb amb-flame' : undefined} style={animate ? { '--dur': `${dur}s`, '--delay': `${delay}s` } : undefined} />
-        <FlameHeart />
-      </g>
+      <DiyaFlameGroup
+        prefix={ids.flamePrefix}
+        x={29}
+        y={-17}
+        scaleX={0.72}
+        scaleY={0.78}
+        animate={animate}
+        seed={seed + 1.2}
+        showHalo={false}
+        onIntensity={animate ? onIntensity : undefined}
+      />
     </g>
   );
 }
 
 /**
- * A diya of a 1440 × 900 artboard drawn over it instead (for ArtBoard's `over`, where BoardPiece can
- * place it): its glow and its flame are pictures of their own, which the browser fades and flickers
- * on the GPU without redrawing the scene, with the lamp between them. Same place, size and timing as
- * DiyaGlyph; `ids` from the board's <DiyaDefs>.
+ * Vector fallback courtyard diya pieces using BoardPiece + layered teardrop flame.
  */
 export function DiyaPieces({ ids, x, y, scale, seed = 0 }) {
   const { dur, delay } = timing(seed);
@@ -98,15 +99,9 @@ export function DiyaPieces({ ids, x, y, scale, seed = 0 }) {
           <Lamp ids={ids} />
         </g>
       </BoardPiece>
-      <BoardPiece
-        box={at(29 - 9, -17 - 34, 18, 36)}
-        origin={[x + 29 * scale, y - 17 * scale]}
-        className="amb amb-flame"
-        style={{ '--dur': `${dur}s`, '--delay': `${delay}s` }}
-      >
-        <g transform={`${place} translate(29 -17)`}>
-          <Flame ids={ids} />
-          <FlameHeart />
+      <BoardPiece box={at(29 - 20, -17 - 48, 40, 54)}>
+        <g transform={place}>
+          <DiyaFlameGroup prefix={ids.flamePrefix} x={29} y={-17} scaleX={0.72} scaleY={0.78} animate={false} seed={seed + 1.2} showHalo={false} />
         </g>
       </BoardPiece>
     </>

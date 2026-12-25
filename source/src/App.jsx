@@ -55,7 +55,6 @@ function getHeroPreloadList() {
     { fallback: pickSrc(FOOT, small) },
     { fallback: 'art/hero/kalash-left.webp' },
     { fallback: 'art/hero/kalash-right.webp' },
-    { fallback: 'art/hero/flame.webp' },
     { fallback: 'art/hero/bell.webp' },
     { fallback: pickSrc(FRONT, small) },
     { fallback: pickSrc(DOORWAY, small) },

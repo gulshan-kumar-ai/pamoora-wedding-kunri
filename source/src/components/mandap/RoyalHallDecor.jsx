@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { useCallback, useId, useRef } from 'react';
+import DiyaFlame from '../ui/DiyaFlame';
 import { CAN_LIFT } from '../layout/BoardPiece';
 
 /**
@@ -596,81 +597,75 @@ export function BrassPedestalDiya({ className = '', animate = true, seed = 1 }) 
   const uid = useId().replace(/:/g, '');
   const brass = `p-diya-br-${uid}`;
   const glow = `p-diya-gl-${uid}`;
-  const flame = `p-diya-fl-${uid}`;
-  const dur = 1.15 + seed * 0.12;
+  const glowRef = useRef(null);
+  const floorRef = useRef(null);
+  const cupRef = useRef(null);
 
-  /* The aura and the flame are pictures of their own, under and over the lamp, so that they breathe
-     and flicker on the GPU without the lamp being redrawn every frame. The flame's picture is the box
-     round it (x 65–85, y 44–86), flickering from the middle of its base. */
+  const onIntensity = useCallback((lum) => {
+    if (glowRef.current) glowRef.current.style.opacity = Math.min(1, 0.88 * lum).toFixed(3);
+    if (floorRef.current) floorRef.current.setAttribute('fillOpacity', Math.min(0.4, 0.24 * lum).toFixed(3));
+    if (cupRef.current) cupRef.current.setAttribute('opacity', Math.min(1, 0.88 * lum).toFixed(3));
+  }, []);
+
   return (
     <div className={`relative ${className}`} aria-hidden="true">
-      <svg
-        viewBox="0 0 150 150"
-        className={`absolute inset-0 h-full w-full ${animate ? 'amb amb-glow' : ''}`}
-        style={animate ? { '--dur': `${dur * 2}s` } : undefined}
-      >
+      <svg ref={glowRef} viewBox="0 0 150 150" className="absolute inset-0 h-full w-full" style={{ opacity: 0.88 }}>
         <defs>
           <radialGradient id={glow} cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0%" stopColor="#FFF7C8" stopOpacity="0.95" />
-            <stop offset="32%" stopColor="#FFBC47" stopOpacity="0.52" />
-            <stop offset="72%" stopColor="#DE6112" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="#FFF7C8" stopOpacity="0.92" />
+            <stop offset="34%" stopColor="#FFBC47" stopOpacity="0.46" />
+            <stop offset="72%" stopColor="#DE6112" stopOpacity="0.14" />
             <stop offset="100%" stopColor="#DE6112" stopOpacity="0" />
           </radialGradient>
         </defs>
-        {/* Warm aura */}
-        <circle cx="75" cy="62" r="52" fill={`url(#${glow})`} />
+        <circle cx="75" cy="60" r="54" fill={`url(#${glow})`} />
       </svg>
-    <svg viewBox="0 0 150 150" className="relative block h-auto w-full">
-      <defs>
-        <linearGradient id={brass} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#7C520D" />
-          <stop offset="35%" stopColor="#F5DC87" />
-          <stop offset="68%" stopColor="#C99628" />
-          <stop offset="100%" stopColor="#613D07" />
-        </linearGradient>
-        <linearGradient id={flame} x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stopColor="#E6600E" />
-          <stop offset="45%" stopColor="#FFB838" />
-          <stop offset="85%" stopColor="#FFF3B8" />
-          <stop offset="100%" stopColor="#FFFFFF" />
-        </linearGradient>
-      </defs>
 
-      {/* Reflective floor gold pool */}
-      <ellipse cx="75" cy="136" rx="46" ry="8" fill="#E89D32" fillOpacity="0.22" />
-      <ellipse cx="75" cy="134" rx="28" ry="4.5" fill="#7B4C0B" fillOpacity="0.65" />
+      <svg viewBox="0 0 150 150" className="relative block h-auto w-full">
+        <defs>
+          <linearGradient id={brass} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#7C520D" />
+            <stop offset="35%" stopColor="#F5DC87" />
+            <stop offset="68%" stopColor="#C99628" />
+            <stop offset="100%" stopColor="#613D07" />
+          </linearGradient>
+        </defs>
 
-      {/* Turned brass pedestal base & stem */}
-      <path d="M48 134 C56 124, 94 124, 102 134 Z" fill={`url(#${brass})`} />
-      <rect x="68" y="114" width="14" height="14" rx="3" fill={`url(#${brass})`} />
-      <ellipse cx="75" cy="121" rx="11" ry="3.2" fill="#FFF1B0" opacity="0.55" />
+        {/* Reflective floor gold pool */}
+        <ellipse ref={floorRef} cx="75" cy="136" rx="46" ry="8" fill="#E89D32" fillOpacity="0.24" />
+        <ellipse cx="75" cy="134" rx="28" ry="4.5" fill="#7B4C0B" fillOpacity="0.65" />
 
-      {/* Wide saucer cradled with crimson rose petals */}
-      <path d="M28 96 C32 115, 118 115, 122 96 Z" fill={`url(#${brass})`} />
-      <ellipse cx="75" cy="96" rx="47" ry="6.5" fill="#6F440B" stroke="#F7DE8A" strokeWidth="1.2" />
-      {[
-        [44, 96, 6], [56, 98, 5.5], [96, 97, 6], [107, 95, 5],
-      ].map(([cx, cy, r], i) => (
-        <ellipse key={i} cx={cx} cy={cy} rx={r} ry={r * 0.52} fill={i % 2 ? '#B5172A' : '#E66875'} />
-      ))}
+        {/* Turned brass pedestal base & stem */}
+        <path d="M48 134 C56 124, 94 124, 102 134 Z" fill={`url(#${brass})`} />
+        <rect x="68" y="114" width="14" height="14" rx="3" fill={`url(#${brass})`} />
+        <ellipse cx="75" cy="121" rx="11" ry="3.2" fill="#FFF1B0" opacity="0.55" />
 
-      {/* Inner small oil cup */}
-      <path d="M60 88 C62 97, 88 97, 90 88 Z" fill={`url(#${brass})`} />
-      <ellipse cx="75" cy="88" rx="15" ry="3.2" fill="#633A08" stroke="#FCE59B" strokeWidth="0.9" />
+        {/* Wide saucer cradled with crimson rose petals */}
+        <path d="M28 96 C32 115, 118 115, 122 96 Z" fill={`url(#${brass})`} />
+        <ellipse cx="75" cy="96" rx="47" ry="6.5" fill="#6F440B" stroke="#F7DE8A" strokeWidth="1.2" />
+        {[
+          [44, 96, 6], [56, 98, 5.5], [96, 97, 6], [107, 95, 5],
+        ].map(([cx, cy, r], i) => (
+          <ellipse key={i} cx={cx} cy={cy} rx={r} ry={r * 0.52} fill={i % 2 ? '#B5172A' : '#E66875'} />
+        ))}
 
-    </svg>
-      {/* Flame, flickering from its base */}
-      <svg
-        viewBox="65 44 20 42"
-        className={`absolute overflow-visible ${animate ? 'amb amb-flame' : ''}`}
-        style={{ left: '43.333%', top: '29.333%', width: '13.333%', height: '28%', ...(animate && { '--dur': `${dur}s` }) }}
-      >
-        <path d="M0 0 C-10 -9, -8 -24, 0 -42 C8 -24, 10 -9, 0 0 Z" transform="translate(75 86)" fill={`url(#${flame})`} />
+        {/* Inner small oil cup with warm ghee reflection */}
+        <path d="M60 88 C62 97, 88 97, 90 88 Z" fill={`url(#${brass})`} />
+        <ellipse cx="75" cy="88" rx="15" ry="3.2" fill="#633A08" stroke="#FCE59B" strokeWidth="0.9" />
+        <ellipse ref={cupRef} cx="75" cy="88" rx="10.5" ry="2.1" fill="#F2AA38" opacity="0.86" />
       </svg>
-      {/* Its white heart, still */}
-      <svg viewBox="0 0 150 150" className="absolute inset-0 h-full w-full">
-        <path d="M0 -3 C-4 -8, -3 -15, 0 -22 C3 -15, 4 -8, 0 -3 Z" transform="translate(75 86)" fill="#FFFDF6" />
-      </svg>
+
+      {/* Organic teardrop flame anchored cleanly to oil cup wick at (75, 86) */}
+      <DiyaFlame
+        className="absolute left-1/2 -translate-x-1/2"
+        style={{ top: '16.5%', width: '35%', height: '46%' }}
+        animate={animate}
+        seed={seed * 1.45}
+        scaleX={1.06}
+        scaleY={1.08}
+        showHalo={false}
+        onIntensity={animate ? onIntensity : undefined}
+      />
     </div>
   );
 }
