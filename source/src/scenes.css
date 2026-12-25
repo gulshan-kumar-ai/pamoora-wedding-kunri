@@ -1692,7 +1692,7 @@ html[dir='rtl'] .album-label {
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
     grid-template-rows: auto 1fr;
     grid-template-areas: 'top map' 'bottom map';
-    min-height: 540px;
+    min-height: 360px;
   }
 }
 

@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../i18n';
 import SectionHeading from '../ui/SectionHeading';
-import { formatEventShortDay, formatTime } from '../events/calendar';
 
 const embedUrl = (q) => `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed`;
 const directionsUrl = (q) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
 const directionsFor = (venue) => venue.mapUrl || (venue.mapQuery ? directionsUrl(venue.mapQuery) : null);
-const dayOf = (event) => event.start ?? event.date;
 
 const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' };
 
@@ -73,8 +71,8 @@ const VENUE_ORDER = ['hall', 'residence'];
  * where most of the celebrations are, comes first.
  */
 export default function VenuesSection({ wedding }) {
-  const { venues, events, timeZone } = wedding;
-  const { t, language } = useLanguage();
+  const { venues } = wedding;
+  const { t } = useLanguage();
   const [kunriVenueId, setKunriVenueId] = useState(VENUE_ORDER[0]);
   const [mapLoadedFor, setMapLoadedFor] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -100,10 +98,6 @@ export default function VenuesSection({ wedding }) {
   const venue = useMemo(
     () => kunriVenues.find((v) => v.id === kunriVenueId) || kunriVenues[0] || venues[0],
     [kunriVenueId, kunriVenues, venues],
-  );
-  const relevantEvents = useMemo(
-    () => events.filter((e) => e.venueId === venue.id),
-    [events, venue.id],
   );
 
   const confirmedName = venue.name;
@@ -246,53 +240,20 @@ export default function VenuesSection({ wedding }) {
             )}
           </div>
 
-          {/* Relevant events & landmarks */}
-          <div className="venue-bottom p-3.5 pt-3 sm:p-7 sm:pt-4">
-            {relevantEvents.length > 0 && (
-              <>
-                <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-saffron-dark rtl:tracking-normal sm:text-xs sm:tracking-[0.22em]">
-                  {t('hosting')}
-                </p>
-                <ul className="mt-1 divide-y divide-gold/30 sm:mt-1.5">
-                  {relevantEvents.map((e) => (
-                    <li key={e.id}>
-                      <a
-                        href={`#event-${e.id}`}
-                        onClick={(ev) => {
-                          const target = document.getElementById(`event-${e.id}`);
-                          if (!target) return;
-                          ev.preventDefault();
-                          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        }}
-                        className="flex min-h-[40px] items-center gap-2 px-1 py-1 text-start transition hover:bg-gold-pale/40 sm:min-h-[44px] sm:gap-2.5"
-                      >
-                        <span className="min-w-0 flex-1 truncate font-display text-[0.98rem] font-semibold text-charcoal sm:text-[1.05rem]">{e.short || e.title}</span>
-                        <span className="shrink-0 whitespace-nowrap font-sans text-[11.5px] tabular-nums text-charcoal-soft sm:text-[12.5px]">
-                          {formatEventShortDay(dayOf(e), timeZone, language)}
-                          {e.start ? ` · ${formatTime(e.start, timeZone, language)}` : ''}
-                        </span>
-                        <span aria-hidden="true" className="shrink-0 text-crimson rtl:-scale-x-100">→</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-
-            {venue.landmarks?.length > 0 && (
-              <div className="mt-2.5 sm:mt-3">
-                <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-saffron-dark rtl:tracking-normal sm:text-xs sm:tracking-[0.22em]">{t('findingWay')}</p>
-                <ul className="mt-1 flex flex-col gap-1 sm:mt-1.5">
-                  {venue.landmarks.map((l) => (
-                    <li key={l} className="flex items-start gap-2 font-sans text-[13px] leading-snug text-charcoal sm:text-[14px] sm:leading-relaxed">
-                      <span aria-hidden="true" className="mt-[0.5em] h-1.5 w-1.5 shrink-0 rotate-45 bg-gold" />
-                      {l}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
+          {/* Landmarks & finding your way */}
+          {venue.landmarks?.length > 0 && (
+            <div className="venue-bottom p-3.5 pt-3 sm:p-7 sm:pt-4">
+              <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-saffron-dark rtl:tracking-normal sm:text-xs sm:tracking-[0.22em]">{t('findingWay')}</p>
+              <ul className="mt-1 flex flex-col gap-1 sm:mt-1.5">
+                {venue.landmarks.map((l) => (
+                  <li key={l} className="flex items-start gap-2 font-sans text-[13px] leading-snug text-charcoal sm:text-[14px] sm:leading-relaxed">
+                    <span aria-hidden="true" className="mt-[0.5em] h-1.5 w-1.5 shrink-0 rotate-45 bg-gold" />
+                    {l}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
     </section>
