@@ -178,7 +178,6 @@ export default function InvitationExperience({
         eyebrow={t('meetEyebrow')}
         title={t('meetTitle')}
         story={w.twinStory}
-        storyBy={`${t('twins')} · ${w.couples[0].groom} & ${w.couples[0].bride} · ${w.couples[1].groom} & ${w.couples[1].bride}`}
       />,
       <CouplesSection key="couples" wedding={w} />,
       <VillageScene key="village" wedding={w} />,

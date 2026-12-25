@@ -374,7 +374,7 @@ export function RoyalElephants({ className = '' }) {
   );
 
   return (
-    <div className={`flex items-center justify-center gap-4 sm:gap-7 ${className}`} aria-hidden="true">
+    <div className={`flex items-center justify-center gap-3 sm:gap-6 ${className}`} aria-hidden="true">
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <defs>
           <linearGradient id={cream} x1="0" y1="0" x2="0" y2="1">

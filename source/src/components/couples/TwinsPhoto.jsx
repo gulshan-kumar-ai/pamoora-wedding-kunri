@@ -14,12 +14,12 @@ export default function TwinsPhoto({ alt, label }) {
   const [lit, setLit] = useState(false);
   return (
     <motion.figure
-      className="relative mx-auto mb-7 w-[min(100%,24rem)] sm:mb-9 sm:w-[29rem]"
-      initial={{ y: 36, rotateX: 12, scale: 0.96 }}
+      className="relative mx-auto mb-4 w-[min(81vw,340px)] sm:mb-6 sm:w-[26rem] lg:w-[27.5rem]"
+      initial={{ y: 24, rotateX: 8, scale: 0.97 }}
       whileInView={{ y: 0, rotateX: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.3 }}
+      viewport={{ once: true, amount: 0.25 }}
       onViewportEnter={() => setLit(true)}
-      transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
       style={{ transformPerspective: 1200, transformOrigin: '50% 100%' }}
     >
       <Tilt3D maxTilt={4} hoverOnly>
@@ -30,7 +30,7 @@ export default function TwinsPhoto({ alt, label }) {
             <picture className="block">
               <source
                 srcSet="photos/twins-grooms-640.webp 640w, photos/twins-grooms-960.webp 960w, photos/twins-grooms.webp 1254w"
-                sizes="(min-width: 640px) 464px, min(100vw, 384px)"
+                sizes="(min-width: 1024px) 440px, (min-width: 640px) 416px, min(81vw, 340px)"
                 type="image/webp"
               />
               <img
@@ -45,12 +45,12 @@ export default function TwinsPhoto({ alt, label }) {
             </picture>
           </div>
         </div>
-        <div className="pointer-events-none absolute -inset-2.5 sm:-inset-3.5" aria-hidden="true">
-          <FiligreeCorners className="h-11 w-11 sm:h-14 sm:w-14" />
+        <div className="pointer-events-none absolute -inset-1.5 sm:-inset-3" aria-hidden="true">
+          <FiligreeCorners className="h-8 w-8 sm:h-12 sm:w-12" />
         </div>
       </Tilt3D>
       {label && (
-        <figcaption className="royal-panel absolute bottom-0 left-1/2 z-10 -translate-x-1/2 translate-y-1/2 whitespace-nowrap px-5 py-1.5 album-label font-caps text-[12px] font-semibold uppercase tracking-[0.28em] text-royal-burgundy sm:px-7 sm:py-2">
+        <figcaption className="album-label absolute bottom-0 left-1/2 z-10 -translate-x-1/2 translate-y-1/2 whitespace-nowrap rounded-sm border border-[#B89552] bg-[#FBF6EA] px-3.5 py-[3px] font-caps text-[clamp(11px,3vw,12.5px)] font-semibold uppercase tracking-[0.2em] text-[#6B3A18] shadow-[0_2px_6px_rgba(60,20,10,0.14)] rtl:font-display rtl:text-[13.5px] rtl:tracking-normal sm:px-5 sm:py-1 sm:text-[12.5px] sm:tracking-[0.24em]">
           {label}
         </figcaption>
       )}

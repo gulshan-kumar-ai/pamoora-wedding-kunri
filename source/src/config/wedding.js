@@ -81,7 +81,7 @@ export const wedding = {
   /* ── Meet the couples ────────────────────────────────────── */
 
   twinStory:
-    'Born together and raised together in Kunri, they have shared everything: a cradle, a classroom and countless dreams. One became a doctor, the other an engineer. Now, in the same auspicious month, each begins a new life beside the person who completes him.',
+    'Born and raised together in Kunri, the twins shared a childhood and countless dreams. One became a doctor, the other an engineer. Now, both begin a beautiful new chapter.',
 
   /* ── Our native village (its own page, after the couples) ── */
 

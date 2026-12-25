@@ -28,57 +28,15 @@ import {
 } from './RoyalHallDecor';
 
 /**
- * Splits "THE TWINS · GROUVE & GULSHAN" (or localized equivalent) so Latin groom names
- * retain LTR integrity inside Urdu / Sindhi RTL layouts.
- */
-function TwinsSignature({ text }) {
-  if (!text) return null;
-  const parts = text.split(' · ');
-  if (parts.length < 2) {
-    return (
-      <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#7D521B] sm:text-[11.5px] sm:tracking-[0.2em]">
-        {text}
-      </span>
-    );
-  }
-  const [label, ...rest] = parts;
-  const names = rest.join(' · ');
-  return (
-    <span className="inline-flex flex-col items-center justify-center gap-x-2 gap-y-0 font-sans text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#7D521B] rtl:tracking-normal sm:flex-row sm:text-[11.5px] sm:tracking-[0.2em]">
-      <span>{label}</span>
-      <span aria-hidden="true" className="hidden text-[#B88628] sm:inline">·</span>
-      <bdi dir="ltr" className="tracking-[0.14em] sm:tracking-[0.18em]">{names}</bdi>
-    </span>
-  );
-}
-
-/**
- * Fine royal bottom filigree swirl sitting below the twin brothers' names.
- */
-function SignatureFlourish() {
-  return (
-    <svg viewBox="0 0 120 20" className="mt-1 h-3 w-20 text-[#B88628] opacity-75 sm:mt-1.5" aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeLinecap="round">
-        <path d="M12 10 Q34 10 46 6 Q53 3 60 10 Q67 17 74 14 Q86 10 108 10" strokeWidth="1.2" />
-        <path d="M44 10 Q52 16 60 10 Q68 4 76 10" strokeWidth="1" strokeOpacity="0.65" />
-        <circle cx="60" cy="10" r="2.2" fill="currentColor" stroke="none" />
-        <circle cx="38" cy="10" r="1.4" fill="currentColor" stroke="none" />
-        <circle cx="82" cy="10" r="1.4" fill="currentColor" stroke="none" />
-      </g>
-    </svg>
-  );
-}
-
-/**
  * Scene 3 — Royal Burgundy Wedding Hall ("Meet the Couples").
  *
  * Replaces the green floral passage with a richly layered burgundy velvet & antique-gold arch hall:
- *  - Desktop: Continuous reversible scroll-driven 3D choreography across ~156svh (enter + brisk settle),
- *    transitioning seamlessly out of the receding green garden courtyard into full royal glow.
- *  - Mobile: Compact recomposed non-pinned panel that breathes cleanly around wrapped text with zero
- *    horizontal overflow, lighter ambient motion, and crisp multilingual / RTL typography.
+ *  - Desktop: Continuous reversible scroll-driven 3D choreography,
+ *    transitioning seamlessly out of the receding garden courtyard into full royal glow.
+ *  - Mobile: Compact recomposed non-pinned panel that flows cleanly into the GP crest and Twins portrait
+ *    with crisp multilingual / RTL typography and zero repeated couple names.
  */
-export default function MandapPassage({ eyebrow, title, story, storyBy }) {
+export default function MandapPassage({ eyebrow, title, story }) {
   const ref = useRef(null);
   const animate = useAmbient(ref);
   const reduce = useReducedMotion();
@@ -150,8 +108,6 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
   const step2Scale = 1;
   const step3Opacity = 1;
   const step3Y = 0;
-  const step4Opacity = 1;
-  const step4Y = 0;
 
   // Seam veil dissolves top boundary smoothly during Phase 2 arrival
   const topSeamOpacity = useTransform(p, [0.15, 0.7], reduce ? [0.35, 0.35] : [1, 0.35]);
@@ -164,7 +120,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
       aria-label={title}
     >
       <div
-        className="relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#200105] px-3 pb-5 pt-4 sm:px-6 sm:pb-8 sm:pt-6"
+        className="relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#200105] px-3 pb-2.5 pt-2 sm:px-6 sm:pb-6 sm:pt-5"
         style={{ perspective: '1400px' }}
       >
         {/* Top atmospheric blend over curtains & pilasters so Phase 2 enters with zero hard horizon seam */}
@@ -229,7 +185,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
 
         <motion.div
           style={{ y: garlandY }}
-          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[clamp(76px,14vw,190px)]"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[clamp(56px,11vw,160px)]"
           aria-hidden="true"
         >
           <HallMarigolds animate={animate && !small} compact={small} />
@@ -252,7 +208,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
         </motion.div>
 
         {/* Reflected marble floor band & brass pedestal diyas */}
-        <HallFloor className="absolute inset-x-0 bottom-0 z-0 h-[15svh] min-h-[82px] md:h-[22svh]" />
+        <HallFloor className="absolute inset-x-0 bottom-0 z-0 h-[11svh] min-h-[58px] md:h-[20svh]" />
 
         <motion.div
           style={{ opacity: diyaOpacity }}
@@ -301,7 +257,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
           <div className="relative -mt-[1px] w-full">
             {/* Soft warm parchment field matching Crown Cap bottom edges cleanly */}
             <div
-              className="relative mx-[1%] px-5 pb-5 pt-1 sm:px-10 sm:pb-7"
+              className="relative mx-[1%] px-5 pb-4 pt-0.5 sm:px-10 sm:pb-6 sm:pt-1"
               style={{
                 background:
                   'radial-gradient(ellipse 85% 75% at 50% 35%, #FFFDF7 0%, #F8EDD6 64%, #EBDCBA 100%)',
@@ -319,18 +275,18 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
               {/* Content stack — extends cleanly up into the upper dome crescent without overflow clipping */}
               <div
                 dir={rtl ? 'rtl' : 'ltr'}
-                className="relative z-10 -mt-7 flex flex-col items-center text-center min-[420px]:-mt-9 sm:-mt-14 md:-mt-[4.8rem]"
+                className="relative z-10 -mt-5 flex flex-col items-center text-center min-[420px]:-mt-7 sm:-mt-12 md:-mt-[4.5rem]"
               >
                 {/* Phase 3 Step 1: Royal Elephants + Intro Eyebrow */}
                 <motion.div
                   style={{ opacity: step1Opacity, y: step1Y }}
                   className="flex flex-col items-center"
                 >
-                  <RoyalElephants className="h-7 min-[420px]:h-9 sm:h-11 md:h-[52px]" />
-                  <p className="mt-1.5 font-sans text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#8B5E22] rtl:tracking-normal sm:mt-2 sm:text-[11.5px] sm:tracking-[0.24em]">
+                  <RoyalElephants className="h-[21px] min-[420px]:h-7 sm:h-10 md:h-11" />
+                  <p className="mt-1 font-sans text-[clamp(9.5px,2.5vw,11px)] font-semibold uppercase tracking-[0.18em] text-[#8B5E22] rtl:tracking-normal sm:mt-1.5 sm:text-[11.5px] sm:tracking-[0.22em]">
                     {eyebrow}
                   </p>
-                  <Ornament className="mt-1.5 h-2 w-28 sm:w-40" />
+                  <Ornament className="mt-1 h-[7px] w-24 sm:mt-1.5 sm:h-2 sm:w-36" />
                 </motion.div>
 
                 {/* Phase 3 Step 2: Calligraphic Heading */}
@@ -341,37 +297,26 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
                     scale: step2Scale,
                     ...(rtl ? {} : { fontFamily: '"Great Vibes", "Cormorant Garamond", "Playfair Display", Georgia, serif' }),
                   }}
-                  className="mt-1.5 text-[clamp(1.85rem,6.2vw,3.4rem)] font-normal leading-[1.12] text-[#8C0F1C] rtl:font-display rtl:text-[clamp(1.75rem,5.4vw,2.9rem)] rtl:font-bold rtl:leading-[1.28] sm:mt-2"
+                  className="mt-0.5 text-[clamp(1.75rem,7.2vw,2rem)] font-normal leading-[1.08] text-[#8C0F1C] rtl:font-display rtl:text-[clamp(1.55rem,5.2vw,2.6rem)] rtl:font-bold rtl:leading-[1.24] sm:mt-1.5 sm:text-[clamp(2.35rem,4.2vw,3.15rem)]"
                 >
                   {title}
                 </motion.h2>
 
-                {/* Phase 3 Step 3: Quote Divider + Family Introduction Paragraph */}
+                {/* Phase 3 Step 3: Quote Divider + Concise Family Introduction */}
                 {story && (
                   <motion.blockquote
                     style={{ opacity: step3Opacity, y: step3Y }}
-                    className="mt-1.5 w-full max-w-[min(30rem,100%)] px-1 sm:mt-2 sm:max-w-[32rem] sm:px-3"
+                    className="mt-0.5 w-full max-w-[min(22rem,84%)] px-1 sm:mt-1.5 sm:max-w-[30rem] sm:px-3"
                   >
-                    <div className="mx-auto mb-1 flex w-32 items-center justify-center gap-2 sm:w-44" aria-hidden="true">
+                    <div className="mx-auto mb-0.5 flex w-24 items-center justify-center gap-1.5 sm:mb-1 sm:w-36" aria-hidden="true">
                       <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C9A24B]" />
-                      <span className="font-display text-2xl leading-none text-[#B88628] sm:text-[1.65rem]">“</span>
+                      <span className="font-display text-lg leading-none text-[#B88628] sm:text-2xl">“</span>
                       <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C9A24B]" />
                     </div>
-                    <p className="font-display text-[clamp(0.88rem,2.1vw,1.15rem)] italic leading-[1.48] text-[#3B2416] rtl:not-italic rtl:leading-[1.68] sm:leading-[1.52]">
+                    <p className="font-display text-[clamp(0.875rem,2.4vw,0.9375rem)] italic leading-[1.48] text-[#3B2416] rtl:not-italic rtl:leading-[1.62] sm:text-[clamp(1rem,1.4vw,1.125rem)] sm:leading-[1.52]">
                       {story}
                     </p>
                   </motion.blockquote>
-                )}
-
-                {/* Phase 3 Step 4: Twin Brothers Attribution */}
-                {storyBy && (
-                  <motion.footer
-                    style={{ opacity: step4Opacity, y: step4Y }}
-                    className="mt-2 flex flex-col items-center sm:mt-3"
-                  >
-                    <TwinsSignature text={storyBy} />
-                    <SignatureFlourish />
-                  </motion.footer>
                 )}
               </div>
             </div>
@@ -382,14 +327,14 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
             {/* Lower-left & lower-right botanical rose & cream gardenia bouquets */}
             <motion.div
               style={{ opacity: floralOpacity, scale: floralScale }}
-              className="pointer-events-none absolute -bottom-2 -left-2 z-20 w-16 min-[420px]:w-20 sm:-bottom-3 sm:-left-3 sm:w-28 md:w-32"
+              className="pointer-events-none absolute -bottom-1.5 -left-1.5 z-20 w-12 min-[420px]:w-14 sm:-bottom-3 sm:-left-3 sm:w-24 md:w-28"
               aria-hidden="true"
             >
               <CornerFloralCluster side="left" className="h-auto w-full drop-shadow-[0_6px_12px_rgba(30,6,8,0.45)]" />
             </motion.div>
             <motion.div
               style={{ opacity: floralOpacity, scale: floralScale }}
-              className="pointer-events-none absolute -bottom-2 -right-2 z-20 w-16 min-[420px]:w-20 sm:-bottom-3 sm:-right-3 sm:w-28 md:w-32"
+              className="pointer-events-none absolute -bottom-1.5 -right-1.5 z-20 w-12 min-[420px]:w-14 sm:-bottom-3 sm:-right-3 sm:w-24 md:w-28"
               aria-hidden="true"
             >
               <CornerFloralCluster side="right" className="h-auto w-full drop-shadow-[0_6px_12px_rgba(30,6,8,0.45)]" />
@@ -403,7 +348,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
 
       {/* Soft architectural dissolve at section bottom edge into the ivory-deep CouplesSection */}
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-6 bg-gradient-to-b from-transparent to-[#F3E8D0]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-4 bg-gradient-to-b from-transparent to-[#F3E8D0] sm:h-6"
         aria-hidden="true"
       />
     </section>

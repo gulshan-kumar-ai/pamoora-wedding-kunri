@@ -25,9 +25,9 @@ const EASE = [0.22, 1, 0.36, 1];
 /** Symmetrical golden thread connecting both couples cleanly above the two tabs. */
 function TwinThread() {
   return (
-    <div aria-hidden="true" className="mx-auto mb-2 mt-1.5 flex w-full max-w-[36rem] flex-col items-center px-6">
-      <div className="h-4 w-px bg-gradient-to-b from-royal-gold to-royal-gold/45" />
-      <svg viewBox="0 0 320 22" className="h-5 w-full max-w-[22rem] text-royal-gold" fill="none">
+    <div aria-hidden="true" className="mx-auto mb-1 mt-1 flex w-full max-w-[36rem] flex-col items-center px-6 sm:mb-1.5">
+      <div className="h-3 w-px bg-gradient-to-b from-royal-gold to-royal-gold/45" />
+      <svg viewBox="0 0 320 22" className="h-4 w-full max-w-[20rem] text-royal-gold sm:h-5 sm:max-w-[22rem]" fill="none">
         <path d="M160 1 C160 12, 80 8, 80 20" stroke="currentColor" strokeWidth="1.15" strokeOpacity="0.7" />
         <path d="M160 1 C160 12, 240 8, 240 20" stroke="currentColor" strokeWidth="1.15" strokeOpacity="0.7" />
         <circle cx="160" cy="3" r="2.6" fill="currentColor" />
@@ -208,7 +208,7 @@ export default function CouplesSection({ wedding }) {
   const twins = `${groomFull(couples[0])} & ${groomFull(couples[1])} · ${t('twins')}`;
 
   return (
-    <section className="relative bg-ivory-deep px-4 pb-7 pt-3 sm:px-8 sm:pb-9 sm:pt-5" aria-label={t('meetTitle')}>
+    <section className="relative bg-ivory-deep px-4 pb-6 pt-2.5 sm:px-8 sm:pb-9 sm:pt-4" aria-label={t('meetTitle')}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[30rem] bg-[radial-gradient(ellipse_44%_50%_at_50%_34%,rgba(255,244,214,0.75),rgba(255,244,214,0))]" />
 
       <div className="relative mx-auto max-w-6xl">
@@ -221,7 +221,7 @@ export default function CouplesSection({ wedding }) {
           loading="lazy"
           decoding="async"
           draggable="false"
-          className="mx-auto mb-3 h-auto w-[min(46vw,11.5rem)] sm:mb-4 sm:w-[13.5rem]"
+          className="mx-auto mb-2.5 h-auto w-[clamp(100px,28vw,122px)] sm:mb-3.5 sm:w-[11.25rem] lg:w-[12.5rem]"
         />
         <TwinsPhoto alt={twins} label={t('twins')} />
         <TwinThread />
