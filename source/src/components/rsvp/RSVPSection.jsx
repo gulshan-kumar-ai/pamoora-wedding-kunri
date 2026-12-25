@@ -11,14 +11,14 @@ import { RSVP_OPEN, readRsvp, saveRsvp } from '../../guest';
 import { emptyValues, newId, normalizeSaved, postToEndpoint, sheetPayload, validate, weddingNames, whatsAppLink, whatsAppText } from '../../rsvp';
 import { formatDayRange, formatShortDay } from '../events/calendar';
 
-const labelCls = 'block font-sans text-xs font-semibold uppercase tracking-[0.18em] text-crimson sm:text-[13px]';
+const labelCls = 'block font-sans text-[12.5px] font-semibold tracking-[0.02em] text-crimson sm:text-[13px]';
 const inputCls =
-  'mt-2 w-full scroll-my-20 rounded-xl border border-gold/70 bg-white/70 px-4 py-3 font-sans text-base text-charcoal placeholder:text-charcoal-soft/75 transition focus:border-saffron focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/30 aria-[invalid=true]:border-crimson';
-const WHATSAPP_GREEN = 'bg-[#1F7A4D]';
+  'mt-1.5 min-h-[45px] w-full scroll-my-24 rounded-[11px] border border-[#C9A24B]/70 bg-[#FFFCF5] px-3.5 py-2 font-sans text-base text-charcoal placeholder:text-charcoal-soft/65 transition focus:border-crimson focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold/35 aria-[invalid=true]:border-crimson sm:min-h-[48px]';
+const WHATSAPP_GREEN = 'bg-[#1F7A4D] hover:bg-[#19663F]';
 
 function FieldError({ id, children }) {
   return children ? (
-    <p id={id} className="mt-1.5 font-sans text-sm font-medium text-crimson">
+    <p id={id} className="mt-1 font-sans text-[12.5px] font-medium text-crimson">
       {children}
     </p>
   ) : null;
@@ -26,35 +26,41 @@ function FieldError({ id, children }) {
 
 function Optional() {
   const { t } = useLanguage();
-  return <span className="normal-case tracking-normal text-charcoal-soft"> ({t('optional')})</span>;
+  return <span className="ms-1 text-[11.5px] font-normal text-charcoal-soft/80">({t('optional')})</span>;
 }
 
-/** A radio button drawn as a tappable card. */
-function Choice({ name, checked, onChange, children, strong = false }) {
-  const on = strong ? 'border-crimson bg-crimson text-white shadow-md' : 'border-saffron bg-saffron/15 text-charcoal shadow-sm';
+/** A segmented radio button in burgundy & ivory. */
+function Choice({ name, checked, onChange, children }) {
   return (
     <label
-      className={`flex min-h-[3rem] cursor-pointer items-center justify-center rounded-xl border px-3 py-3 text-center font-sans text-[15px] font-semibold leading-snug transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-saffron ${
-        checked ? on : 'border-gold/60 bg-white/60 text-charcoal hover:border-saffron'
+      className={`flex min-h-[46px] cursor-pointer items-center justify-center gap-1.5 rounded-[11px] border px-2.5 py-2 text-center font-sans text-[13px] font-semibold leading-tight transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold min-[375px]:text-[13.5px] sm:min-h-[48px] sm:px-3.5 sm:text-[14px] ${
+        checked
+          ? 'border-[#C9A24B] bg-[#641220] text-[#FFFBF2] shadow-sm'
+          : 'border-[#C9A24B]/55 bg-[#FFFCF5] text-[#641220] hover:border-[#9E1B32]/65'
       }`}
     >
       <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
-      {children}
+      {checked && (
+        <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-[#F2E3B8]" aria-hidden="true">
+          <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+      <span>{children}</span>
     </label>
   );
 }
 
-/** A checkbox drawn as a tappable card. */
+/** A checkbox drawn as a refined compact card. */
 function Check({ checked, onChange, children }) {
   return (
     <label
-      className={`flex min-h-[3rem] cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 font-sans text-[15px] font-medium leading-snug transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-saffron ${
-        checked ? 'border-saffron bg-saffron/10 text-charcoal' : 'border-gold/60 bg-white/60 text-charcoal hover:border-saffron'
+      className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-[11px] border px-3 py-2 font-sans text-[13.5px] font-medium leading-snug transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold sm:px-3.5 sm:text-[14.5px] ${
+        checked ? 'border-[#C9A24B] bg-gold-pale/45 text-charcoal' : 'border-[#C9A24B]/55 bg-[#FFFCF5] text-charcoal hover:border-[#9E1B32]/60'
       }`}
     >
       <input type="checkbox" className="sr-only" checked={checked} onChange={onChange} />
       <span
-        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition ${checked ? 'border-saffron bg-saffron text-white' : 'border-gold'}`}
+        className={`flex h-4.5 w-4.5 h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border-[1.5px] transition ${checked ? 'border-[#641220] bg-[#641220] text-[#FFFBF2]' : 'border-[#C9A24B]'}`}
         aria-hidden="true"
       >
         {checked && (
@@ -72,8 +78,8 @@ function ChoiceGroup({ id, legend, hint, error, className = '', children }) {
   return (
     <fieldset aria-describedby={error ? `${id}-error` : undefined}>
       <legend className={labelCls}>{legend}</legend>
-      {hint && <p className="mt-1 font-sans text-sm text-charcoal-soft">{hint}</p>}
-      <div id={id} tabIndex={-1} className={`mt-3 grid gap-3 focus:outline-none ${className}`}>
+      {hint && <p className="mt-1 font-sans text-[13px] text-charcoal-soft">{hint}</p>}
+      <div id={id} tabIndex={-1} className={`mt-1.5 grid gap-2 focus:outline-none sm:gap-2.5 ${className}`}>
         {children}
       </div>
       <FieldError id={`${id}-error`}>{error}</FieldError>
@@ -109,7 +115,7 @@ function PetalBurst() {
 }
 
 const WhatsAppIcon = () => (
-  <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
+  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 min-[360px]:h-4 min-[360px]:w-4" aria-hidden="true">
     <path
       d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm4.9 12.6c-.2.6-1.2 1.1-1.7 1.2-.4.1-1 .1-1.6-.1a14 14 0 0 1-1.5-.6 11.6 11.6 0 0 1-4.4-3.9c-.3-.5-1-1.4-1-2.7s.7-1.9 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"
       fill="currentColor"
@@ -117,7 +123,14 @@ const WhatsAppIcon = () => (
   </svg>
 );
 
-const WA_BUTTON = `inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full ${WHATSAPP_GREEN} px-6 py-3 font-sans text-[15px] font-semibold text-white shadow-md transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory`;
+const CopyIcon = () => (
+  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="9" y="9" width="11" height="11" rx="2" />
+    <path d="M15 9V6.8A1.8 1.8 0 0 0 13.2 5H6.8A1.8 1.8 0 0 0 5 6.8v6.4A1.8 1.8 0 0 0 6.8 15H9" />
+  </svg>
+);
+
+const WA_BUTTON = `inline-flex min-h-[45px] items-center justify-center gap-1.5 rounded-[11px] ${WHATSAPP_GREEN} px-2 py-2 font-sans text-[12.5px] font-semibold text-white shadow-sm transition hover:brightness-105 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory min-[360px]:gap-2 min-[360px]:px-3 min-[360px]:text-[13px] min-[375px]:text-[13.5px] sm:min-h-[48px] sm:text-[14px]`;
 
 /** One WhatsApp link per person who takes replies, each opening their chat with the reply written out. */
 const WhatsAppLinks = ({ contacts, text, onClick, className = '' }) =>
@@ -294,8 +307,6 @@ export default function RSVPSection({ wedding, guest }) {
   const waText = whatsAppText({ values, wedding, t, language });
   // Who the reply can go to: each has a button with their name
   const contacts = rsvp.contacts?.length ? rsvp.contacts : [{ name: t('whatsapp'), whatsapp: rsvp.whatsapp }];
-  const c1 = `${couples[0].groom} & ${couples[0].bride}`;
-  const c2 = `${couples[1].groom} & ${couples[1].bride}`;
 
   const toggleForm = () => {
     flushSync(() => setOpen(!open));
@@ -367,18 +378,18 @@ export default function RSVPSection({ wedding, guest }) {
   const submitLabel = status === 'sending' ? t('sending') : yes || !values.attending ? t('submit') : t('submitDecline');
 
   return (
-    <section id="rsvp" className="relative scroll-mt-20 overflow-hidden bg-ivory px-3.5 pb-12 pt-10 sm:px-8 sm:py-12" aria-labelledby="rsvp-heading">
+    <section id="rsvp" className="relative scroll-mt-20 overflow-hidden bg-ivory px-3.5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-8 sm:px-8 sm:py-10" aria-labelledby="rsvp-heading">
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading id="rsvp-heading" eyebrow={t('rsvpEyebrow')} title={t('rsvpTitle')} />
 
-        <div className="mx-auto mt-3 flex max-w-xl flex-col items-center gap-3 text-center sm:mt-4 sm:gap-4">
+        <div className="mx-auto mt-2.5 flex max-w-xl flex-col items-center gap-2.5 text-center sm:mt-4 sm:gap-3.5">
           {status !== 'done' && (
-            <p className="text-balance font-display text-[1.06rem] font-medium leading-snug text-charcoal sm:text-[1.4rem] sm:leading-relaxed">
+            <p className="text-balance font-display text-[1.02rem] font-medium leading-snug text-charcoal sm:text-[1.3rem] sm:leading-relaxed">
               {t('rsvpIntro')}
             </p>
           )}
           {undelivered && (
-            <p className="rounded-xl border border-saffron/50 bg-saffron/10 px-3.5 py-2.5 font-sans text-[13.5px] font-medium leading-relaxed text-charcoal sm:px-4 sm:py-3 sm:text-[15px]" role="alert">
+            <p className="rounded-xl border border-saffron/50 bg-saffron/10 px-3.5 py-2 font-sans text-[13px] font-medium leading-relaxed text-charcoal sm:px-4 sm:py-2.5 sm:text-[14.5px]" role="alert">
               {t('undelivered')}
             </p>
           )}
@@ -389,8 +400,8 @@ export default function RSVPSection({ wedding, guest }) {
             aria-controls="rsvp-form-panel"
             className={`inline-flex items-center justify-center gap-2 rounded-full border border-gold font-sans font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory sm:gap-2.5 ${
               open
-                ? 'min-h-[40px] bg-ivory px-4 py-2 text-[13px] text-crimson hover:bg-gold-pale sm:min-h-[44px] sm:px-5 sm:py-2.5 sm:text-[14px]'
-                : 'min-h-[44px] bg-sindoor px-6 py-2.5 text-[14px] text-ivory shadow-[0_10px_24px_rgba(158,27,50,0.28)] hover:brightness-110 sm:min-h-[54px] sm:px-8 sm:py-3.5 sm:text-base'
+                ? 'min-h-[40px] bg-ivory px-4 py-1.5 text-[13px] text-crimson hover:bg-gold-pale sm:min-h-[44px] sm:px-5 sm:py-2 sm:text-[14px]'
+                : 'min-h-[44px] bg-sindoor px-6 py-2.5 text-[14px] text-ivory shadow-[0_8px_20px_rgba(158,27,50,0.24)] hover:brightness-110 sm:min-h-[50px] sm:px-8 sm:py-3 sm:text-[15px]'
             }`}
           >
             {open ? t('rsvpCloseForm') : status === 'done' ? t('rsvpViewReply') : t('rsvpOpenForm')}
@@ -400,9 +411,9 @@ export default function RSVPSection({ wedding, guest }) {
           </button>
         </div>
 
-        <div id="rsvp-form-panel" hidden={!open} className="-mx-4 scroll-mt-20 px-4 sm:-mx-6 sm:px-6">
-        {open && <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
-        <RoyalScroll className="mt-6 sm:mt-8">
+        <div id="rsvp-form-panel" hidden={!open} className="-mx-3 scroll-mt-16 px-3 sm:-mx-6 sm:px-6">
+        {open && <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
+        <RoyalScroll className="mt-4 sm:mt-6">
           <AnimatePresence mode="wait" initial={false}>
             {status === 'done' ? (
               <Confirmation
@@ -421,7 +432,21 @@ export default function RSVPSection({ wedding, guest }) {
                 }}
               />
             ) : (
-              <motion.form key="form" noValidate onSubmit={onSubmit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="space-y-4 sm:space-y-5">
+              <motion.form
+                key="form"
+                noValidate
+                onSubmit={onSubmit}
+                onFocus={(e) => {
+                  const target = e.target;
+                  if (target?.matches?.('input, textarea, select') && window.matchMedia?.('(pointer: coarse)').matches) {
+                    window.setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 260);
+                  }
+                }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                className="space-y-3 sm:space-y-4"
+              >
                 <div>
                   <label htmlFor={`${uid}-name`} className={labelCls}>
                     {t('fullName')}
@@ -440,21 +465,21 @@ export default function RSVPSection({ wedding, guest }) {
                   <FieldError id={`${uid}-name-error`}>{errors.name}</FieldError>
                 </div>
 
-                <ChoiceGroup id={`${uid}-attending`} legend={t('attendingQ')} error={errors.attending} className="sm:grid-cols-2">
-                  <Choice name={`${uid}-attending-radio`} checked={values.attending === 'yes'} onChange={() => setValue('attending', 'yes')} strong>
+                <ChoiceGroup id={`${uid}-attending`} legend={t('attendingQ')} error={errors.attending} className="grid-cols-2">
+                  <Choice name={`${uid}-attending-radio`} checked={values.attending === 'yes'} onChange={() => setValue('attending', 'yes')}>
                     {t('accept')}
                   </Choice>
-                  <Choice name={`${uid}-attending-radio`} checked={values.attending === 'no'} onChange={() => setValue('attending', 'no')} strong>
+                  <Choice name={`${uid}-attending-radio`} checked={values.attending === 'no'} onChange={() => setValue('attending', 'no')}>
                     {t('decline')}
                   </Choice>
                 </ChoiceGroup>
 
-                {/* The rest is for guests who are coming */}
+                {/* Conditional celebrations, guest count & optional arrival when attending */}
                 {yes && (
-                  <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+                  <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="space-y-3 sm:space-y-4">
                     <fieldset aria-describedby={describedBy('weddings')}>
                       <legend className={labelCls}>{t('weddingsQ')}</legend>
-                      <div id={`${uid}-weddings`} tabIndex={-1} className="mt-2.5 grid gap-2.5 focus:outline-none">
+                      <div id={`${uid}-weddings`} tabIndex={-1} className="mt-1.5 grid gap-2 focus:outline-none">
                         {rsvp.weddings.map((w) => (
                           <Check key={w.id} checked={values.weddings.includes(w.id)} onChange={() => toggleWedding(w.id)}>
                             {w.labelKey
@@ -469,22 +494,22 @@ export default function RSVPSection({ wedding, guest }) {
                       <FieldError id={`${uid}-weddings-error`}>{errors.weddings}</FieldError>
                     </fieldset>
 
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
                       <div>
                         <span id={`${uid}-guests-label`} className={labelCls}>
                           {t('guests')}
                         </span>
-                        <div className="mt-2 flex items-center justify-between rounded-xl border border-gold/70 bg-white/70 p-1.5" role="group" aria-labelledby={`${uid}-guests-label`}>
+                        <div className="mt-1.5 flex h-[45px] items-center justify-between rounded-[11px] border border-[#C9A24B]/70 bg-[#FFFCF5] px-1 sm:h-[48px]" role="group" aria-labelledby={`${uid}-guests-label`}>
                           <button
                             type="button"
                             onClick={() => setGuests(values.guests - 1)}
                             disabled={values.guests <= 1}
                             aria-label={t('fewer')}
-                            className="h-11 w-11 rounded-lg font-display text-2xl text-crimson transition hover:bg-gold-pale disabled:opacity-30"
+                            className="h-10 w-10 rounded-lg font-display text-2xl leading-none text-crimson transition hover:bg-gold-pale disabled:opacity-30"
                           >
                             −
                           </button>
-                          <output aria-live="polite" className="font-sans text-xl font-semibold tabular-nums text-charcoal">
+                          <output aria-live="polite" className="font-sans text-[17px] font-semibold tabular-nums text-charcoal">
                             {values.guests}
                           </output>
                           <button
@@ -492,7 +517,7 @@ export default function RSVPSection({ wedding, guest }) {
                             onClick={() => setGuests(values.guests + 1)}
                             disabled={values.guests >= rsvp.maxGuests}
                             aria-label={t('more')}
-                            className="h-11 w-11 rounded-lg font-display text-2xl text-crimson transition hover:bg-gold-pale disabled:opacity-30"
+                            className="h-10 w-10 rounded-lg font-display text-2xl leading-none text-crimson transition hover:bg-gold-pale disabled:opacity-30"
                           >
                             +
                           </button>
@@ -504,10 +529,10 @@ export default function RSVPSection({ wedding, guest }) {
                           {t('arrivalDate')}
                           <Optional />
                         </label>
-                        <div className="relative mt-2">
+                        <div className="relative mt-1.5">
                           <select
                             id={`${uid}-arrivalDate`}
-                            className={`${inputCls} !mt-0 cursor-pointer appearance-none pe-11`}
+                            className={`${inputCls} !mt-0 cursor-pointer appearance-none pe-10`}
                             value={values.arrivalDate}
                             onChange={set('arrivalDate')}
                           >
@@ -518,7 +543,7 @@ export default function RSVPSection({ wedding, guest }) {
                               </option>
                             ))}
                           </select>
-                          <svg viewBox="0 0 16 16" className="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-crimson" aria-hidden="true">
+                          <svg viewBox="0 0 16 16" className="pointer-events-none absolute end-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-crimson" aria-hidden="true">
                             <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
                         </div>
@@ -534,14 +559,18 @@ export default function RSVPSection({ wedding, guest }) {
                   </label>
                   <textarea
                     id={`${uid}-note`}
-                    rows={3}
+                    rows={2}
                     dir="auto"
                     data-lenis-prevent
-                    className={`${inputCls} resize-y`}
+                    className={`${inputCls} min-h-[74px] sm:min-h-[76px] resize-none overflow-hidden`}
                     value={values.note}
-                    onChange={set('note')}
+                    onChange={(e) => {
+                      set('note')(e);
+                      e.target.style.height = 'auto';
+                      e.target.style.height = `${Math.max(74, Math.min(180, e.target.scrollHeight))}px`;
+                    }}
                     maxLength={600}
-                    placeholder={t('blessingPh', { c1, c2 })}
+                    placeholder={t('blessingPh')}
                   />
                 </div>
 
@@ -554,51 +583,65 @@ export default function RSVPSection({ wedding, guest }) {
                 </div>
 
                 {status === 'error' && (
-                  <div className="rounded-xl bg-crimson/10 px-4 py-3 font-sans text-[15px] font-medium leading-relaxed text-crimson-dark" role="alert">
+                  <div className="rounded-[11px] bg-crimson/10 px-3.5 py-2.5 font-sans text-[14px] font-medium leading-relaxed text-crimson-dark" role="alert">
                     <p>{t('sendError')}</p>
-                    <p className="mt-3 font-semibold">{t('sendWaInstead')}</p>
+                    <p className="mt-2 font-semibold">{t('sendWaInstead')}</p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       <WhatsAppLinks contacts={contacts} text={waText} onClick={() => finish('whatsapp')} />
                     </div>
                   </div>
                 )}
 
-                <div className="flex flex-col items-center gap-3 pt-1">
+                <div className="flex flex-col items-center gap-2 pt-0.5">
+                  <Ornament className="h-2 w-28 sm:h-2.5 sm:w-36" />
+
                   {!rsvp.endpoint && (
-                    <div className="text-center">
-                      <p className="font-display text-[1.35rem] font-semibold leading-snug text-crimson">{t('submitWa')}</p>
-                      {contacts.length > 1 && <p className="mt-1 text-balance font-sans text-[15px] font-semibold leading-relaxed text-charcoal">{t('waOneOnly')}</p>}
+                    <div className="mt-0.5 text-center">
+                      <p className="font-display text-[1.25rem] font-semibold leading-tight text-crimson sm:text-[1.35rem]">{t('submitWa')}</p>
+                      {contacts.length > 1 && <p className="mt-0.5 font-sans text-[13px] text-charcoal-soft sm:text-[13.5px]">{t('waOneOnly')}</p>}
                     </div>
                   )}
-                  <div className="flex w-full flex-wrap items-center justify-center gap-3">
-                    {!rsvp.endpoint && (
-                      <div className="grid w-full max-w-md gap-2.5 min-[360px]:grid-cols-2">
-                        {contacts.map((c, i) => (
-                          <button key={c.name} type="submit" value={i} className={`${WA_BUTTON} !px-3`} aria-label={`${t('submitWa')}: ${c.name}`}>
-                            <WhatsAppIcon />
-                            <bdi className="whitespace-nowrap">{c.name}</bdi>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {rsvp.endpoint && <button
+
+                  {!rsvp.endpoint && (
+                    <div className="mt-1 grid w-full grid-cols-2 gap-2.5 sm:max-w-[26rem]">
+                      {contacts.map((c, i) => (
+                        <button key={c.name} type="submit" value={i} className={WA_BUTTON} aria-label={`${t('submitWa')}: ${c.name}`}>
+                          <WhatsAppIcon />
+                          <bdi className="whitespace-nowrap">{c.name}</bdi>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {rsvp.endpoint && (
+                    <button
                       type="submit"
                       disabled={status === 'sending'}
-                      className="group relative inline-flex min-h-[48px] max-w-full items-center justify-center gap-2.5 overflow-hidden rounded-full border border-gold bg-sindoor px-6 py-3.5 text-center font-sans text-[15px] font-semibold text-ivory shadow-[0_12px_28px_rgba(158,27,50,0.3)] transition hover:brightness-110 disabled:opacity-70 sm:px-8 sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+                      className="mt-1 inline-flex min-h-[46px] max-w-full items-center justify-center gap-2 rounded-[11px] border border-gold bg-sindoor px-6 py-2.5 text-center font-sans text-[14px] font-semibold text-ivory shadow-sm transition hover:brightness-110 disabled:opacity-70 sm:px-8 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
                     >
                       {submitLabel}
-                    </button>}
-                    {!rsvp.endpoint && (
+                    </button>
+                  )}
+
+                  {!rsvp.endpoint && (
+                    <div className="flex flex-col items-center gap-0.5 pt-0.5">
                       <button
                         type="button"
                         onClick={copyFallback}
-                        className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-gold/80 bg-ivory px-5 py-3 font-sans text-[14px] font-semibold text-crimson transition hover:bg-gold-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] px-3 py-1.5 font-sans text-[13.5px] font-semibold text-crimson transition hover:bg-gold-pale/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                       >
-                        {copiedFallback ? t('rsvpMessageCopied') : t('copyRsvpMessage')}
+                        {copiedFallback ? (
+                          <span className="text-[#1F7A4D]">✓ {t('rsvpMessageCopied')}</span>
+                        ) : (
+                          <>
+                            <CopyIcon />
+                            <span className="underline decoration-[#C9A24B]/70 underline-offset-4">{t('copyRsvpMessage')}</span>
+                          </>
+                        )}
                       </button>
-                    )}
-                  </div>
-                  {!rsvp.endpoint && <p className="max-w-sm text-center font-sans text-sm text-charcoal-soft">{t('waNote')}</p>}
+                      <p className="text-center font-sans text-[13px] text-charcoal-soft">{t('waNote')}</p>
+                    </div>
+                  )}
                 </div>
               </motion.form>
             )}
