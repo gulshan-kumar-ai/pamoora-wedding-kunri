@@ -16,16 +16,6 @@ import {
   toEpochMs,
 } from './calendar';
 
-const DRESS_CHIPS = {
-  sindoor: 'var(--sindoor)',
-  marigold: 'var(--marigold)',
-  gold: 'var(--gold)',
-  ivory: 'var(--ivory)',
-  yellow: '#F2C94C',
-  green: '#3A7A4F',
-  pink: '#D97090',
-};
-
 const BADGE_W = 54;
 const BADGE_H = 88;
 const BADGE_OUTER = mehrabPath(BADGE_W - 2, BADGE_H - 2, { x: 1, y: 1, lobes: 3, spring: 0.3 });
@@ -64,23 +54,7 @@ function DetailIcon({ kind }) {
       </svg>
     );
   }
-  return (
-    <svg {...props}>
-      <path d="M9.5 2.5c2.6.6 4 2.9 3.5 5.5-.6 3.2-3.7 5.6-7.2 5.5C3.4 13.4 2 11.9 2.2 10c.2-2 2.4-2.8 3.9-1.8.6-2.3 1.2-4.4 3.4-5.7z" />
-      <circle cx="9" cy="8" r="1.2" />
-    </svg>
-  );
-}
-
-function DressDots({ colors }) {
-  if (!colors?.length) return null;
-  return (
-    <span className="ms-1.5 inline-flex translate-y-[1px] items-center gap-1 align-baseline" aria-hidden="true">
-      {colors.map((c, i) => (
-        <span key={i} className="inline-block h-2 w-2 rounded-full ring-1 ring-gold-light/70" style={{ backgroundColor: DRESS_CHIPS[c] || c }} />
-      ))}
-    </span>
-  );
+  return null;
 }
 
 function Corner({ className }) {
@@ -182,7 +156,7 @@ function FeaturedEvent({ event, venue, calEvent, timeZone, confirmed, calendarNa
   );
 }
 
-function EventRow({ event, venue, calEvent, timeZone, confirmed, flag, last, calendarName }) {
+function EventRow({ event, venue, timeZone, confirmed, flag, last }) {
   const { t, language } = useLanguage();
   const time = event.start
     ? isTimed(event) && !event.route
@@ -190,7 +164,6 @@ function EventRow({ event, venue, calEvent, timeZone, confirmed, flag, last, cal
       : formatTime(event.start, timeZone, language)
     : t('timeTba');
   const place = venue ? venue.name ?? `${t('venueTba')}${t('comma')}${venue.town ?? t('kunri')}` : '';
-  const directions = directionsFor(venue);
 
   const openVenue = () => {
     window.dispatchEvent(new CustomEvent('venue:select', { detail: { venueId: event.venueId } }));
@@ -215,7 +188,7 @@ function EventRow({ event, venue, calEvent, timeZone, confirmed, flag, last, cal
             ? 'mb-2.5 rounded-xl border-[1.5px] border-gold-light bg-[linear-gradient(120deg,rgba(246,230,166,0.26),rgba(212,175,55,0.1))] px-3 py-2.5 shadow-[0_0_22px_-4px_rgba(246,230,166,0.45)] sm:mb-3 sm:px-3.5 sm:py-3'
             : last
               ? ''
-              : 'pb-1.5 sm:pb-2.5'
+              : 'pb-2.5 sm:pb-3'
         }`}
       >
         {event.featured && (
@@ -258,40 +231,13 @@ function EventRow({ event, venue, calEvent, timeZone, confirmed, flag, last, cal
               </button>
             )
           )}
-          {event.dressCode && (
-            <span className="inline-flex items-center gap-1 text-ivory">
-              <DetailIcon kind="dress" />
-              {event.dressCode}
-              <DressDots colors={event.dressColors} />
-            </span>
-          )}
-        </div>
-
-        {/* Single compact inline action row */}
-        <div className="mt-0 flex flex-wrap items-center gap-x-3.5 gap-y-0 sm:mt-0.5 sm:gap-x-4">
-          {directions && (
-            <a
-              href={directions}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="-my-1.5 inline-flex min-h-[38px] items-center gap-1 py-1.5 font-sans text-[12px] font-medium text-gold-light underline decoration-gold/45 underline-offset-2 transition hover:text-gold-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:-my-2 sm:min-h-[44px] sm:py-2 sm:text-[13px]"
-            >
-              {t('directions')}
-            </a>
-          )}
-          <AddToCalendar
-            dark
-            event={calEvent}
-            calendarName={calendarName}
-            className="-my-1.5 inline-flex min-h-[38px] items-center gap-1 py-1.5 font-sans text-[12px] font-medium text-gold-light underline decoration-gold/45 underline-offset-2 transition hover:text-gold-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:-my-2 sm:min-h-[44px] sm:py-2 sm:text-[13px]"
-          />
         </div>
       </div>
     </li>
   );
 }
 
-function DayPanel({ day, venueById, calById, timeZone, confirmed, pointer, calendarName }) {
+function DayPanel({ day, venueById, timeZone, confirmed, pointer }) {
   const { t, language } = useLanguage();
   const arrow = language === 'en' ? '→' : '←';
   const routes = day.items.filter(({ event }) => event.route).map(({ event }) => event.route);
@@ -333,10 +279,8 @@ function DayPanel({ day, venueById, calById, timeZone, confirmed, pointer, calen
             key={event.id}
             event={event}
             venue={venueById[event.venueId]}
-            calEvent={calById[event.id]}
             timeZone={timeZone}
             confirmed={confirmed}
-            calendarName={calendarName}
             flag={pointer?.event.id === event.id ? pointer.text : ''}
             last={i === day.items.length - 1}
           />
@@ -444,11 +388,9 @@ export default function EventsSection({ wedding }) {
               <DayPanel
                 day={d}
                 venueById={venueById}
-                calById={calById}
                 timeZone={timeZone}
                 confirmed={confirmed}
                 pointer={pointer}
-                calendarName={wedding.subtitle}
               />
             </div>
           ))}
