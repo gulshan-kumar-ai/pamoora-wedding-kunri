@@ -168,8 +168,9 @@ export default function ScrollBanner({ children, open, contentClassName = '', sh
   const clothY = useTransform(open, (v) => (v >= 1 ? '0%' : `${(1 - v) * 100}%`));
   const layer = useTransform(open, (v) => (v >= 1 ? 'auto' : 'transform'));
   const rollerY = useTransform(open, (v) => `${(v - 1) * 100}%`);
-  const rollScale = useTransform(open, [0, 1], [1, 0.4]); // the roll gets thinner as the cloth leaves it
+  const rollScale = useTransform(open, [0, 1], [1, 0.42]); // the roll gets thinner as the cloth leaves it
   const shadow = useTransform(open, [0, 0.3], [0, 1]);
+  const unfoldSeamOpacity = useTransform(open, [0.02, 0.16, 0.88, 1], [0, 0.95, 0.75, 0]);
 
   return (
     <div
@@ -230,12 +231,20 @@ export default function ScrollBanner({ children, open, contentClassName = '', sh
       {/* Bottom rod with the cloth still rolled on it: travels down as the scroll opens, then stays */}
       <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20" style={{ y: rollerY, willChange: layer }}>
         <div className="absolute inset-x-0 bottom-0 translate-y-1/2">
+          {/* Warm gold-kissed silk curl shadow gliding just above the unrolling bottom rod */}
+          <motion.div
+            className="pointer-events-none absolute inset-x-1 bottom-full mb-[10px] h-10"
+            style={{
+              opacity: unfoldSeamOpacity,
+              background: 'linear-gradient(to top, rgba(32,2,6,0.58) 0%, rgba(232,192,104,0.16) 38%, rgba(255,226,154,0) 100%)',
+            }}
+          />
           <motion.div
             className="absolute inset-x-[2px] top-1/2 -mt-[21px] h-[42px] rounded-[10px]"
             style={{
               scaleY: rollScale,
               willChange: layer,
-              background: 'linear-gradient(to bottom, #5A0B11 0%, #C8323A 32%, #9A1B22 55%, #3E060A 100%)',
+              background: 'linear-gradient(to bottom, #5A0B11 0%, #D4A94A 6%, #C8323A 30%, #9A1B22 55%, #3E060A 100%)',
               boxShadow: '0 10px 18px rgba(40,4,4,0.45)',
             }}
           />

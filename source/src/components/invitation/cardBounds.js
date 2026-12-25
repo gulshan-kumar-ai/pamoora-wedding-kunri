@@ -33,10 +33,10 @@ export function getCardViewportBounds(w, h) {
 
 /**
  * Total sticky track length (in multiples of viewport height H) before the invitation scroll
- * releases upward into the next section, leaving room for a full top-to-down unroll after
- * stepping through the temple doorway plus calm reading dwell.
+ * releases upward into the next section, leaving room for a luxurious top-to-down unroll after
+ * stepping through the temple doorway plus a generous calm review pause for every guest.
  */
-export const CARD_STICKY_VH = 1.18;
-export const CARD_UNROLL_START = 0.68;
-export const CARD_UNROLL_END = 1.02;
-export const CARD_REST_AT = 1.05;
+export const CARD_STICKY_VH = 2.15;
+export const CARD_UNROLL_START = 0.70;
+export const CARD_UNROLL_END = 1.24;
+export const CARD_REST_AT = 1.32;

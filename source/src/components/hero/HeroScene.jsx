@@ -9,8 +9,9 @@ import { useAmbient } from '../../hooks/useAmbient';
 import { useIsSmallScreen, useMediaQuery } from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n';
 import {
-  ARCHES, AXIS, CORE, DOORWAY, FOOT, FRONT, LIGHT, PASS, SHRINE, TRAVEL, WINGS, WINGS_QUERY, clamp01, pickSrc, ramp,
+  ARCHES, AXIS, CORE, DOORWAY, FOOT, FRONT, LIGHT, PASS, SHRINE, WINGS, WINGS_QUERY, clamp01, pickSrc, ramp,
 } from './heroCamera';
+import { CARD_REST_AT } from '../invitation/cardBounds';
 import { useWalk } from './useWalk';
 
 const DOOR_Y = 420; // the world hangs from the doorway's centre
@@ -134,8 +135,8 @@ export default function HeroScene({ wedding, onReady }) {
     };
   }, [animateBig, isDesktopHero]);
 
-  // Through the doorway and unroll the invitation card smoothly into view
-  const enter = () => scrollToY(Math.round((TRAVEL + 0.30) * camera.H), 3.4);
+  // Through the doorway and smoothly unroll the invitation card into calm reading view
+  const enter = () => scrollToY(Math.round(CARD_REST_AT * camera.H), 3.6);
 
   const { unit } = camera;
   const place = (x, y, width, height) => ({ left: (x - AXIS) * unit, top: (y - DOOR_Y) * unit, width: width * unit, height: height * unit });

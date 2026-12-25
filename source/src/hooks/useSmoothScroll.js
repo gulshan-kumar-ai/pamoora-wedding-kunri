@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
+import { CARD_REST_AT, CARD_STICKY_VH } from '../components/invitation/cardBounds';
 import { isScrollLocked, lockScroll as setScrollLock, registerScrollController } from './scrollLock';
 
 let instance = null;
@@ -32,8 +33,8 @@ export function sectionY(id) {
     const track = el.parentElement.getBoundingClientRect();
     const top = parseFloat(getComputedStyle(el).top) || 0;
     const endY = track.bottom + window.scrollY - el.offsetHeight - top;
-    // Land inside the calm reading rest zone (after top-to-down unroll, before leave fade)
-    return Math.max(0, Math.round(endY - window.innerHeight * 0.12));
+    // Land right inside the calm reading rest zone (after full top-to-down unroll, with full hold ahead)
+    return Math.max(0, Math.round(endY - window.innerHeight * (CARD_STICKY_VH - CARD_REST_AT)));
   }
   return Math.max(0, el.getBoundingClientRect().top + window.scrollY);
 }

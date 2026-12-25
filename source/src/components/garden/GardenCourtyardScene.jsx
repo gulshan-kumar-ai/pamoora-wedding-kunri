@@ -108,12 +108,12 @@ export default function GardenCourtyardScene({ wedding }) {
     // Smooth top-to-down unroll curve so guests clearly watch the crimson scroll open downward
     return prog * prog * (3 - 2 * prog);
   }));
-  const eased = useSpring(unrolled, { stiffness: 260, damping: 32, restDelta: 0.0005 });
+  const eased = useSpring(unrolled, { stiffness: 115, damping: 24, mass: 0.9, restDelta: 0.0005 });
   const open = useTransform(eased, (v) => (v > 0.996 ? 1 : v)); // flat and sharp the moment it is open
 
   const cardLayer = useTransform(open, (v) => (v >= 1 ? 'auto' : 'transform')); // painted once until it is open
 
-  // Leaving: begins only once the sticky showcase hold (118svh) releases and the card scrolls up
+  // Leaving: begins only once the extended sticky showcase hold releases and the card scrolls up
   const leaving = (v, cam, y) => {
     const { height, top } = place.current;
     const holdEnd = cam.H * CARD_STICKY_VH;
@@ -214,7 +214,7 @@ export default function GardenCourtyardScene({ wedding }) {
               </motion.div>
             </motion.div>
           </div>
-          <div aria-hidden="true" className="h-[118svh]" />
+          <div aria-hidden="true" style={{ height: `${Math.round(CARD_STICKY_VH * 100)}svh` }} />
         </div>
       </div>
     </section>
