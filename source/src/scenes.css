@@ -90,29 +90,35 @@ html.lenis body {
 
 /* The words of the first screen: one set of sizes per kind of screen, shared by both couples */
 .hero-type {
-  --hero-gap: clamp(3px, 1.25svh, 12px);
-  --hero-name: clamp(0.82rem, min(4.5vw, 2.45svh), 1.32rem);
-  --hero-mantra: clamp(1.14rem, min(5vw, 2.72svh), 1.5rem);
+  --hero-gap: clamp(5px, 1.45svh, 15px);
+  --hero-name: clamp(1.06rem, min(5.4vw, 3.25svh), 1.62rem);
+  --hero-mantra: clamp(1.18rem, min(5.1vw, 2.8svh), 1.56rem);
   --hero-date: clamp(0.8rem, min(3.7vw, 1.92svh), 1.04rem);
+}
+.hero-couple-name {
+  text-shadow:
+    0 1px 0 rgba(255, 250, 238, 0.94),
+    0 0 18px rgba(255, 244, 222, 0.85),
+    0 2px 8px rgba(120, 7, 29, 0.14);
 }
 @media (min-width: 640px) and (min-height: 501px) {
   .hero-type {
-    --hero-name: clamp(1.38rem, min(3.3vw, 2.75svh), 1.95rem);
-    --hero-mantra: clamp(1.4rem, min(3vw, 2.5svh), 1.75rem);
+    --hero-name: clamp(1.75rem, min(4.2vw, 3.55svh), 2.5rem);
+    --hero-mantra: clamp(1.45rem, min(3.1vw, 2.6svh), 1.85rem);
     --hero-date: clamp(0.94rem, min(2.05vw, 1.72svh), 1.16rem);
   }
 }
 @media (min-width: 900px) and (min-height: 501px) and (orientation: landscape) {
   .hero-type {
-    --hero-name: clamp(2.15rem, min(2.75vw, 4.35svh), 3rem);
-    --hero-mantra: clamp(1.42rem, min(1.8vw, 2.55svh), 1.92rem);
+    --hero-name: clamp(2.4rem, min(3.35vw, 5.1svh), 3.65rem);
+    --hero-mantra: clamp(1.52rem, min(1.9vw, 2.75svh), 2.08rem);
     --hero-date: clamp(1.08rem, min(1.36vw, 2.08svh), 1.42rem);
   }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .hero-type {
-    --hero-name: clamp(0.78rem, 3.6svh, 1.08rem);
-    --hero-mantra: 1.12rem;
+    --hero-name: clamp(1.05rem, min(4.4vw, 5.1svh), 1.52rem);
+    --hero-mantra: clamp(1.08rem, 4.2svh, 1.32rem);
     --hero-date: 0.78rem;
   }
 }

@@ -15,12 +15,12 @@ const rise = {
   show: { opacity: 1, y: 0, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } },
 };
 
-/** Upright burgundy serif name with italic honorific (Dr., Engr.) from the same family. */
+/** Upright deep-crimson serif name with refined italic honorific (Dr., Engr.) for clear hierarchy. */
 function CoupleName({ title, name }) {
   return (
-    <span className="inline-block max-w-full font-display font-bold leading-[1.0] tracking-[-0.015em] text-[#800D23] min-[318px]:whitespace-nowrap [@media(min-width:640px)_and_(min-height:501px)]:tracking-[0.005em]">
+    <span className="hero-couple-name inline-block max-w-full font-display font-bold leading-[1.04] tracking-[0.005em] text-[#78071D] min-[318px]:whitespace-nowrap [@media(min-width:640px)_and_(min-height:501px)]:tracking-[0.015em]">
       {title && (
-        <span className="mr-[0.13em] font-semibold italic tracking-normal text-[#800D23] [@media(min-width:640px)_and_(min-height:501px)]:mr-[0.2em]">
+        <span className="mr-[0.14em] text-[0.76em] font-semibold italic tracking-[0.02em] text-[#8F3D14] [@media(min-width:640px)_and_(min-height:501px)]:mr-[0.2em]">
           {title}
         </span>
       )}
@@ -33,10 +33,10 @@ function CoupleName({ title, name }) {
  *  three rows, so its height never pushes the names away from "weds". */
 function CentralAmpersand() {
   return (
-    <span aria-hidden="true" className="col-start-2 row-span-3 row-start-1 flex flex-col self-center items-center justify-center px-[0.04em] [@media(min-width:640px)_and_(min-height:501px)]:px-[0.35em]">
-      <span className="mb-[0.1em] h-[0.2em] w-[0.2em] rotate-45 bg-[#BD8B24]" />
-      <span className="font-display text-[1.42em] font-medium italic leading-none text-[#BD8B24] [@media(min-width:640px)_and_(min-height:501px)]:text-[1.55em]">&amp;</span>
-      <span className="mt-[0.1em] h-[0.2em] w-[0.2em] rotate-45 bg-[#BD8B24]" />
+    <span aria-hidden="true" className="col-start-2 row-span-3 row-start-1 flex flex-col self-center items-center justify-center px-[0.02em] [@media(min-width:640px)_and_(min-height:501px)]:px-[0.3em]">
+      <span className="mb-[0.1em] h-[0.2em] w-[0.2em] rotate-45 bg-[#A67312]" />
+      <span className="font-display text-[1.46em] font-semibold italic leading-none text-[#A67312] [text-shadow:0_1px_0_rgba(255,250,236,0.92)] [@media(min-width:640px)_and_(min-height:501px)]:text-[1.58em]">&amp;</span>
+      <span className="mt-[0.1em] h-[0.2em] w-[0.2em] rotate-45 bg-[#A67312]" />
     </span>
   );
 }
@@ -99,7 +99,7 @@ export default function HeroTitle({ wedding, style }) {
         {/* Both couples side-by-side in a tightly grouped 3-row CSS grid */}
         <motion.h1
           variants={rise}
-          className="mt-[var(--hero-gap)] w-full max-w-[min(98vw,1060px)] [@media(min-width:900px)_and_(orientation:landscape)]:max-w-[min(82vw,1020px)]"
+          className="mt-[var(--hero-gap)] w-full max-w-[min(98vw,1080px)] [@media(min-width:900px)_and_(orientation:landscape)]:max-w-[min(88vw,1220px)]"
         >
           <span className="sr-only">
             {groomFormal(first)} {t('weds')} {brideFormal(first)}, {groomFormal(second)} {t('weds')} {brideFormal(second)}
@@ -107,7 +107,7 @@ export default function HeroTitle({ wedding, style }) {
           <span
             aria-hidden="true"
             dir="ltr"
-            className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-baseline gap-x-[clamp(0.1rem,0.9vw,2.2rem)] text-[length:var(--hero-name)]"
+            className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-baseline gap-x-[clamp(0.12rem,1.1vw,2.4rem)] text-[length:var(--hero-name)]"
           >
             {/* Row 1: Both grooms share the exact same baseline */}
             <span className="col-start-1 row-start-1 justify-self-center px-0.5">
@@ -121,10 +121,10 @@ export default function HeroTitle({ wedding, style }) {
             <span
               dir={rtl ? 'rtl' : 'ltr'}
               lang={language}
-              className={`col-start-1 row-start-2 my-[0.2em] self-center rtl:-my-[0.04em] justify-self-center text-[#783E10] ${
+              className={`col-start-1 row-start-2 my-[0.22em] self-center rtl:-my-[0.04em] justify-self-center text-[#6A2F0A] ${
                 rtl
-                  ? 'font-display text-[0.9em] font-medium leading-normal'
-                  : 'font-display text-[length:max(0.72em,0.76rem)] font-medium italic leading-none'
+                  ? 'font-display text-[0.9em] font-semibold leading-normal'
+                  : 'font-display text-[length:max(0.66em,0.82rem)] font-semibold italic tracking-[0.04em] leading-none'
               }`}
             >
               {t('weds')}
@@ -133,10 +133,10 @@ export default function HeroTitle({ wedding, style }) {
             <span
               dir={rtl ? 'rtl' : 'ltr'}
               lang={language}
-              className={`col-start-3 row-start-2 my-[0.2em] self-center rtl:-my-[0.04em] justify-self-center text-[#783E10] ${
+              className={`col-start-3 row-start-2 my-[0.22em] self-center rtl:-my-[0.04em] justify-self-center text-[#6A2F0A] ${
                 rtl
-                  ? 'font-display text-[0.9em] font-medium leading-normal'
-                  : 'font-display text-[length:max(0.72em,0.76rem)] font-medium italic leading-none'
+                  ? 'font-display text-[0.9em] font-semibold leading-normal'
+                  : 'font-display text-[length:max(0.66em,0.82rem)] font-semibold italic tracking-[0.04em] leading-none'
               }`}
             >
               {t('weds')}
@@ -153,26 +153,8 @@ export default function HeroTitle({ wedding, style }) {
         </motion.h1>
 
         {/* Golden lotus outline divider */}
-        <motion.div variants={rise} className="mt-[var(--hero-gap)] flex w-full justify-center">
+        <motion.div variants={rise} className="mt-[clamp(7px,1.7svh,18px)] flex w-full justify-center">
           <LotusDivider />
-        </motion.div>
-
-        {/* Celebrations begin + date & location: legible dark antique-bronze italic serif */}
-        <motion.div
-          variants={rise}
-          className="mt-[var(--hero-gap)] flex w-full max-w-[92vw] flex-col items-center text-center text-[#6F380E]"
-        >
-          <p
-            lang={language}
-            className={`font-display font-semibold ${
-              rtl
-                ? 'text-[length:calc(var(--hero-date)*1.08)] leading-[1.48]'
-                : 'text-[length:var(--hero-date)] uppercase italic leading-[1.16] tracking-[0.09em] [@media(min-width:640px)_and_(min-height:501px)]:tracking-[0.13em] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:tracking-[0.15em]'
-            }`}
-          >
-            <span className="block">{t('heroBeginHeading')}</span>
-            <span className="block">{t('heroBeginDetail')}</span>
-          </p>
         </motion.div>
       </motion.div>
     </motion.div>
