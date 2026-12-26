@@ -65,7 +65,7 @@ export const wedding = {
 
   invitation: {
     mantra: 'Om Shri Ganeshaya Namah',
-    request: 'With the blessings of our ancestors and the grace of the Almighty, we cordially invite you to celebrate the weddings of our beloved sons.',
+    request: 'With ancestral blessings & the Almighty’s grace, we invite you to our sons’ weddings.',
     closing: 'Your presence will be our greatest blessing.',
     quote: 'Saj-dhaj kar aana, khushiyaan sang laana, mere judwa bhaiyon ki shaadi mein zaroor-zaroor aana.',
     quoteBy: 'Chohiet Pamoora',
