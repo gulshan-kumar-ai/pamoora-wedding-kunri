@@ -68,7 +68,7 @@ export const wedding = {
     request: 'With ancestral blessings & the Almighty’s grace, we invite you to our sons’ weddings.',
     closing: 'Your presence will be our greatest blessing.',
     quote: 'Saj-dhaj kar aana, khushiyaan sang laana, mere judwa bhaiyon ki shaadi mein zaroor-zaroor aana.',
-    quoteBy: 'Chohiet Pamoora',
+    quoteBy: 'Chohiet P. Pamoora',
     // Two-tier family sign-off line at the bottom of the card
     complimentsPrefix: 'With warm regards,',
     complimentsFamily: 'Pamoora & Ratnani Pariwar',
