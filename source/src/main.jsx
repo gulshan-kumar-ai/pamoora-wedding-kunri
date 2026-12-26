@@ -22,9 +22,23 @@ if (hasStaticGate) {
   );
 }
 
-// Register versioned service worker for fast repeat opens while ensuring fresh updates.
+// Never let a service worker cache stale modules on localhost / dev; register versioned SW in production HTTP builds.
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+  const isLocalHost = import.meta.env.DEV || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
   window.addEventListener('load', () => {
+    if (isLocalHost) {
+      const hadController = !!navigator.serviceWorker.controller;
+      Promise.all([
+        navigator.serviceWorker.getRegistrations().then((regs) => Promise.all(regs.map((r) => r.unregister()))),
+        'caches' in window ? caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))) : Promise.resolve(),
+      ])
+        .then(() => {
+          if (hadController) window.location.reload();
+        })
+        .catch(() => {});
+      return;
+    }
+
     const hadController = !!navigator.serviceWorker.controller;
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {

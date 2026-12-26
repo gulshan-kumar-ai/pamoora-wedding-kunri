@@ -1,6 +1,8 @@
 // Versioned service worker for fast repeat opens and reloads on Android/iOS mobile apps.
 // Build stamp is updated by vite.config.js during build so new releases replace stale caches.
 const CACHE_NAME = 'pamoora-wedding-__BUILD_ID__';
+const IS_DISABLED =
+  CACHE_NAME.includes('__BUILD_ID__') || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(self.location.hostname);
 
 const PRECACHE_URLS = [
   './',
@@ -10,6 +12,10 @@ const PRECACHE_URLS = [
 ];
 
 self.addEventListener('install', (event) => {
+  if (IS_DISABLED) {
+    self.skipWaiting();
+    return;
+  }
   event.waitUntil(
     caches
       .open(CACHE_NAME)
@@ -19,6 +25,16 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
+  if (IS_DISABLED) {
+    event.waitUntil(
+      caches
+        .keys()
+        .then((keys) => Promise.all(keys.filter((k) => k.startsWith('pamoora-wedding-')).map((k) => caches.delete(k))))
+        .then(() => self.registration.unregister())
+        .then(() => self.clients.claim()),
+    );
+    return;
+  }
   event.waitUntil(
     caches
       .keys()
@@ -67,6 +83,7 @@ async function cacheFirst(request) {
 }
 
 self.addEventListener('fetch', (event) => {
+  if (IS_DISABLED) return;
   const { request } = event;
   if (request.method !== 'GET') return;
   if (request.headers.has('range')) return;
