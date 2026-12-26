@@ -3,15 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { LANGUAGES } from '../../strings';
 import { useLanguage } from '../../i18n';
 
-function GlobeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-[18px] sm:w-[18px]" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 /** Compact language button for the top bar: shows the current language, opens the full list. */
 export default function LanguageMenu() {
   const { language, setLanguage, t } = useLanguage();
@@ -40,12 +31,15 @@ export default function LanguageMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={`${t('languageLabel')}: ${current.label}`}
-        className="flex min-h-[36px] items-center justify-center gap-1 rounded-full px-2 text-[#800D23] transition-colors hover:bg-[#F6E8CC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BD8B24] sm:min-h-[40px] sm:px-2.5 short:!min-h-[34px] short:!px-2 [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:min-h-[42px] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:gap-1.5 [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:px-3"
+        className="relative flex h-[30px] items-center justify-center gap-1 rounded-full px-2 text-[#800D23] transition-colors hover:bg-[#F6E8CC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BD8B24] after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] [@media(min-width:1280px)_and_(min-height:501px)_and_(orientation:landscape)]:h-[40px] [@media(min-width:1280px)_and_(min-height:501px)_and_(orientation:landscape)]:gap-1.5 [@media(min-width:1280px)_and_(min-height:501px)_and_(orientation:landscape)]:px-3 [@media(min-width:1280px)_and_(min-height:501px)_and_(orientation:landscape)]:after:inset-0"
       >
-        <span className="max-[359px]:hidden">
-          <GlobeIcon />
+        <span className="max-[339px]:hidden">
+          <svg viewBox="0 0 24 24" className="h-[14px] w-[14px] xl:h-[17px] xl:w-[17px]" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.7" />
+            <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+          </svg>
         </span>
-        <span lang={current.code} className="font-sans text-[11.5px] font-semibold text-[#800D23] sm:text-[12px] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:text-[13px]">
+        <span lang={current.code} className="font-sans text-[11px] font-semibold text-[#800D23] xl:text-[13px]">
           {current.short}
         </span>
       </button>

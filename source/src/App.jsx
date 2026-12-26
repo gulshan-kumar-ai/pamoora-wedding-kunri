@@ -36,9 +36,8 @@ const QuickDetailsModal = lazy(loadQuickDetails);
 
 function getHeroPreloadList(criticalOnly = false) {
   if (typeof window === 'undefined') return [];
-  const isDesktop = window.matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
+  const isDesktop = window.matchMedia('(min-width: 640px) and (min-height: 501px) and (orientation: landscape)').matches;
   const small = window.matchMedia('(max-width: 767px)').matches;
-  const narrowPhone = window.matchMedia('(max-width: 479px)').matches;
   const wide = window.matchMedia(WINGS_QUERY).matches;
   const critical = [
     { fallback: 'art/hero/ganesha.webp' },
@@ -47,10 +46,7 @@ function getHeroPreloadList(criticalOnly = false) {
     { fallback: pickSrc(ARCHES, small) },
     ...(isDesktop
       ? [{ fallback: window.matchMedia('(max-width: 1366px)').matches ? 'art/hero/arch-desktop-md.webp' : 'art/hero/arch-desktop.webp' }]
-      : [
-          { fallback: narrowPhone ? 'art/hero/golden-arch-md.webp' : 'art/hero/golden-arch.webp' },
-          { fallback: 'art/hero/floral-corner-left.webp' },
-        ]),
+      : [{ fallback: 'art/hero/hero-frame-portrait.webp' }]),
   ];
   if (criticalOnly) return critical;
   return [

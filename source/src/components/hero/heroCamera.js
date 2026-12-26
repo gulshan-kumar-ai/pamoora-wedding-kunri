@@ -47,9 +47,9 @@ export const FLAMES = [
   [1039, 593, 621], [1084.5, 624.5, 659.5], [1142.4, 668, 710.5], [1223, 742, 797.6],
 ];
 
-const PHONE_ASPECT = 0.62;
-/** Screens wide enough to see past the core picture (phones held upright never do). */
-export const WINGS_QUERY = '(min-aspect-ratio: 62/100)';
+const PHONE_ASPECT = 0.68;
+/** Screens wide enough to see past the core picture (portrait phones never do). */
+export const WINGS_QUERY = '(min-aspect-ratio: 68/100)';
 
 /* Moments of the walk */
 export const LIGHT = [0.655, 0.745]; // the shrine fills with golden light
@@ -118,10 +118,10 @@ export function createCamera(W, H, L = H) {
 
   // Opening view: the whole courtyard along the foot of the screen, below the names
   const start = Math.max(
-    H * read(aspect, [0.5, 0.75, 1, 1.6], [0.00042, 0.00047, 0.00046, 0.00056]),
+    H * read(aspect, [0.5, 0.68, 1.0, 1.38, 1.75], [0.00042, 0.00045, 0.00056, 0.00057, 0.00056]),
     W / (upright ? CORE.width - 10 : WORLD_WIDTH - 10),
   );
-  const stairsY = H * read(aspect, [0.5, 0.75, 1, 1.6, 2.2], [0.79, 0.83, 0.87, 0.9, 0.945]);
+  const stairsY = H * read(aspect, [0.5, 0.68, 1.0, 1.5, 2.2], [0.79, 0.83, 0.875, 0.895, 0.945]);
   const doorStart = stairsY - (STAIRS_FOOT - DOOR) * start;
   const [gone, doorGone] = beyondPorch(W, H, L);
 

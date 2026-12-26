@@ -153,7 +153,7 @@ export default function HeroTitle({ wedding, style }) {
         </motion.h1>
 
         {/* Golden lotus outline divider */}
-        <motion.div variants={rise} className="mt-[clamp(4px,1.3svh,18px)] flex w-full justify-center">
+        <motion.div variants={rise} className="mt-[clamp(2px,0.75svh,12px)] flex w-full justify-center">
           <LotusDivider />
         </motion.div>
       </motion.div>

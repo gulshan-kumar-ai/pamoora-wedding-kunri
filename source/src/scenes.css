@@ -95,9 +95,9 @@ html.lenis body {
   }
 }
 .hero-type {
-  --hero-gap: clamp(5px, 1.45svh, 15px);
-  --hero-name: clamp(1.06rem, min(5.4vw, 3.25svh), 1.62rem);
-  --hero-mantra: clamp(1.18rem, min(5.1vw, 2.8svh), 1.56rem);
+  --hero-gap: clamp(3px, 1.05svh, 12px);
+  --hero-name: clamp(1.06rem, min(5.1vw, 3.05svh), 1.56rem);
+  --hero-mantra: clamp(1.16rem, min(4.9vw, 2.65svh), 1.52rem);
   --hero-date: clamp(0.8rem, min(3.7vw, 1.92svh), 1.04rem);
 }
 .hero-couple-name {
@@ -117,12 +117,12 @@ html.lenis body {
 @media (min-width: 640px) and (min-height: 501px) and (orientation: landscape) {
   .hero-type {
     --hero-gap: clamp(4px, 1.15svh, 14px);
-    --hero-name: clamp(1.35rem, min(3.35vw, 4.9svh), 3.65rem);
-    --hero-mantra: clamp(1.18rem, min(1.9vw, 2.75svh), 2.08rem);
+    --hero-name: clamp(1.85rem, min(4.0vw, 4.7svh), 3.4rem);
+    --hero-mantra: clamp(1.36rem, min(2.3vw, 2.65svh), 2.08rem);
     --hero-date: clamp(0.88rem, min(1.36vw, 2.08svh), 1.42rem);
   }
 }
-@media (min-width: 900px) and (min-height: 501px) and (orientation: landscape) {
+@media (min-width: 1280px) and (min-height: 501px) and (orientation: landscape) {
   .hero-type {
     --hero-gap: clamp(5px, 1.45svh, 15px);
     --hero-name: clamp(2.4rem, min(3.35vw, 5.1svh), 3.65rem);

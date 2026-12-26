@@ -34,7 +34,7 @@ function SecondaryMenu({ onQuickDetails, onReplay }) {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={t('moreOptions')}
-        className="group flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full text-[#800D23] transition-colors hover:bg-[#F6E8CC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BD8B24] sm:min-h-[40px] sm:min-w-[40px] short:!min-h-[34px] short:!min-w-[34px] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:min-h-[42px] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:min-w-[42px]"
+        className="group relative flex h-[30px] w-[30px] items-center justify-center rounded-full text-[#800D23] transition-colors hover:bg-[#F6E8CC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BD8B24] after:absolute after:-inset-x-1.5 after:-inset-y-2 after:content-[''] [@media(min-width:1280px)_and_(min-height:501px)_and_(orientation:landscape)]:h-[40px] [@media(min-width:1280px)_and_(min-height:501px)_and_(orientation:landscape)]:w-[40px] [@media(min-width:1280px)_and_(min-height:501px)_and_(orientation:landscape)]:after:inset-0"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-[18px] sm:w-[18px]" fill="currentColor" aria-hidden="true">
           <circle cx="5.5" cy="12" r="1.75" />
@@ -86,28 +86,29 @@ function SecondaryMenu({ onQuickDetails, onReplay }) {
 }
 
 /**
- * Cohesive royal ivory-and-gold top control capsule (Language · Music · More):
- *  - Anchored inside the top-right safe area across phones, tablets, and desktops so it never
- *    pushes down the golden arch or overlaps Ganesh Ji and the hanging bells.
- *  - Ultra-compact single pill on mobile, expanding "MUSIC ON / OFF" on wide desktops (>=900px landscape).
+ * Cohesive royal ivory-and-gold top control capsule (`[Globe EN] [Sound] [•••]`):
+ *  - Visually compact (~32px tall) warm translucent champagne-ivory pill tucked in the top-right
+ *    safe area with accessible >=44px touch targets (extended invisible hit area) so it never
+ *    covers the main floral roses, hanging bells, or Ganesh Ji, and never pushes the arch down.
+ *  - Icon-only music control below 1280px; expands "MUSIC ON" cleanly on wide desktops (>=1280px).
  */
 export default function TopBar({ onQuickDetails, onReplay }) {
   return (
     <div
       data-topbar
       dir="ltr"
-      className="pointer-events-none fixed right-[max(0.45rem,env(safe-area-inset-right))] top-[max(0.4rem,env(safe-area-inset-top))] z-50 flex justify-end sm:right-[max(1rem,env(safe-area-inset-right))] sm:top-[max(0.75rem,env(safe-area-inset-top))] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:right-[max(1.25rem,env(safe-area-inset-right))] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:top-[max(1rem,env(safe-area-inset-top))]"
+      className="pointer-events-none fixed right-[max(0.4rem,env(safe-area-inset-right))] top-[max(0.35rem,env(safe-area-inset-top))] z-50 flex justify-end sm:right-[max(0.85rem,env(safe-area-inset-right))] sm:top-[max(0.65rem,env(safe-area-inset-top))] [@media(min-width:1280px)_and_(min-height:501px)_and_(orientation:landscape)]:right-[max(1.25rem,env(safe-area-inset-right))] [@media(min-width:1280px)_and_(min-height:501px)_and_(orientation:landscape)]:top-[max(1rem,env(safe-area-inset-top))]"
     >
       <motion.div
-        className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-[#C9A24B]/80 bg-[#FFF9EE]/[0.94] px-0.5 py-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_18px_rgba(88,34,12,0.14)] sm:px-1 md:bg-[#FFF9EE]/90 md:backdrop-blur-md"
+        className="pointer-events-auto flex h-[32px] items-center rounded-full border border-[#C9A24B]/70 bg-[#FFF9EE]/90 px-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_14px_rgba(88,34,12,0.12)] backdrop-blur-sm md:backdrop-blur-md [@media(min-width:1280px)_and_(min-height:501px)_and_(orientation:landscape)]:h-[42px] [@media(min-width:1280px)_and_(min-height:501px)_and_(orientation:landscape)]:px-1"
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
         <LanguageMenu />
-        <span aria-hidden="true" className="h-3.5 w-px bg-[#C9A24B]/35 sm:h-4" />
+        <span aria-hidden="true" className="h-3.5 w-px bg-[#C9A24B]/35 xl:h-4" />
         <MusicToggle />
-        <span aria-hidden="true" className="h-3.5 w-px bg-[#C9A24B]/35 sm:h-4" />
+        <span aria-hidden="true" className="h-3.5 w-px bg-[#C9A24B]/35 xl:h-4" />
         <SecondaryMenu onQuickDetails={onQuickDetails} onReplay={onReplay} />
       </motion.div>
     </div>
