@@ -349,7 +349,6 @@ export const wedding = {
       mapQuery: '5HF8+WMG, Kunri, Pakistan',
       landmarks: [
         'The family residence of the Pamoora Pariwar in Kunri',
-        'Message the family when you reach Kunri and we will guide you to the door',
       ],
       hosts: 'Binyak, Rasam Ghori and the Baraat departures',
     },
@@ -364,7 +363,6 @@ export const wedding = {
       mapQuery: 'Al Fateh Marriage Hall, 5HP8+23X, Kunri, Pakistan',
       landmarks: [
         'Venue for the Lagan Sohan, Lagan Dawat, Haldi, Mehndi, Pre-Wedding Party and Mehfil',
-        'Volunteers will guide cars to the parking area from 7:00 PM',
       ],
       hosts: 'Lagan Sohan, Lagan Dawat, Haldi, Mehndi, Pre-Wedding Party and Mehfil',
     },
