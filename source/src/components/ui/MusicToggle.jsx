@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion';
 import { useAudio } from '../../audio';
 import { useLanguage } from '../../i18n';
 
@@ -44,20 +43,14 @@ export default function MusicToggle() {
       data-music-toggle=""
       aria-pressed={playing}
       aria-label={unavailable ? t('musicUnavailable') : playing ? t('musicPause') : t('musicPlay')}
-      className="flex min-h-[38px] min-w-[38px] items-center justify-center gap-2 rounded-full px-2 text-[#800D23] transition-colors hover:bg-[#F6E8CC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BD8B24] [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:min-h-[42px] [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:px-3 short:min-h-[34px] short:min-w-[34px] short:px-1.5"
+      className="flex min-h-[36px] min-w-[36px] items-center justify-center gap-2 rounded-full px-1.5 text-[#800D23] transition-colors hover:bg-[#F6E8CC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BD8B24] sm:min-h-[40px] sm:min-w-[40px] sm:px-2 short:!min-h-[34px] short:!min-w-[34px] short:!px-1.5 [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:min-h-[42px] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:px-3"
     >
-      <span className="flex h-4 w-4 items-center justify-center sm:h-[18px] sm:w-[18px]">{playing ? <Bars /> : <NoteIcon />}</span>
-      <AnimatePresence initial={false}>
-        <motion.span
-          key={unavailable ? 'unavail' : playing ? 'on' : 'off'}
-          initial={{ opacity: 0, width: 0 }}
-          animate={{ opacity: 1, width: 'auto' }}
-          exit={{ opacity: 0, width: 0 }}
-          className="hidden overflow-hidden whitespace-nowrap font-sans text-xs font-medium uppercase tracking-[0.16em] text-charcoal [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:inline"
-        >
-          {label}
-        </motion.span>
-      </AnimatePresence>
+      <span className="flex h-4 w-4 shrink-0 items-center justify-center sm:h-[18px] sm:w-[18px]">{playing ? <Bars /> : <NoteIcon />}</span>
+      <span
+        className="hidden min-w-[6.4em] whitespace-nowrap text-center font-sans text-xs font-medium uppercase tracking-[0.14em] text-charcoal [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:inline"
+      >
+        {label}
+      </span>
     </button>
   );
 }

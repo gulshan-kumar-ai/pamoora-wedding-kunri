@@ -53,7 +53,8 @@ export default function HeroScene({ wedding, onReady }) {
   const small = useIsSmallScreen();
   const narrowPhone = useMediaQuery('(max-width: 479px)');
   const laptopWidth = useMediaQuery('(max-width: 1366px)');
-  const isDesktopHero = useMediaQuery('(min-width: 900px) and (min-height: 501px) and (orientation: landscape)');
+  const isWideArchHero = useMediaQuery('(min-width: 640px) and (min-height: 501px) and (orientation: landscape)');
+  const isShortLandscape = useMediaQuery('(max-height: 500px) and (orientation: landscape)');
   const animateBig = animate && !small;
 
   const { camera, follow: walk, reduceMotion } = useWalk(stageRef);
@@ -94,7 +95,7 @@ export default function HeroScene({ wedding, onReady }) {
   const nearVisibility = useTransform(follow((v, cam) => (cam.nearer(v) > 2.9 ? 'hidden' : 'visible')));
 
   // The arch, Ganesh Ji and the names rise ahead of the temple's crown, so they never meet it
-  const frameRise = isDesktopHero ? 2.3 : 1.7;
+  const frameRise = isWideArchHero ? 2.3 : 1.7;
   const upperY = useTransform(follow((v, cam) => -frameRise * cam.crownRise(v)));
   const titleY = useTransform(follow((v, cam) => -1.6 * cam.crownRise(v)));
   const titleOpacity = useTransform(follow((v) => 1 - clamp01((v - 0.2) / 0.22)));
@@ -155,7 +156,7 @@ export default function HeroScene({ wedding, onReady }) {
         el.style.transform = '';
       });
     };
-  }, [animateBig, isDesktopHero]);
+  }, [animateBig, isWideArchHero]);
 
   // Through the doorway and smoothly unroll the invitation card into calm reading view
   const enter = () => scrollToY(Math.round(CARD_REST_AT * camera.H), 1.8);
@@ -235,7 +236,7 @@ export default function HeroScene({ wedding, onReady }) {
         >
           <div
             className={
-              isDesktopHero
+              isWideArchHero
                 ? 'absolute bottom-[clamp(6px,1.2svh,14px)] left-[clamp(1.2%,2.2vw,4.0%)] w-[clamp(104px,11.6vw,178px)]'
                 : 'absolute bottom-[max(4px,1.1svh)] left-[max(-4px,calc(50%-min(49vw,520px)))] w-[clamp(72px,21vw,120px)] sm:left-[max(10px,3vw)] sm:w-[clamp(120px,17vw,170px)] short:w-[13vw]'
             }
@@ -256,7 +257,7 @@ export default function HeroScene({ wedding, onReady }) {
 
           <div
             className={
-              isDesktopHero
+              isWideArchHero
                 ? 'absolute bottom-[clamp(6px,1.2svh,14px)] right-[clamp(1.2%,2.2vw,4.0%)] w-[clamp(104px,11.6vw,178px)]'
                 : 'absolute bottom-[max(4px,1.1svh)] right-[max(-4px,calc(50%-min(49vw,520px)))] w-[clamp(72px,21vw,120px)] sm:right-[max(10px,3vw)] sm:w-[clamp(120px,17vw,170px)] short:w-[13vw]'
             }
@@ -277,17 +278,12 @@ export default function HeroScene({ wedding, onReady }) {
         </motion.div>
 
         {/* 3 & 4 · Upper Sacred Frame + Florals + Hanging Bells + Ganesh Ji + Wedding Typography */}
-        {isDesktopHero ? (
+        {isWideArchHero ? (
           <>
-            <div className="hero-depth pointer-events-none absolute inset-x-0 top-[60px] z-10 flex justify-center" data-depth="7">
+            <div className="hero-depth pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center" data-depth="7">
               <motion.div
                 className="relative aspect-[1738/432] w-full max-w-[2600px]"
-                style={{
-                  y: upperY,
-                  visibility: upperVisibility,
-                  maskImage: 'linear-gradient(to bottom, transparent 0px, black 12px, black 100%)',
-                  WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 12px, black 100%)',
-                }}
+                style={{ y: upperY, visibility: upperVisibility }}
               >
                 <img
                   src={laptopWidth ? 'art/hero/arch-desktop-md.webp' : 'art/hero/arch-desktop.webp'}
@@ -308,7 +304,7 @@ export default function HeroScene({ wedding, onReady }) {
 
             <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center">
               <motion.div
-                className="relative mt-[clamp(56px,6.2svh,68px)] aspect-[508/610] w-[clamp(92px,min(8.0vw,14.8svh),220px)]"
+                className="relative mt-[clamp(6px,0.8svh,14px)] aspect-[508/610] w-[clamp(86px,min(9.5vw,17.8svh),255px)]"
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <div
@@ -339,11 +335,11 @@ export default function HeroScene({ wedding, onReady }) {
               </div>
             </div>
           </>
-        ) : (
+        ) : isShortLandscape ? (
           <>
             <div className="hero-depth pointer-events-none absolute inset-x-0 top-0 z-20" data-depth="7">
               <motion.div
-                className="absolute left-0 top-0 w-[clamp(64px,19.5vw,98px)] [@media(min-width:640px)_and_(min-height:620px)]:w-[clamp(112px,17vw,156px)] [@media(min-width:640px)_and_(min-height:501px)_and_(max-height:619px)]:w-[clamp(72px,11vw,96px)] short:!w-[clamp(46px,8vw,64px)]"
+                className="absolute left-0 top-0 w-[clamp(48px,8.5vw,68px)]"
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <img
@@ -352,14 +348,12 @@ export default function HeroScene({ wedding, onReady }) {
                   width={435}
                   height={398}
                   draggable="false"
-                  className={`h-auto w-full select-none sm:drop-shadow-[0_6px_14px_rgba(92,42,12,0.18)] ${
-                    animateHero ? 'amb amb-sway' : ''
-                  }`}
+                  className={`h-auto w-full select-none ${animateHero ? 'amb amb-sway' : ''}`}
                   style={animateHero ? { '--dur': '9s', '--amp': '0.55deg', transformOrigin: '0% 0%' } : undefined}
                 />
               </motion.div>
               <motion.div
-                className="absolute right-0 top-0 w-[clamp(64px,19.5vw,98px)] [@media(min-width:640px)_and_(min-height:620px)]:w-[clamp(112px,17vw,156px)] [@media(min-width:640px)_and_(min-height:501px)_and_(max-height:619px)]:w-[clamp(72px,11vw,96px)] short:!w-[clamp(46px,8vw,64px)]"
+                className="absolute right-0 top-0 w-[clamp(48px,8.5vw,68px)]"
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <div className="-scale-x-100">
@@ -369,49 +363,120 @@ export default function HeroScene({ wedding, onReady }) {
                     width={435}
                     height={398}
                     draggable="false"
-                    className={`h-auto w-full select-none sm:drop-shadow-[0_6px_14px_rgba(92,42,12,0.18)] ${
-                      animateHero ? 'amb amb-sway' : ''
-                    }`}
+                    className={`h-auto w-full select-none ${animateHero ? 'amb amb-sway' : ''}`}
                     style={animateHero ? { '--dur': '10.2s', '--amp': '0.55deg', '--delay': '1.2s', transformOrigin: '0% 0%' } : undefined}
                   />
                 </div>
               </motion.div>
             </div>
 
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center [@media(max-width:639px)_and_(min-height:501px)]:pt-[max(54px,calc(env(safe-area-inset-top)+48px))] [@media(max-width:639px)_and_(min-height:700px)]:pt-[max(58px,6.4svh)] [@media(min-width:640px)_and_(min-height:620px)]:pt-[max(58px,6svh)] [@media(min-width:640px)_and_(min-height:501px)_and_(max-height:619px)]:pt-[max(52px,9.2svh)] short:!pt-0">
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center">
               <motion.div
-                className="relative mx-auto aspect-[852/490] w-[min(100vw,calc(22.5svh*1.739))] [@media(max-width:639px)_and_(min-height:700px)]:w-[min(100vw,calc(23.5svh*1.739))] [@media(min-width:640px)_and_(min-height:620px)]:w-[min(78vw,calc(25.2svh*1.739),560px)] [@media(min-width:640px)_and_(min-height:501px)_and_(max-height:619px)]:w-[min(56vw,calc(19svh*1.739),340px)] short:!w-[min(25vw,116px)]"
+                className="relative mx-auto aspect-[1278/615] w-[min(28vw,130px)]"
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <img
-                  src={narrowPhone ? 'art/hero/golden-arch-md.webp' : 'art/hero/golden-arch.webp'}
+                  src="art/hero/golden-arch.webp"
                   alt=""
                   width={1278}
                   height={615}
                   draggable="false"
-                  className="absolute inset-x-0 top-0 block h-auto w-full select-none drop-shadow-[0_3px_8px_rgba(120,65,12,0.14)]"
+                  className="block h-full w-full select-none drop-shadow-[0_3px_8px_rgba(120,65,12,0.14)]"
                 />
-
-                <div className="absolute -translate-x-1/2" style={{ left: '20.89%', top: '35.6%', width: '8.45%' }}>
+                <div className="absolute -translate-x-1/2" style={{ left: '20.89%', top: '42.6%', width: '8.45%' }}>
                   <TempleBell side="left" animate={animateBells} />
                 </div>
-
-                <div className="absolute -translate-x-1/2" style={{ left: '79.11%', top: '35.6%', width: '8.45%' }}>
+                <div className="absolute -translate-x-1/2" style={{ left: '79.11%', top: '42.6%', width: '8.45%' }}>
                   <TempleBell side="right" animate={animateBells} />
                 </div>
+                <img
+                  fetchpriority="high"
+                  src="art/hero/ganesha.webp"
+                  alt={t('ganesha')}
+                  width={508}
+                  height={610}
+                  draggable="false"
+                  className="absolute left-1/2 top-[16%] w-[35%] -translate-x-1/2 select-none drop-shadow-[0_8px_16px_rgba(95,48,15,0.18)]"
+                />
+              </motion.div>
+              <div className="mt-0.5 w-full">
+                <HeroTitle wedding={wedding} style={{ opacity: titleOpacity, y: titleY, visibility: upperVisibility }} />
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center">
+            {/* Unified Portrait Sacred Ornamental Frame: Florals + Full-Width Golden Arch + Bells + Ganesh Ji */}
+            <motion.div
+              className="relative w-full overflow-x-clip"
+              style={{ y: upperY, visibility: upperVisibility }}
+            >
+              <div className="relative mx-auto w-full max-w-[1040px]">
+                {/* Full-span golden arch anchored near top edge; ends tuck seamlessly behind outer corner florals */}
+                <div className="relative left-1/2 aspect-[1278/615] w-[114%] max-w-none -translate-x-1/2 pt-0">
+                  <img
+                    src={narrowPhone ? 'art/hero/golden-arch-md.webp' : 'art/hero/golden-arch.webp'}
+                    alt=""
+                    width={1278}
+                    height={615}
+                    draggable="false"
+                    className="block h-full w-full select-none drop-shadow-[0_3px_8px_rgba(120,65,12,0.14)]"
+                  />
+                  <div className="absolute -translate-x-1/2" style={{ left: '20.89%', top: '42.6%', width: '8.0%' }}>
+                    <TempleBell side="left" animate={animateBells} />
+                  </div>
+                  <div className="absolute -translate-x-1/2" style={{ left: '79.11%', top: '42.6%', width: '8.0%' }}>
+                    <TempleBell side="right" animate={animateBells} />
+                  </div>
+                </div>
 
+                {/* Symmetrical floral corners seamlessly joining the arch shoulders inside same parent box */}
+                <div className="hero-depth pointer-events-none absolute inset-0 z-20" data-depth="7">
+                  <div className="absolute left-0 top-0 w-[29.5%]">
+                    <img
+                      src="art/hero/floral-corner-left.webp"
+                      alt=""
+                      width={435}
+                      height={398}
+                      draggable="false"
+                      className={`h-auto w-full select-none sm:drop-shadow-[0_6px_14px_rgba(92,42,12,0.18)] ${
+                        animateHero ? 'amb amb-sway' : ''
+                      }`}
+                      style={animateHero ? { '--dur': '9s', '--amp': '0.55deg', transformOrigin: '0% 0%' } : undefined}
+                    />
+                  </div>
+                  <div className="absolute right-0 top-0 w-[29.5%]">
+                    <div className="-scale-x-100">
+                      <img
+                        src="art/hero/floral-corner-left.webp"
+                        alt=""
+                        width={435}
+                        height={398}
+                        draggable="false"
+                        className={`h-auto w-full select-none sm:drop-shadow-[0_6px_14px_rgba(92,42,12,0.18)] ${
+                          animateHero ? 'amb amb-sway' : ''
+                        }`}
+                        style={animateHero ? { '--dur': '10.2s', '--amp': '0.55deg', '--delay': '1.2s', transformOrigin: '0% 0%' } : undefined}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Sacred glow + Ganesh Ji centered beneath the arch crown */}
                 <div
                   aria-hidden="true"
                   className={`hero-ganesha-glow pointer-events-none absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 rounded-full ${
                     animate ? 'amb amb-breathe' : ''
                   }`}
                   style={{
-                    width: '86%',
-                    height: '125%',
+                    width: '56%',
+                    height: '88%',
                     ...(animate ? { '--dur': '8s' } : {}),
                   }}
                 />
-                {animate && <div aria-hidden="true" className="amb amb-halo hero-ganesha-light left-1/2 top-[50%] h-[112%] w-[66%]" />}
+                {animate && (
+                  <div aria-hidden="true" className="amb amb-halo hero-ganesha-light left-1/2 top-[52%] h-[82%] w-[44%]" />
+                )}
 
                 <img
                   fetchpriority="high"
@@ -420,15 +485,15 @@ export default function HeroScene({ wedding, onReady }) {
                   width={508}
                   height={610}
                   draggable="false"
-                  className="absolute left-1/2 top-[15.2%] w-[41.2%] -translate-x-1/2 select-none drop-shadow-[0_8px_16px_rgba(95,48,15,0.18)]"
+                  className="absolute left-1/2 top-[16.5%] z-10 w-[33%] -translate-x-1/2 select-none drop-shadow-[0_8px_16px_rgba(95,48,15,0.18)]"
                 />
-              </motion.div>
-
-              <div className="mt-[clamp(0px,0.5svh,8px)] w-full short:mt-0.5">
-                <HeroTitle wedding={wedding} style={{ opacity: titleOpacity, y: titleY, visibility: upperVisibility }} />
               </div>
+            </motion.div>
+
+            <div className="mt-[clamp(2px,0.8svh,10px)] w-full [@media(min-width:640px)_and_(min-height:620px)]:-mt-2">
+              <HeroTitle wedding={wedding} style={{ opacity: titleOpacity, y: titleY, visibility: upperVisibility }} />
             </div>
-          </>
+          </div>
         )}
 
         {/* 5 · Subtle Floating Rose Petals (kept clear of the text center) */}

@@ -48,21 +48,19 @@ function CourtFrame({ landscape }) {
           src="art/hero/arch-desktop.webp"
           alt=""
           draggable="false"
-          className="absolute left-1/2 top-[60px] aspect-[1738/432] h-auto w-full max-w-none -translate-x-1/2 select-none"
-          style={{
-            maskImage: 'linear-gradient(to bottom, transparent 0px, black 12px, black 100%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 12px, black 100%)',
-          }}
+          className="absolute left-1/2 top-0 aspect-[1738/432] h-auto w-full max-w-none -translate-x-1/2 select-none"
         />
       </>
     );
   }
-  const corner = 'absolute top-0 h-auto w-[clamp(64px,19.5vw,98px)] [@media(min-width:640px)_and_(min-height:620px)]:w-[clamp(112px,17vw,156px)] [@media(min-width:640px)_and_(min-height:501px)_and_(max-height:619px)]:w-[clamp(72px,11vw,96px)] short:!w-[clamp(46px,8vw,64px)] select-none';
+  const corner = 'absolute top-0 h-auto w-[29.5%] short:!w-[clamp(48px,8.5vw,68px)] select-none';
   return (
-    <>
-      <img src="art/hero/floral-corner-left.webp" alt="" draggable="false" className={`${corner} left-0`} />
-      <img src="art/hero/floral-corner-left.webp" alt="" draggable="false" className={`${corner} right-0 -scale-x-100`} />
-    </>
+    <div className="pointer-events-none absolute inset-x-0 top-0 overflow-x-clip">
+      <div className="relative mx-auto aspect-[1278/615] w-full max-w-[1040px]">
+        <img src="art/hero/floral-corner-left.webp" alt="" draggable="false" className={`${corner} left-0`} />
+        <img src="art/hero/floral-corner-left.webp" alt="" draggable="false" className={`${corner} right-0 -scale-x-100`} />
+      </div>
+    </div>
   );
 }
 
@@ -88,7 +86,7 @@ export default function GardenCourtyardScene({ wedding }) {
   const place = useRef(card);
   place.current = card;
   const wide = useMediaQuery(WINGS_QUERY);
-  const landscape = useMediaQuery('(min-width: 900px) and (min-height: 501px) and (orientation: landscape)');
+  const landscape = useMediaQuery('(min-width: 640px) and (min-height: 501px) and (orientation: landscape)');
 
   // With motion reduced the court simply stands there while the temple fades
   const still = reduceMotion;
