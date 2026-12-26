@@ -9,6 +9,7 @@ import { useLanguage } from '../../i18n';
  *  - Wide / Desktop frame (`arch-desktop.webp`): 1738 × 432 (hooks at x = 33.54% / 66.46%, y = 12.07%)
  */
 const PORTRAIT_BOX = '1278 / 615';
+const TABLET_BOX = '1316 / 544';
 const WIDE_BOX = '1738 / 432';
 
 /**
@@ -18,7 +19,7 @@ const WIDE_BOX = '1738 / 432';
  *   Layer 4: Independent centered Ganesh Ji with lotus pedestal, soft contact shadow & subtle aura
  */
 export default function HeroOrnamentFrame({
-  mode, // 'wide' | 'short' | 'portrait'
+  mode, // 'wide' | 'tablet' | 'short' | 'portrait'
   laptopWidth = false,
   animate = true,
   animateHero = true,
@@ -157,7 +158,71 @@ export default function HeroOrnamentFrame({
     );
   }
 
-  // Unified Portrait & Upright Tablet Frame:
+  if (mode === 'tablet') {
+    // Near-square & short-portrait / upright-tablet variant (0.72 <= aspect < 0.96, e.g. 589x704, 600x800, 640x704, 768x1024):
+    // Reduces upper ornamental header by ~15% and Ganesh Ji by ~14% relative to unconstrained portrait,
+    // keeps Layer 5 (invocation + couples + lotus) in flex flow directly beneath Ganesha (10–14px clear),
+    // and preserves full-width connected floral corners & anchored eyelets at (20.54% / 79.46%, 48.08%).
+    return (
+      <>
+        <div className="hero-depth pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center pt-[max(4px,env(safe-area-inset-top))]" data-depth="7">
+          <motion.div
+            data-ornament-frame="tablet"
+            className="relative w-full"
+            style={{ aspectRatio: TABLET_BOX, y: upperY, visibility: upperVisibility }}
+          >
+            <img
+              fetchpriority="high"
+              src="art/hero/hero-frame-tablet.webp"
+              alt=""
+              width={1316}
+              height={544}
+              draggable="false"
+              className="block h-full w-full select-none drop-shadow-[0_3px_8px_rgba(120,65,12,0.14)]"
+            />
+            <div className="absolute -translate-x-1/2" style={{ left: '20.54%', top: '48.08%', width: '7.4%' }}>
+              <TempleBell side="left" animate={animateBells} />
+            </div>
+            <div className="absolute -translate-x-1/2" style={{ left: '79.46%', top: '48.08%', width: '7.4%' }}>
+              <TempleBell side="right" animate={animateBells} />
+            </div>
+          </motion.div>
+        </div>
+
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center pt-[max(4px,env(safe-area-inset-top))]">
+          <motion.div
+            className="relative mt-[clamp(26px,6.45vw,52px)] aspect-[508/610] w-[clamp(112px,min(27.2vw,22.8svh),224px)]"
+            style={{ y: upperY, visibility: upperVisibility }}
+          >
+            <div
+              aria-hidden="true"
+              className={`hero-ganesha-glow pointer-events-none absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 rounded-full ${
+                animate ? 'amb amb-breathe' : ''
+              }`}
+              style={{ width: '165%', height: '140%', ...(animate ? { '--dur': '8s' } : {}) }}
+            />
+            {animate && <div aria-hidden="true" className="amb amb-halo hero-ganesha-light left-1/2 top-[44%] h-[128%] w-[150%]" />}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-[-2%] left-1/2 h-[8%] w-[78%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(92,42,12,0.22)_0%,transparent_72%)]"
+            />
+            <img
+              fetchpriority="high"
+              src="art/hero/ganesha.webp"
+              alt={t('ganesha')}
+              width={508}
+              height={610}
+              draggable="false"
+              className="relative h-full w-full select-none drop-shadow-[0_8px_16px_rgba(95,48,15,0.18)]"
+            />
+          </motion.div>
+          <div className="mt-[clamp(10px,1.7svh,15px)] w-full">{children}</div>
+        </div>
+      </>
+    );
+  }
+
+  // Unified Portrait Frame:
   // Single seamless pre-composited `hero-frame-portrait.webp` (1278×615) in one relative coordinate box,
   // zero disconnected floral edges, exact normalized bell anchors, and centered independent Ganesh Ji.
   return (
@@ -211,13 +276,13 @@ export default function HeroOrnamentFrame({
             width={508}
             height={610}
             draggable="false"
-            className="absolute left-1/2 top-[15.2%] z-10 w-[32%] -translate-x-1/2 select-none drop-shadow-[0_8px_16px_rgba(95,48,15,0.18)]"
+            className="absolute left-1/2 top-[15.2%] z-10 w-[min(32%,23.5svh)] -translate-x-1/2 select-none drop-shadow-[0_8px_16px_rgba(95,48,15,0.18)]"
           />
         </div>
       </motion.div>
 
       {/* Layer 5 · Invocation & both couples */}
-      <div className="mt-[clamp(1px,0.5svh,8px)] w-full [@media(min-width:640px)_and_(min-height:620px)]:-mt-3">
+      <div className="mt-[clamp(1px,0.5svh,8px)] w-full">
         {children}
       </div>
     </div>

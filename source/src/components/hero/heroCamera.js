@@ -112,17 +112,34 @@ function beyondPorch(W, H, L) {
  * Works out the walk for a W × H screen. L is the screen's height once a phone's address bar has slid
  * away: the picture is composed for H, and reaches down to L throughout.
  */
-export function createCamera(W, H, L = H) {
+export function createCamera(W, H, L = H, minCrownTop = 0) {
   const aspect = W / H;
   const upright = aspect < PHONE_ASPECT;
 
   // Opening view: the whole courtyard along the foot of the screen, below the names
-  const start = Math.max(
-    H * read(aspect, [0.5, 0.68, 1.0, 1.38, 1.75], [0.00042, 0.00045, 0.00056, 0.00057, 0.00056]),
+  let start = Math.max(
+    H * read(aspect, [0.5, 0.643, 0.837, 1.0, 1.38, 1.75], [0.00042, 0.000435, 0.000475, 0.000545, 0.00057, 0.00056]),
     W / (upright ? CORE.width - 10 : WORLD_WIDTH - 10),
   );
-  const stairsY = H * read(aspect, [0.5, 0.68, 1.0, 1.5, 2.2], [0.79, 0.83, 0.875, 0.895, 0.945]);
-  const doorStart = stairsY - (STAIRS_FOOT - DOOR) * start;
+  let stairsY = H * read(aspect, [0.5, 0.643, 0.837, 1.0, 1.5, 2.2], [0.79, 0.842, 0.878, 0.88, 0.895, 0.945]);
+  let doorStart = stairsY - (STAIRS_FOOT - DOOR) * start;
+
+  // Content-driven collision guard: guarantee visible temple crown stays clear below HeroTitle / lotus divider
+  const defaultCrown = doorStart - (DOOR - CROWN) * start;
+  if (minCrownTop > defaultCrown && minCrownTop < H - 60) {
+    const needed = minCrownTop - defaultCrown;
+    const maxStairs = Math.max(stairsY, H * (aspect >= 1.35 ? 0.96 : 0.925));
+    const shiftStairs = Math.min(needed, Math.max(0, maxStairs - stairsY));
+    stairsY += shiftStairs;
+    doorStart = stairsY - (STAIRS_FOOT - DOOR) * start;
+    if (minCrownTop > doorStart - (DOOR - CROWN) * start) {
+      const availAbove = Math.max(120, stairsY - minCrownTop);
+      const maxScaleForGap = availAbove / (STAIRS_FOOT - CROWN);
+      const floorScale = W / (upright ? CORE.width - 10 : WORLD_WIDTH - 10);
+      start = Math.max(floorScale, Math.min(start, maxScaleForGap));
+      doorStart = stairsY - (STAIRS_FOOT - DOOR) * start;
+    }
+  }
   const [gone, doorGone] = beyondPorch(W, H, L);
 
   const carpet = Math.max(H * 0.00136, start * 2);

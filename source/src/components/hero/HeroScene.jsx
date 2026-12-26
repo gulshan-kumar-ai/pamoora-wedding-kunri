@@ -52,7 +52,8 @@ export default function HeroScene({ wedding, onReady }) {
   const animate = useAmbient(ref);
   const small = useIsSmallScreen();
   const laptopWidth = useMediaQuery('(max-width: 1366px)');
-  const isWideArchHero = useMediaQuery('(min-width: 640px) and (min-height: 501px) and (orientation: landscape)');
+  const isWideArchHero = useMediaQuery('(min-aspect-ratio: 96/100) and (min-height: 501px)');
+  const isTabletArchHero = useMediaQuery('(min-aspect-ratio: 72/100) and (max-aspect-ratio: 9599/10000) and (min-height: 501px)');
   const isShortLandscape = useMediaQuery('(max-height: 500px) and (orientation: landscape)');
   const animateBig = animate && !small;
 
@@ -64,6 +65,7 @@ export default function HeroScene({ wedding, onReady }) {
   const arrived = useRef(new Set());
   const onPainted = useCallback(
     (src) => {
+      if (arrived.current.has(src)) return;
       arrived.current.add(src);
       if (arrived.current.size >= 3) {
         setPainted(true);
@@ -180,7 +182,7 @@ export default function HeroScene({ wedding, onReady }) {
         <motion.div aria-hidden="true" className="hero-ivory-bg absolute inset-0" style={{ visibility: backVisibility }} />
 
         {/* Composed for the screen with a phone's address bar showing; the picture runs on below it */}
-        <div ref={stageRef} className="relative h-[100svh] w-full">
+        <div ref={stageRef} data-hero-stage="" className="relative h-[100svh] w-full">
 
         {/* 1 · The courtyard: temple, stairs, carpet, gardens and diyas in one picture */}
         <motion.div
@@ -278,7 +280,7 @@ export default function HeroScene({ wedding, onReady }) {
 
         {/* 3 & 4 · Upper Sacred Frame + Florals + Hanging Bells + Ganesh Ji + Wedding Typography */}
         <HeroOrnamentFrame
-          mode={isWideArchHero ? 'wide' : isShortLandscape ? 'short' : 'portrait'}
+          mode={isWideArchHero ? 'wide' : isShortLandscape ? 'short' : isTabletArchHero ? 'tablet' : 'portrait'}
           laptopWidth={laptopWidth}
           animate={animate}
           animateHero={animateHero}

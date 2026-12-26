@@ -36,7 +36,8 @@ const QuickDetailsModal = lazy(loadQuickDetails);
 
 function getHeroPreloadList(criticalOnly = false) {
   if (typeof window === 'undefined') return [];
-  const isDesktop = window.matchMedia('(min-width: 640px) and (min-height: 501px) and (orientation: landscape)').matches;
+  const isWide = window.matchMedia('(min-aspect-ratio: 96/100) and (min-height: 501px)').matches;
+  const isTablet = window.matchMedia('(min-aspect-ratio: 72/100) and (max-aspect-ratio: 9599/10000) and (min-height: 501px)').matches;
   const small = window.matchMedia('(max-width: 767px)').matches;
   const wide = window.matchMedia(WINGS_QUERY).matches;
   const critical = [
@@ -44,14 +45,14 @@ function getHeroPreloadList(criticalOnly = false) {
     { fallback: pickSrc(CORE, small) },
     { fallback: pickSrc(SHRINE, small) },
     { fallback: pickSrc(ARCHES, small) },
-    ...(isDesktop
+    ...(isWide
       ? [{ fallback: window.matchMedia('(max-width: 1366px)').matches ? 'art/hero/arch-desktop-md.webp' : 'art/hero/arch-desktop.webp' }]
-      : [{ fallback: 'art/hero/hero-frame-portrait.webp' }]),
+      : [{ fallback: isTablet ? 'art/hero/hero-frame-tablet.webp' : 'art/hero/hero-frame-portrait.webp' }]),
   ];
   if (criticalOnly) return critical;
   return [
     ...critical,
-    ...(isDesktop
+    ...(isWide
       ? [{ fallback: 'art/hero/bell-desktop-body.webp' }]
       : [{ fallback: 'art/hero/bell-body.webp' }]),
     { fallback: 'art/hero/bell-clapper.webp' },

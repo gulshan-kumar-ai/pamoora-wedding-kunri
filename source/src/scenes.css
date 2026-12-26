@@ -106,18 +106,18 @@ html.lenis body {
     0 0 18px rgba(255, 244, 222, 0.85),
     0 2px 8px rgba(120, 7, 29, 0.14);
 }
-@media (min-width: 640px) and (min-height: 620px) {
+@media (min-width: 520px) and (min-height: 501px) {
   .hero-type {
-    --hero-gap: clamp(3px, 0.85svh, 9px);
-    --hero-name: clamp(1.42rem, min(3.4vw, 2.8svh), 2.15rem);
-    --hero-mantra: clamp(1.28rem, min(2.6vw, 2.25svh), 1.65rem);
+    --hero-gap: clamp(4px, 0.95svh, 10px);
+    --hero-name: clamp(1.38rem, min(4.2vw, 3.7svh), 2.15rem);
+    --hero-mantra: clamp(1.32rem, min(3.85vw, 2.75svh), 1.72rem);
     --hero-date: clamp(0.9rem, min(1.9vw, 1.6svh), 1.12rem);
   }
 }
-@media (min-width: 640px) and (min-height: 501px) and (orientation: landscape) {
+@media (min-aspect-ratio: 96/100) and (min-height: 501px) {
   .hero-type {
     --hero-gap: clamp(4px, 1.15svh, 14px);
-    --hero-name: clamp(1.85rem, min(4.0vw, 4.7svh), 3.4rem);
+    --hero-name: clamp(1.72rem, min(4.0vw, 4.4svh), 3.35rem);
     --hero-mantra: clamp(1.36rem, min(2.3vw, 2.65svh), 2.08rem);
     --hero-date: clamp(0.88rem, min(1.36vw, 2.08svh), 1.42rem);
   }

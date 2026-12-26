@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { brideFormal, brideFull, groomFormal, groomFull } from '../ui/names';
 import { useLanguage } from '../../i18n';
 import { useIntro } from '../../intro';
 
 const isDevanagari = (s) => /[ऀ-ॿ]/.test(s);
+let introPlayed = false;
 
 const container = {
   hidden: {},
@@ -73,19 +75,35 @@ export default function HeroTitle({ wedding, style }) {
   const [first, second] = couples;
   const rtl = language === 'ur' || language === 'sd';
 
+  useEffect(() => {
+    window.dispatchEvent(new Event('hero-title-layout'));
+  }, [language, wedding]);
+
+  useEffect(() => {
+    if (!opened) {
+      introPlayed = false;
+      return undefined;
+    }
+    if (introPlayed) return undefined;
+    const timer = setTimeout(() => { introPlayed = true; }, 650);
+    return () => clearTimeout(timer);
+  }, [opened]);
+
+  const initialVariant = opened && introPlayed ? 'show' : 'hidden';
+
   return (
     <motion.div
       data-hero-title=""
       style={style}
       className="hero-type relative z-20 flex w-full max-w-full flex-col items-center px-1 text-center min-[380px]:px-2 sm:px-6"
     >
-      <motion.div variants={container} initial="hidden" animate={opened ? 'show' : 'hidden'} className="flex w-full max-w-full flex-col items-center">
+      <motion.div variants={container} initial={initialVariant} animate={opened ? 'show' : 'hidden'} className="flex w-full max-w-full flex-col items-center">
         {/* Calligraphic bronze mantra directly on warm ivory */}
         {invocation && (
           <motion.p
             variants={rise}
             dir="ltr"
-            className={`max-w-[92vw] whitespace-nowrap leading-[1.1] text-[#783E10] ${
+            className={`max-w-[92vw] whitespace-nowrap leading-[1.1] text-[#66310A] [text-shadow:0_1px_0_rgba(255,250,238,0.85)] ${
               isDevanagari(invocation)
                 ? 'font-deva text-[length:var(--hero-mantra)] font-semibold tracking-wide'
                 : 'font-script tracking-[0.02em] [word-spacing:0.18em] text-[length:var(--hero-mantra)]'
