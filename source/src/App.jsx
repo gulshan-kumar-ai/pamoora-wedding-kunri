@@ -52,10 +52,6 @@ function getHeroPreloadList(criticalOnly = false) {
   if (criticalOnly) return critical;
   return [
     ...critical,
-    ...(isWide
-      ? [{ fallback: 'art/hero/bell-desktop-body.webp' }]
-      : [{ fallback: 'art/hero/bell-body.webp' }]),
-    { fallback: 'art/hero/bell-clapper.webp' },
     ...(wide ? WINGS.map((p) => ({ fallback: pickSrc(p, small) })) : []),
     { fallback: pickSrc(FOOT, small) },
     { fallback: 'art/hero/kalash-left.webp' },

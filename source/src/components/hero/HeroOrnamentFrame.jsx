@@ -49,10 +49,10 @@ export default function HeroOrnamentFrame({
               draggable="false"
               className="block h-full w-full select-none drop-shadow-[0_4px_12px_rgba(120,65,12,0.16)]"
             />
-            <div className="absolute -translate-x-1/2" style={{ left: '33.54%', top: '12.07%', width: '2.35%' }}>
+            <div className="absolute -translate-x-1/2" style={{ left: '33.54%', top: '12.40%', width: '2.35%' }}>
               <TempleBell side="left" desktop animate={animateBells} />
             </div>
-            <div className="absolute -translate-x-1/2" style={{ left: '66.46%', top: '12.07%', width: '2.35%' }}>
+            <div className="absolute -translate-x-1/2" style={{ left: '66.46%', top: '12.40%', width: '2.35%' }}>
               <TempleBell side="right" desktop animate={animateBells} />
             </div>
           </motion.div>
@@ -136,10 +136,10 @@ export default function HeroOrnamentFrame({
               draggable="false"
               className="block h-full w-full select-none drop-shadow-[0_3px_8px_rgba(120,65,12,0.14)]"
             />
-            <div className="absolute -translate-x-1/2" style={{ left: '20.89%', top: '42.6%', width: '8.45%' }}>
+            <div className="absolute -translate-x-1/2" style={{ left: '20.89%', top: '40.80%', width: '8.5%' }}>
               <TempleBell side="left" animate={animateBells} />
             </div>
-            <div className="absolute -translate-x-1/2" style={{ left: '79.11%', top: '42.6%', width: '8.45%' }}>
+            <div className="absolute -translate-x-1/2" style={{ left: '79.11%', top: '40.80%', width: '8.5%' }}>
               <TempleBell side="right" animate={animateBells} />
             </div>
             <img
@@ -180,10 +180,10 @@ export default function HeroOrnamentFrame({
               draggable="false"
               className="block h-full w-full select-none drop-shadow-[0_3px_8px_rgba(120,65,12,0.14)]"
             />
-            <div className="absolute -translate-x-1/2" style={{ left: '20.54%', top: '48.08%', width: '7.4%' }}>
+            <div className="absolute -translate-x-1/2" style={{ left: '20.54%', top: '45.85%', width: '7.5%' }}>
               <TempleBell side="left" animate={animateBells} />
             </div>
-            <div className="absolute -translate-x-1/2" style={{ left: '79.46%', top: '48.08%', width: '7.4%' }}>
+            <div className="absolute -translate-x-1/2" style={{ left: '79.46%', top: '45.85%', width: '7.5%' }}>
               <TempleBell side="right" animate={animateBells} />
             </div>
           </motion.div>
@@ -245,11 +245,11 @@ export default function HeroOrnamentFrame({
             data-depth="7"
           />
 
-          {/* Layer 3 · Animated hanging bells locked strictly inside the frame coordinate space */}
-          <div className="absolute -translate-x-1/2" style={{ left: '19.80%', top: '44.20%', width: '8.3%' }}>
+          {/* Layer 3 & 4 · Fixed mounting rings + animated vector bells locked strictly in frame coordinates */}
+          <div className="absolute -translate-x-1/2" style={{ left: '19.80%', top: '42.35%', width: '8.4%' }}>
             <TempleBell side="left" animate={animateBells} />
           </div>
-          <div className="absolute -translate-x-1/2" style={{ left: '80.20%', top: '44.20%', width: '8.3%' }}>
+          <div className="absolute -translate-x-1/2" style={{ left: '80.20%', top: '42.35%', width: '8.4%' }}>
             <TempleBell side="right" animate={animateBells} />
           </div>
 

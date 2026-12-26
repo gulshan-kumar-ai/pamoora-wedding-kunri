@@ -117,11 +117,12 @@ function stepPhysics(dt) {
       const gustCycle = ((simTime - b.gustPhase) % 13.5 + 13.5) % 13.5;
       const gustEnv = gustCycle < 4.4 ? Math.sin((Math.PI * gustCycle) / 4.4) ** 2 : 0;
 
-      // Steady near-resonant ambient drive (yields ~±3.4°–4.7° calm) + breeze modulation (~±6.2°–7.5°)
-      const calmAmp = 1.0 + 0.14 * Math.sin(simTime * 0.43 + b.phase);
+      // Steady near-resonant ambient drive (yields ~±3.4°–4.8° calm) + gentle multi-harmonic breeze (~±6.2°–7.5°)
+      const calmAmp = 1.0 + 0.16 * Math.sin(simTime * 0.43 + b.phase) + 0.08 * Math.cos(simTime * 0.27 + b.phase * 0.7);
       const baseDrive =
-        1.68 * calmAmp * Math.sin(w * simTime + b.phase) +
-        0.34 * Math.sin(w * 0.83 * simTime + b.phase * 1.7);
+        1.72 * calmAmp * Math.sin(w * simTime + b.phase) +
+        0.38 * Math.sin(w * 0.81 * simTime + b.phase * 1.7) +
+        0.16 * Math.cos(w * 1.19 * simTime + b.phase * 0.5);
       const gustDrive = gustEnv * 2.15 * Math.sin(w * simTime + b.phase + 0.2);
       const draftDrive = scrollTorque * (1.25 * dirSign + 0.4 * Math.sin(w * simTime));
 
@@ -164,8 +165,7 @@ function tick(now) {
     return;
   }
 
-  const scrolling = typeof document !== 'undefined' && document.documentElement.classList.contains('is-scrolling');
-  if (!scrolling && (!lastFrameSent || now - lastFrameSent >= MIN_FRAME_MS)) {
+  if (!lastFrameSent || now - lastFrameSent >= MIN_FRAME_MS) {
     const dt = lastPerf ? (now - lastPerf) / 1000 : 0.016;
     lastPerf = now;
     lastFrameSent = now;
