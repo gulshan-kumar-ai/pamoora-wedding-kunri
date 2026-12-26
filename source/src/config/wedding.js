@@ -303,6 +303,19 @@ export const wedding = {
       dressColors: ['sindoor', 'gold'],
       description: 'Dr. Grouve Kumar\'s royal baraat sets out from Pamoora House, Kunri for Mithi, carrying the family\'s joy and blessings to the bride\'s home.',
     },
+    // ── Saturday 30 January · Kunri ──
+    {
+      id: 'vinayak-gulshan',
+      motif: 'lotus',
+      title: 'Binyak Gulshan',
+      short: 'Binyak Gulshan',
+      start: '2027-01-30T11:00:00+05:00',
+      end: null,
+      venueId: 'residence',
+      dressCode: 'Traditional',
+      dressColors: ['sindoor', 'gold'],
+      description: 'The sacred Binyak (Vinayak Puja) for Engr. Gulshan Kumar, seeking Lord Ganesha\'s blessings before the baraat.',
+    },
     // ── Sunday 31 January · Kunri → Karachi ──
     {
       id: 'baraat-gulshan',

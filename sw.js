@@ -1,6 +1,6 @@
 // Versioned service worker for fast repeat opens and reloads on Android/iOS mobile apps.
 // Build stamp is updated by vite.config.js during build so new releases replace stale caches.
-const CACHE_NAME = 'pamoora-wedding-my4pefu6';
+const CACHE_NAME = 'pamoora-wedding-my4phy1g';
 
 const PRECACHE_URLS = [
   './',
