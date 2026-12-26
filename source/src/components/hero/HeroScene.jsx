@@ -338,7 +338,7 @@ export default function HeroScene({ wedding, onReady }) {
           <>
             <div className="hero-depth pointer-events-none absolute inset-x-0 top-0 z-20" data-depth="7">
               <motion.div
-                className="absolute left-0 top-0 w-[clamp(72px,22vw,106px)] [@media(min-width:640px)_and_(min-height:501px)]:w-[clamp(148px,24vw,230px)] short:w-[15vw]"
+                className="absolute left-0 top-0 w-[clamp(64px,19.5vw,98px)] [@media(min-width:640px)_and_(min-height:501px)]:w-[clamp(112px,17vw,156px)] [@media(min-width:640px)_and_(max-width:899px)_and_(orientation:landscape)]:w-[clamp(80px,12.5vw,112px)] short:!w-[clamp(56px,10vw,76px)]"
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <img
@@ -354,7 +354,7 @@ export default function HeroScene({ wedding, onReady }) {
                 />
               </motion.div>
               <motion.div
-                className="absolute right-0 top-0 w-[clamp(72px,22vw,106px)] [@media(min-width:640px)_and_(min-height:501px)]:w-[clamp(148px,24vw,230px)] short:w-[15vw]"
+                className="absolute right-0 top-0 w-[clamp(64px,19.5vw,98px)] [@media(min-width:640px)_and_(min-height:501px)]:w-[clamp(112px,17vw,156px)] [@media(min-width:640px)_and_(max-width:899px)_and_(orientation:landscape)]:w-[clamp(80px,12.5vw,112px)] short:!w-[clamp(56px,10vw,76px)]"
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <div className="-scale-x-100">
@@ -373,7 +373,7 @@ export default function HeroScene({ wedding, onReady }) {
               </motion.div>
             </div>
 
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center [@media(max-width:639px)_and_(min-height:501px)]:pt-[max(46px,calc(env(safe-area-inset-top)+40px))] [@media(max-width:639px)_and_(min-height:700px)]:pt-[max(54px,6svh)] [@media(min-width:640px)_and_(min-height:501px)]:pt-[max(16px,2svh)] short:pt-0">
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center [@media(max-width:639px)_and_(min-height:501px)]:pt-[max(54px,calc(env(safe-area-inset-top)+48px))] [@media(max-width:639px)_and_(min-height:700px)]:pt-[max(58px,6.4svh)] [@media(min-width:640px)_and_(min-height:501px)]:pt-[max(58px,6svh)] [@media(min-width:640px)_and_(max-width:899px)_and_(orientation:landscape)]:pt-[max(16px,2.5svh)] short:!pt-0">
               <motion.div
                 className="relative mx-auto aspect-[852/490] w-[min(100vw,calc(22.5svh*1.739))] [@media(max-width:639px)_and_(min-height:700px)]:w-[min(100vw,calc(23.5svh*1.739))] [@media(min-width:640px)_and_(min-height:501px)]:w-[min(78vw,calc(25.2svh*1.739),560px)] short:w-[min(28vw,130px)]"
                 style={{ y: upperY, visibility: upperVisibility }}

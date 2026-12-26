@@ -34,15 +34,13 @@ function SecondaryMenu({ onQuickDetails, onReplay }) {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={t('moreOptions')}
-        className="group flex min-h-[44px] min-w-[44px] items-center justify-center focus:outline-none"
+        className="group flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full text-[#800D23] transition-colors hover:bg-[#F6E8CC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BD8B24] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:min-h-[42px] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:min-w-[42px]"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DDB65D]/80 bg-[#FFF8EE]/95 text-[#800D23] shadow-[0_4px_14px_rgba(95,45,15,0.14)] transition-colors group-hover:bg-[#FFFDF8] group-focus-visible:ring-2 group-focus-visible:ring-[#BD8B24] md:bg-[#FFF8EE]/88 md:backdrop-blur-md sm:h-11 sm:w-11">
-          <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" fill="currentColor" aria-hidden="true">
-            <circle cx="5.5" cy="12" r="1.75" />
-            <circle cx="12" cy="12" r="1.75" />
-            <circle cx="18.5" cy="12" r="1.75" />
-          </svg>
-        </span>
+        <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-[18px] sm:w-[18px]" fill="currentColor" aria-hidden="true">
+          <circle cx="5.5" cy="12" r="1.75" />
+          <circle cx="12" cy="12" r="1.75" />
+          <circle cx="18.5" cy="12" r="1.75" />
+        </svg>
       </button>
 
       <AnimatePresence>
@@ -52,7 +50,7 @@ function SecondaryMenu({ onQuickDetails, onReplay }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute end-0 top-full z-30 mt-2 w-52 rounded-xl border border-gold/60 bg-ivory p-1.5 shadow-[0_18px_40px_rgba(44,34,30,0.24)]"
+            className="absolute end-0 top-full z-30 mt-2.5 w-52 rounded-xl border border-gold/60 bg-ivory p-1.5 shadow-[0_18px_40px_rgba(44,34,30,0.24)]"
           >
             {onQuickDetails && (
               <button
@@ -88,21 +86,32 @@ function SecondaryMenu({ onQuickDetails, onReplay }) {
 }
 
 /**
- * Discreet, always-accessible top control group (Language, Music, Quick Details / Replay).
+ * Cohesive royal ivory-and-gold top control capsule (Language · Music · More):
+ *  - Portrait phones & portrait tablets (<900px): centered symmetrically between the floral corners
+ *    and cleanly above the golden arch / invitation scroll rod.
+ *  - Landscape phones (short) & small landscape tablets (<900px landscape): tucked cleanly in the
+ *    open ivory zone between the centered arch and the right floral corner.
+ *  - Desktop (>=900px landscape): docked cleanly at top-right with the Music label expanded.
  */
 export default function TopBar({ onQuickDetails, onReplay }) {
   return (
-    <motion.div
+    <div
       data-topbar
       dir="ltr"
-      className="fixed right-[max(0.5rem,env(safe-area-inset-right))] top-[max(0.5rem,env(safe-area-inset-top))] z-50 flex items-center gap-0.5 sm:right-[max(1.25rem,env(safe-area-inset-right))] sm:top-[max(1.1rem,env(safe-area-inset-top))] sm:gap-2"
-      initial={{ opacity: 0, y: -8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
+      className="pointer-events-none fixed inset-x-0 top-[max(0.5rem,env(safe-area-inset-top))] z-50 flex justify-center [@media(min-width:640px)_and_(max-width:899px)_and_(orientation:landscape)]:justify-end [@media(min-width:640px)_and_(max-width:899px)_and_(orientation:landscape)]:pr-[clamp(6.2rem,14vw,8.2rem)] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:top-[max(1.1rem,env(safe-area-inset-top))] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:justify-end [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:pr-[max(1.25rem,env(safe-area-inset-right))] short:!justify-end short:!pr-[clamp(4.6rem,11.5vw,6.2rem)]"
     >
-      <LanguageMenu />
-      <MusicToggle />
-      <SecondaryMenu onQuickDetails={onQuickDetails} onReplay={onReplay} />
-    </motion.div>
+      <motion.div
+        className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-[#C9A24B]/80 bg-[#FFF9EE]/[0.96] px-1 py-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_18px_rgba(88,34,12,0.14)] md:bg-[#FFF9EE]/90 md:backdrop-blur-md"
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        <LanguageMenu />
+        <span aria-hidden="true" className="h-4 w-px bg-[#C9A24B]/35" />
+        <MusicToggle />
+        <span aria-hidden="true" className="h-4 w-px bg-[#C9A24B]/35" />
+        <SecondaryMenu onQuickDetails={onQuickDetails} onReplay={onReplay} />
+      </motion.div>
+    </div>
   );
 }

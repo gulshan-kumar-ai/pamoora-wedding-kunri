@@ -53,7 +53,7 @@ function CourtFrame({ landscape }) {
       </>
     );
   }
-  const corner = 'absolute top-0 h-auto w-[clamp(72px,22vw,106px)] sm:w-[clamp(148px,24vw,230px)] select-none';
+  const corner = 'absolute top-0 h-auto w-[clamp(64px,19.5vw,98px)] sm:w-[clamp(112px,17vw,156px)] [@media(min-width:640px)_and_(max-width:899px)_and_(orientation:landscape)]:w-[clamp(80px,12.5vw,112px)] short:!w-[clamp(56px,10vw,76px)] select-none';
   return (
     <>
       <img src="art/hero/floral-corner-left.webp" alt="" draggable="false" className={`${corner} left-0`} />

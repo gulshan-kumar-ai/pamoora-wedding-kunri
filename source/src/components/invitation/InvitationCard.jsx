@@ -200,7 +200,7 @@ export default function InvitationCard({ wedding, open }) {
         <ScrollBanner
           open={open}
           sheenStyle={reduce || isCoarse ? undefined : { background: sheenBg }}
-          contentClassName="px-4 pb-8 pt-6 min-[380px]:px-5 sm:px-9 sm:pb-10 sm:pt-8 short:px-7 short:pb-7 short:pt-6 [@media(max-height:680px)]:pb-7 [@media(max-height:680px)]:pt-5"
+          contentClassName="px-4 pb-8 pt-6 min-[380px]:px-5 sm:px-9 sm:pb-10 sm:pt-8 short:px-7 short:pb-5 short:pt-4 [@media(max-height:680px)]:pb-7 [@media(max-height:680px)]:pt-5"
         >
           {/* Subtle Om watermark on deep royal burgundy */}
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden" aria-hidden="true">
