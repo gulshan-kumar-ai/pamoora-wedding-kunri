@@ -56,7 +56,7 @@ function CourtFrame({ landscape }) {
   const corner = 'absolute top-0 h-auto w-[29.5%] short:!w-[clamp(48px,8.5vw,68px)] select-none';
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 overflow-x-clip">
-      <div className="relative mx-auto aspect-[1278/615] w-full max-w-[1040px]">
+      <div className="relative w-full" style={{ aspectRatio: '1278 / 615' }}>
         <img src="art/hero/floral-corner-left.webp" alt="" draggable="false" className={`${corner} left-0`} />
         <img src="art/hero/floral-corner-left.webp" alt="" draggable="false" className={`${corner} right-0 -scale-x-100`} />
       </div>

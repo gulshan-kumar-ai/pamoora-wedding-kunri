@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useTransform } from 'framer-motion';
 import DiyaFlames from './art/DiyaFlames';
 import PetalShower from './art/PetalShower';
-import TempleBell from './TempleBell';
+import HeroOrnamentFrame from './HeroOrnamentFrame';
 import { triggerBellEntrance } from './bellClock';
 import HeroTitle from './HeroTitle';
 import ScrollIndicator from '../ui/ScrollIndicator';
@@ -51,7 +51,6 @@ export default function HeroScene({ wedding, onReady }) {
   const { opened } = useIntro();
   const animate = useAmbient(ref);
   const small = useIsSmallScreen();
-  const narrowPhone = useMediaQuery('(max-width: 479px)');
   const laptopWidth = useMediaQuery('(max-width: 1366px)');
   const isWideArchHero = useMediaQuery('(min-width: 640px) and (min-height: 501px) and (orientation: landscape)');
   const isShortLandscape = useMediaQuery('(max-height: 500px) and (orientation: landscape)');
@@ -278,223 +277,17 @@ export default function HeroScene({ wedding, onReady }) {
         </motion.div>
 
         {/* 3 & 4 · Upper Sacred Frame + Florals + Hanging Bells + Ganesh Ji + Wedding Typography */}
-        {isWideArchHero ? (
-          <>
-            <div className="hero-depth pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center" data-depth="7">
-              <motion.div
-                className="relative aspect-[1738/432] w-full max-w-[2600px]"
-                style={{ y: upperY, visibility: upperVisibility }}
-              >
-                <img
-                  src={laptopWidth ? 'art/hero/arch-desktop-md.webp' : 'art/hero/arch-desktop.webp'}
-                  alt=""
-                  width={1738}
-                  height={432}
-                  draggable="false"
-                  className="block h-full w-full select-none drop-shadow-[0_4px_12px_rgba(120,65,12,0.16)]"
-                />
-                <div className="absolute -translate-x-1/2" style={{ left: '33.54%', top: '12.07%', width: '2.35%' }}>
-                  <TempleBell side="left" desktop animate={animateBells} />
-                </div>
-                <div className="absolute -translate-x-1/2" style={{ left: '66.46%', top: '12.07%', width: '2.35%' }}>
-                  <TempleBell side="right" desktop animate={animateBells} />
-                </div>
-              </motion.div>
-            </div>
-
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center">
-              <motion.div
-                className="relative mt-[clamp(6px,0.8svh,14px)] aspect-[508/610] w-[clamp(86px,min(9.5vw,17.8svh),255px)]"
-                style={{ y: upperY, visibility: upperVisibility }}
-              >
-                <div
-                  aria-hidden="true"
-                  className={`hero-ganesha-glow pointer-events-none absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                    animate ? 'amb amb-breathe' : ''
-                  }`}
-                  style={{
-                    width: '165%',
-                    height: '140%',
-                    ...(animate ? { '--dur': '8s' } : {}),
-                  }}
-                />
-                {animate && <div aria-hidden="true" className="amb amb-halo hero-ganesha-light left-1/2 top-[44%] h-[128%] w-[150%]" />}
-                <img
-                  fetchpriority="high"
-                  src="art/hero/ganesha.webp"
-                  alt={t('ganesha')}
-                  width={508}
-                  height={610}
-                  draggable="false"
-                  className="relative h-full w-full select-none drop-shadow-[0_8px_16px_rgba(95,48,15,0.18)]"
-                />
-              </motion.div>
-
-              <div className="mt-[clamp(0px,0.2svh,4px)] w-full">
-                <HeroTitle wedding={wedding} style={{ opacity: titleOpacity, y: titleY, visibility: upperVisibility }} />
-              </div>
-            </div>
-          </>
-        ) : isShortLandscape ? (
-          <>
-            <div className="hero-depth pointer-events-none absolute inset-x-0 top-0 z-20" data-depth="7">
-              <motion.div
-                className="absolute left-0 top-0 w-[clamp(48px,8.5vw,68px)]"
-                style={{ y: upperY, visibility: upperVisibility }}
-              >
-                <img
-                  src="art/hero/floral-corner-left.webp"
-                  alt=""
-                  width={435}
-                  height={398}
-                  draggable="false"
-                  className={`h-auto w-full select-none ${animateHero ? 'amb amb-sway' : ''}`}
-                  style={animateHero ? { '--dur': '9s', '--amp': '0.55deg', transformOrigin: '0% 0%' } : undefined}
-                />
-              </motion.div>
-              <motion.div
-                className="absolute right-0 top-0 w-[clamp(48px,8.5vw,68px)]"
-                style={{ y: upperY, visibility: upperVisibility }}
-              >
-                <div className="-scale-x-100">
-                  <img
-                    src="art/hero/floral-corner-left.webp"
-                    alt=""
-                    width={435}
-                    height={398}
-                    draggable="false"
-                    className={`h-auto w-full select-none ${animateHero ? 'amb amb-sway' : ''}`}
-                    style={animateHero ? { '--dur': '10.2s', '--amp': '0.55deg', '--delay': '1.2s', transformOrigin: '0% 0%' } : undefined}
-                  />
-                </div>
-              </motion.div>
-            </div>
-
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center">
-              <motion.div
-                className="relative mx-auto aspect-[1278/615] w-[min(28vw,130px)]"
-                style={{ y: upperY, visibility: upperVisibility }}
-              >
-                <img
-                  src="art/hero/golden-arch.webp"
-                  alt=""
-                  width={1278}
-                  height={615}
-                  draggable="false"
-                  className="block h-full w-full select-none drop-shadow-[0_3px_8px_rgba(120,65,12,0.14)]"
-                />
-                <div className="absolute -translate-x-1/2" style={{ left: '20.89%', top: '42.6%', width: '8.45%' }}>
-                  <TempleBell side="left" animate={animateBells} />
-                </div>
-                <div className="absolute -translate-x-1/2" style={{ left: '79.11%', top: '42.6%', width: '8.45%' }}>
-                  <TempleBell side="right" animate={animateBells} />
-                </div>
-                <img
-                  fetchpriority="high"
-                  src="art/hero/ganesha.webp"
-                  alt={t('ganesha')}
-                  width={508}
-                  height={610}
-                  draggable="false"
-                  className="absolute left-1/2 top-[16%] w-[35%] -translate-x-1/2 select-none drop-shadow-[0_8px_16px_rgba(95,48,15,0.18)]"
-                />
-              </motion.div>
-              <div className="mt-0.5 w-full">
-                <HeroTitle wedding={wedding} style={{ opacity: titleOpacity, y: titleY, visibility: upperVisibility }} />
-              </div>
-            </div>
-          </>
-        ) : (
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center">
-            {/* Unified Portrait Sacred Ornamental Frame: Florals + Full-Width Golden Arch + Bells + Ganesh Ji */}
-            <motion.div
-              className="relative w-full overflow-x-clip"
-              style={{ y: upperY, visibility: upperVisibility }}
-            >
-              <div className="relative mx-auto w-full max-w-[1040px]">
-                {/* Full-span golden arch anchored near top edge; ends tuck seamlessly behind outer corner florals */}
-                <div className="relative left-1/2 aspect-[1278/615] w-[114%] max-w-none -translate-x-1/2 pt-0">
-                  <img
-                    src={narrowPhone ? 'art/hero/golden-arch-md.webp' : 'art/hero/golden-arch.webp'}
-                    alt=""
-                    width={1278}
-                    height={615}
-                    draggable="false"
-                    className="block h-full w-full select-none drop-shadow-[0_3px_8px_rgba(120,65,12,0.14)]"
-                  />
-                  <div className="absolute -translate-x-1/2" style={{ left: '20.89%', top: '42.6%', width: '8.0%' }}>
-                    <TempleBell side="left" animate={animateBells} />
-                  </div>
-                  <div className="absolute -translate-x-1/2" style={{ left: '79.11%', top: '42.6%', width: '8.0%' }}>
-                    <TempleBell side="right" animate={animateBells} />
-                  </div>
-                </div>
-
-                {/* Symmetrical floral corners seamlessly joining the arch shoulders inside same parent box */}
-                <div className="hero-depth pointer-events-none absolute inset-0 z-20" data-depth="7">
-                  <div className="absolute left-0 top-0 w-[29.5%]">
-                    <img
-                      src="art/hero/floral-corner-left.webp"
-                      alt=""
-                      width={435}
-                      height={398}
-                      draggable="false"
-                      className={`h-auto w-full select-none sm:drop-shadow-[0_6px_14px_rgba(92,42,12,0.18)] ${
-                        animateHero ? 'amb amb-sway' : ''
-                      }`}
-                      style={animateHero ? { '--dur': '9s', '--amp': '0.55deg', transformOrigin: '0% 0%' } : undefined}
-                    />
-                  </div>
-                  <div className="absolute right-0 top-0 w-[29.5%]">
-                    <div className="-scale-x-100">
-                      <img
-                        src="art/hero/floral-corner-left.webp"
-                        alt=""
-                        width={435}
-                        height={398}
-                        draggable="false"
-                        className={`h-auto w-full select-none sm:drop-shadow-[0_6px_14px_rgba(92,42,12,0.18)] ${
-                          animateHero ? 'amb amb-sway' : ''
-                        }`}
-                        style={animateHero ? { '--dur': '10.2s', '--amp': '0.55deg', '--delay': '1.2s', transformOrigin: '0% 0%' } : undefined}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Sacred glow + Ganesh Ji centered beneath the arch crown */}
-                <div
-                  aria-hidden="true"
-                  className={`hero-ganesha-glow pointer-events-none absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                    animate ? 'amb amb-breathe' : ''
-                  }`}
-                  style={{
-                    width: '56%',
-                    height: '88%',
-                    ...(animate ? { '--dur': '8s' } : {}),
-                  }}
-                />
-                {animate && (
-                  <div aria-hidden="true" className="amb amb-halo hero-ganesha-light left-1/2 top-[52%] h-[82%] w-[44%]" />
-                )}
-
-                <img
-                  fetchpriority="high"
-                  src="art/hero/ganesha.webp"
-                  alt={t('ganesha')}
-                  width={508}
-                  height={610}
-                  draggable="false"
-                  className="absolute left-1/2 top-[16.5%] z-10 w-[33%] -translate-x-1/2 select-none drop-shadow-[0_8px_16px_rgba(95,48,15,0.18)]"
-                />
-              </div>
-            </motion.div>
-
-            <div className="mt-[clamp(2px,0.8svh,10px)] w-full [@media(min-width:640px)_and_(min-height:620px)]:-mt-2">
-              <HeroTitle wedding={wedding} style={{ opacity: titleOpacity, y: titleY, visibility: upperVisibility }} />
-            </div>
-          </div>
-        )}
+        <HeroOrnamentFrame
+          mode={isWideArchHero ? 'wide' : isShortLandscape ? 'short' : 'portrait'}
+          laptopWidth={laptopWidth}
+          animate={animate}
+          animateHero={animateHero}
+          animateBells={animateBells}
+          upperY={upperY}
+          upperVisibility={upperVisibility}
+        >
+          <HeroTitle wedding={wedding} style={{ opacity: titleOpacity, y: titleY, visibility: upperVisibility }} />
+        </HeroOrnamentFrame>
 
         {/* 5 · Subtle Floating Rose Petals (kept clear of the text center) */}
         {animateHero && (
