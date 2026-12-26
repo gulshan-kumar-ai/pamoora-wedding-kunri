@@ -19,7 +19,7 @@ const reveal = {
 function Lineage({ template, names, dir }) {
   const [before, after = ''] = template.split('{name}');
   return (
-    <p dir={dir} className="font-display text-[clamp(12px,3.1vw,13.5px)] leading-snug text-[#FBF3E4]/90 [text-wrap:balance]">
+    <p dir={dir} className="whitespace-nowrap font-display text-[clamp(8.9px,2.72vw,13.5px)] leading-snug text-[#FBF3E4]/90">
       {before}
       <bdi className="font-semibold text-[#F6D68A]">{names}</bdi>
       {after}
@@ -63,7 +63,7 @@ function Couples({ couples, days, t, dir }) {
 
   return (
     <motion.div variants={reveal} className="w-full">
-      <div dir="ltr" className="grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] grid-rows-[repeat(9,auto)] gap-x-2.5 sm:gap-x-5">
+      <div dir="ltr" className="grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] grid-rows-[repeat(9,auto)] gap-x-2 sm:gap-x-5">
         {/* Delicate single vertical golden divider spanning all 9 shared rows */}
         <div
           aria-hidden="true"
