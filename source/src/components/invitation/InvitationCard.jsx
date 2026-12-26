@@ -239,7 +239,7 @@ export default function InvitationCard({ wedding, open }) {
               >
                 {family.hosts}
               </p>
-              <p className="mt-1.5 max-w-[44ch] text-balance font-display text-[clamp(12.5px,3.3vw,15.5px)] leading-[1.38] text-[#FBF3E4]">
+              <p className="mt-1.5 max-w-[min(100%,52ch)] text-balance font-display text-[clamp(11.8px,3.05vw,15.5px)] leading-[1.38] text-[#FBF3E4]">
                 {invitation.request}
               </p>
             </motion.header>
