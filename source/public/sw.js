@@ -33,11 +33,11 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-async function networkFirstWithTimeout(request, timeoutMs = 800) {
+async function networkFirstWithTimeout(request, timeoutMs = 2500) {
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request, { ignoreSearch: true });
 
-  const networkPromise = fetch(request).then((response) => {
+  const networkPromise = fetch(request, { cache: 'no-cache' }).then((response) => {
     if (response && response.ok && response.type === 'basic') {
       cache.put(request, response.clone()).catch(() => {});
     }
@@ -76,7 +76,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.endsWith('/sw.js')) return;
 
   if (request.mode === 'navigate' || url.pathname === self.registration.scope || url.pathname.endsWith('/index.html')) {
-    event.respondWith(networkFirstWithTimeout(request, 800));
+    event.respondWith(networkFirstWithTimeout(request, 2500));
     return;
   }
 

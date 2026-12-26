@@ -44,7 +44,7 @@ export default function MusicToggle() {
       data-music-toggle=""
       aria-pressed={playing}
       aria-label={unavailable ? t('musicUnavailable') : playing ? t('musicPause') : t('musicPlay')}
-      className="flex min-h-[38px] min-w-[38px] items-center justify-center gap-2 rounded-full px-2 text-[#800D23] transition-colors hover:bg-[#F6E8CC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BD8B24] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:min-h-[42px] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:px-3"
+      className="flex min-h-[38px] min-w-[38px] items-center justify-center gap-2 rounded-full px-2 text-[#800D23] transition-colors hover:bg-[#F6E8CC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BD8B24] [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:min-h-[42px] [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:px-3 short:min-h-[34px] short:min-w-[34px] short:px-1.5"
     >
       <span className="flex h-4 w-4 items-center justify-center sm:h-[18px] sm:w-[18px]">{playing ? <Bars /> : <NoteIcon />}</span>
       <AnimatePresence initial={false}>
@@ -53,7 +53,7 @@ export default function MusicToggle() {
           initial={{ opacity: 0, width: 0 }}
           animate={{ opacity: 1, width: 'auto' }}
           exit={{ opacity: 0, width: 0 }}
-          className="hidden overflow-hidden whitespace-nowrap font-sans text-xs font-medium uppercase tracking-[0.16em] text-charcoal [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:inline"
+          className="hidden overflow-hidden whitespace-nowrap font-sans text-xs font-medium uppercase tracking-[0.16em] text-charcoal [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:inline"
         >
           {label}
         </motion.span>

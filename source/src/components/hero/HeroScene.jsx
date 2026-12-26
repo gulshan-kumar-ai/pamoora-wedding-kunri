@@ -53,7 +53,7 @@ export default function HeroScene({ wedding, onReady }) {
   const small = useIsSmallScreen();
   const narrowPhone = useMediaQuery('(max-width: 479px)');
   const laptopWidth = useMediaQuery('(max-width: 1366px)');
-  const isDesktopHero = useMediaQuery('(min-width: 900px) and (orientation: landscape)');
+  const isDesktopHero = useMediaQuery('(min-width: 900px) and (min-height: 501px) and (orientation: landscape)');
   const animateBig = animate && !small;
 
   const { camera, follow: walk, reduceMotion } = useWalk(stageRef);
@@ -279,10 +279,15 @@ export default function HeroScene({ wedding, onReady }) {
         {/* 3 & 4 · Upper Sacred Frame + Florals + Hanging Bells + Ganesh Ji + Wedding Typography */}
         {isDesktopHero ? (
           <>
-            <div className="hero-depth pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center" data-depth="7">
+            <div className="hero-depth pointer-events-none absolute inset-x-0 top-[60px] z-10 flex justify-center" data-depth="7">
               <motion.div
                 className="relative aspect-[1738/432] w-full max-w-[2600px]"
-                style={{ y: upperY, visibility: upperVisibility }}
+                style={{
+                  y: upperY,
+                  visibility: upperVisibility,
+                  maskImage: 'linear-gradient(to bottom, transparent 0px, black 12px, black 100%)',
+                  WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 12px, black 100%)',
+                }}
               >
                 <img
                   src={laptopWidth ? 'art/hero/arch-desktop-md.webp' : 'art/hero/arch-desktop.webp'}
@@ -303,7 +308,7 @@ export default function HeroScene({ wedding, onReady }) {
 
             <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center">
               <motion.div
-                className="relative mt-[clamp(6px,0.8svh,14px)] aspect-[508/610] w-[clamp(106px,min(9.5vw,18.2svh),255px)]"
+                className="relative mt-[clamp(56px,6.2svh,68px)] aspect-[508/610] w-[clamp(92px,min(8.0vw,14.8svh),220px)]"
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <div
@@ -338,7 +343,7 @@ export default function HeroScene({ wedding, onReady }) {
           <>
             <div className="hero-depth pointer-events-none absolute inset-x-0 top-0 z-20" data-depth="7">
               <motion.div
-                className="absolute left-0 top-0 w-[clamp(64px,19.5vw,98px)] [@media(min-width:640px)_and_(min-height:501px)]:w-[clamp(112px,17vw,156px)] [@media(min-width:640px)_and_(max-width:899px)_and_(orientation:landscape)]:w-[clamp(80px,12.5vw,112px)] short:!w-[clamp(56px,10vw,76px)]"
+                className="absolute left-0 top-0 w-[clamp(64px,19.5vw,98px)] [@media(min-width:640px)_and_(min-height:620px)]:w-[clamp(112px,17vw,156px)] [@media(min-width:640px)_and_(min-height:501px)_and_(max-height:619px)]:w-[clamp(72px,11vw,96px)] short:!w-[clamp(46px,8vw,64px)]"
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <img
@@ -354,7 +359,7 @@ export default function HeroScene({ wedding, onReady }) {
                 />
               </motion.div>
               <motion.div
-                className="absolute right-0 top-0 w-[clamp(64px,19.5vw,98px)] [@media(min-width:640px)_and_(min-height:501px)]:w-[clamp(112px,17vw,156px)] [@media(min-width:640px)_and_(max-width:899px)_and_(orientation:landscape)]:w-[clamp(80px,12.5vw,112px)] short:!w-[clamp(56px,10vw,76px)]"
+                className="absolute right-0 top-0 w-[clamp(64px,19.5vw,98px)] [@media(min-width:640px)_and_(min-height:620px)]:w-[clamp(112px,17vw,156px)] [@media(min-width:640px)_and_(min-height:501px)_and_(max-height:619px)]:w-[clamp(72px,11vw,96px)] short:!w-[clamp(46px,8vw,64px)]"
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <div className="-scale-x-100">
@@ -373,9 +378,9 @@ export default function HeroScene({ wedding, onReady }) {
               </motion.div>
             </div>
 
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center [@media(max-width:639px)_and_(min-height:501px)]:pt-[max(54px,calc(env(safe-area-inset-top)+48px))] [@media(max-width:639px)_and_(min-height:700px)]:pt-[max(58px,6.4svh)] [@media(min-width:640px)_and_(min-height:501px)]:pt-[max(58px,6svh)] [@media(min-width:640px)_and_(max-width:899px)_and_(orientation:landscape)]:pt-[max(16px,2.5svh)] short:!pt-0">
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center [@media(max-width:639px)_and_(min-height:501px)]:pt-[max(54px,calc(env(safe-area-inset-top)+48px))] [@media(max-width:639px)_and_(min-height:700px)]:pt-[max(58px,6.4svh)] [@media(min-width:640px)_and_(min-height:620px)]:pt-[max(58px,6svh)] [@media(min-width:640px)_and_(min-height:501px)_and_(max-height:619px)]:pt-[max(52px,9.2svh)] short:!pt-0">
               <motion.div
-                className="relative mx-auto aspect-[852/490] w-[min(100vw,calc(22.5svh*1.739))] [@media(max-width:639px)_and_(min-height:700px)]:w-[min(100vw,calc(23.5svh*1.739))] [@media(min-width:640px)_and_(min-height:501px)]:w-[min(78vw,calc(25.2svh*1.739),560px)] short:w-[min(28vw,130px)]"
+                className="relative mx-auto aspect-[852/490] w-[min(100vw,calc(22.5svh*1.739))] [@media(max-width:639px)_and_(min-height:700px)]:w-[min(100vw,calc(23.5svh*1.739))] [@media(min-width:640px)_and_(min-height:620px)]:w-[min(78vw,calc(25.2svh*1.739),560px)] [@media(min-width:640px)_and_(min-height:501px)_and_(max-height:619px)]:w-[min(56vw,calc(19svh*1.739),340px)] short:!w-[min(25vw,116px)]"
                 style={{ y: upperY, visibility: upperVisibility }}
               >
                 <img

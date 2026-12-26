@@ -34,7 +34,7 @@ function SecondaryMenu({ onQuickDetails, onReplay }) {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={t('moreOptions')}
-        className="group flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full text-[#800D23] transition-colors hover:bg-[#F6E8CC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BD8B24] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:min-h-[42px] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:min-w-[42px]"
+        className="group flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full text-[#800D23] transition-colors hover:bg-[#F6E8CC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BD8B24] [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:min-h-[42px] [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:min-w-[42px] short:min-h-[34px] short:min-w-[34px]"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-[18px] sm:w-[18px]" fill="currentColor" aria-hidden="true">
           <circle cx="5.5" cy="12" r="1.75" />
@@ -87,18 +87,18 @@ function SecondaryMenu({ onQuickDetails, onReplay }) {
 
 /**
  * Cohesive royal ivory-and-gold top control capsule (Language · Music · More):
- *  - Portrait phones & portrait tablets (<900px): centered symmetrically between the floral corners
- *    and cleanly above the golden arch / invitation scroll rod.
- *  - Landscape phones (short) & small landscape tablets (<900px landscape): tucked cleanly in the
- *    open ivory zone between the centered arch and the right floral corner.
- *  - Desktop (>=900px landscape): docked cleanly at top-right with the Music label expanded.
+ *  - Portrait phones, portrait tablets, & <1180px viewports: centered symmetrically between the
+ *    floral corners and cleanly above the golden arch / invitation scroll rod.
+ *  - Landscape phones (`short`, <=500px height): tucked cleanly in the open ivory bay between
+ *    the centered mini arch and the right floral corner.
+ *  - Desktop (>=1180px landscape): docked cleanly at top-right with the Music label expanded.
  */
 export default function TopBar({ onQuickDetails, onReplay }) {
   return (
     <div
       data-topbar
       dir="ltr"
-      className="pointer-events-none fixed inset-x-0 top-[max(0.5rem,env(safe-area-inset-top))] z-50 flex justify-center [@media(min-width:640px)_and_(max-width:899px)_and_(orientation:landscape)]:justify-end [@media(min-width:640px)_and_(max-width:899px)_and_(orientation:landscape)]:pr-[clamp(6.2rem,14vw,8.2rem)] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:top-[max(1.1rem,env(safe-area-inset-top))] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:justify-end [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:pr-[max(1.25rem,env(safe-area-inset-right))] short:!justify-end short:!pr-[clamp(4.6rem,11.5vw,6.2rem)]"
+      className="pointer-events-none fixed inset-x-0 top-[max(0.5rem,env(safe-area-inset-top))] z-50 flex justify-center [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:top-[max(0.65rem,env(safe-area-inset-top))] [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:justify-end [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:pr-[max(1.25rem,env(safe-area-inset-right))] short:!justify-end short:!pr-[clamp(3.6rem,9.2vw,5.4rem)]"
     >
       <motion.div
         className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-[#C9A24B]/80 bg-[#FFF9EE]/[0.96] px-1 py-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_18px_rgba(88,34,12,0.14)] md:bg-[#FFF9EE]/90 md:backdrop-blur-md"

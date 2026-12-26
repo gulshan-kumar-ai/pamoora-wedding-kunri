@@ -42,7 +42,7 @@ const ShareIcon = (props) => (
 );
 
 function ActionButton({ onClick, href, icon, children, primary = false }) {
-  const cls = `inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border px-2 py-1.5 text-center font-sans text-[11.5px] font-semibold leading-tight transition focus:outline-none focus-visible:ring-2 focus-visible:ring-marigold focus-visible:ring-offset-2 sm:min-h-[44px] sm:gap-2 sm:px-5 sm:py-2 sm:text-[13px] ${
+  const cls = `inline-flex min-h-[40px] items-center justify-center gap-1 rounded-full border px-1.5 py-1.5 text-center font-sans text-[11px] font-semibold leading-tight transition focus:outline-none focus-visible:ring-2 focus-visible:ring-marigold focus-visible:ring-offset-2 min-[360px]:gap-1.5 min-[360px]:px-2.5 min-[360px]:text-[11.5px] sm:min-h-[44px] sm:gap-2 sm:px-5 sm:py-2 sm:text-[13px] ${
     primary
       ? 'border-gold bg-sindoor text-ivory shadow-[0_8px_20px_rgba(158,27,50,0.3)] hover:brightness-110'
       : 'border-gold/60 bg-ivory text-crimson hover:border-gold hover:bg-gold-pale/40'

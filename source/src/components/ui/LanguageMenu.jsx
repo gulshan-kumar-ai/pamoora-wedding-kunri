@@ -40,12 +40,12 @@ export default function LanguageMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={`${t('languageLabel')}: ${current.label}`}
-        className="flex min-h-[38px] items-center justify-center gap-1 rounded-full px-2.5 text-[#800D23] transition-colors hover:bg-[#F6E8CC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BD8B24] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:min-h-[42px] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:gap-1.5 [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:px-3"
+        className="flex min-h-[38px] items-center justify-center gap-1 rounded-full px-2.5 text-[#800D23] transition-colors hover:bg-[#F6E8CC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BD8B24] [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:min-h-[42px] [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:gap-1.5 [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:px-3 short:min-h-[34px] short:px-2"
       >
         <span className="max-[339px]:hidden">
           <GlobeIcon />
         </span>
-        <span lang={current.code} className="font-sans text-[12px] font-semibold text-[#800D23] [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:text-[13px]">
+        <span lang={current.code} className="font-sans text-[12px] font-semibold text-[#800D23] [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:text-[13px]">
           {current.short}
         </span>
       </button>
@@ -56,7 +56,7 @@ export default function LanguageMenu() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.16 }}
-            className="absolute left-0 top-full z-30 mt-2.5 w-44 rounded-xl border border-gold/60 bg-ivory p-1.5 shadow-[0_18px_40px_rgba(44,34,30,0.24)] [@media(min-width:640px)_and_(max-width:899px)_and_(orientation:landscape)]:left-auto [@media(min-width:640px)_and_(max-width:899px)_and_(orientation:landscape)]:right-0 [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:left-auto [@media(min-width:900px)_and_(min-height:501px)_and_(orientation:landscape)]:right-0 short:!left-auto short:!right-0"
+            className="absolute left-0 top-full z-30 mt-2.5 w-44 rounded-xl border border-gold/60 bg-ivory p-1.5 shadow-[0_18px_40px_rgba(44,34,30,0.24)] [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:left-auto [@media(min-width:1180px)_and_(min-height:501px)_and_(orientation:landscape)]:right-0 short:!left-auto short:!right-0"
           >
             {LANGUAGES.map(({ code, label }) => {
               const selected = code === language;
