@@ -6,3 +6,6 @@ source/dist-it/
 source/dist-party/
 *.log
 .DS_Store
+
+# Guests' names and phone numbers: never published
+Guest List (private)/
