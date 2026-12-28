@@ -225,7 +225,7 @@ const wedding = {
     { id: 'vinayak-grouve', title: 'Preghiera di benedizione per Gaurav', short: 'Preghiera per Gaurav', dressCode: 'Tradizionale',
       description: 'La preghiera che invoca la benedizione del dio Ganesha sul Dott. Grouve Kumar (Gaurav) prima del corteo nuziale.' },
     { id: 'pre-wedding-party', title: 'Festa prenuziale', short: 'Festa prenuziale', dressCode: 'Festivo',
-      description: 'Un banchetto di festa con musica, giochi e buona compagnia: un pomeriggio di gioia con parenti e amici prima dei matrimoni.' },
+      description: 'Saremmo onorati della vostra presenza a questo banchetto di festa, in cui le nostre famiglie e gli amici si riuniscono per festeggiare insieme prima dei matrimoni.' },
     { id: 'rasam-ghori', title: 'Cerimonia degli sposi a cavallo', short: 'Gli sposi a cavallo', dressCode: 'Tradizionale regale',
       description: 'I due sposi montano a cavallo al ritmo dei tamburi, mentre la famiglia si prepara al corteo nuziale.',
       image: { alt: 'Grouve e Gulshan sui cavalli decorati a festa' } },
