@@ -387,7 +387,7 @@ export const wedding = {
   /* ── RSVP ────────────────────────────────────────────────── */
 
   rsvp: {
-    deadline: 'Kindly respond by 10 January 2027',
+    deadline: 'Kindly respond by 14 January 2027',
     // Where replies go (see README, "RSVP delivery"):
     //   endpoint  the Google Apps Script web-app URL from rsvp/google-apps-script.gs;
     //             every reply is then written to your Google Sheet.

@@ -102,7 +102,7 @@ export const strings = {
     baraatRoutesAlt: 'Illustrated landscape: from Kunri, the journey begins; one golden route leads to Mithi, the other to Karachi.',
 
     rsvpEyebrow: 'RSVP', rsvpTitle: 'Confirm Your Presence',
-    rsvpIntro: 'Your presence would make this celebration even more special. Kindly confirm your attendance by 10 January 2027.',
+    rsvpIntro: 'Your presence would make this celebration even more special. Kindly confirm your attendance by 14 January 2027.',
     rsvpOpenForm: 'RSVP Now', rsvpViewReply: 'View My Reply', rsvpCloseForm: 'Hide the Reply Form',
     fullName: 'Full Name', namePh: 'Enter your name', optional: 'Optional',
     attendingQ: 'Will you attend?', accept: 'Joyfully Accept', decline: 'Regretfully Decline',
@@ -262,7 +262,7 @@ export const strings = {
     baraatRoutesAlt: 'ایک مصوّر منظر: کنری سے سفر کا آغاز ہوتا ہے؛ ایک سنہری راستہ مِٹھی کی طرف جاتا ہے، دوسرا کراچی کی طرف۔',
 
     rsvpEyebrow: 'جواب', rsvpTitle: 'اپنی شرکت کی تصدیق کریں',
-    rsvpIntro: 'آپ کی تشریف آوری ہماری اس خوشی کو اور بھی خاص بنا دے گی۔ براہ کرم 10 جنوری 2027 تک اپنی شرکت کی تصدیق فرما دیں۔',
+    rsvpIntro: 'آپ کی تشریف آوری ہماری اس خوشی کو اور بھی خاص بنا دے گی۔ براہ کرم 14 جنوری 2027 تک اپنی شرکت کی تصدیق فرما دیں۔',
     rsvpOpenForm: 'ابھی جواب دیں', rsvpViewReply: 'میرا جواب دیکھیں', rsvpCloseForm: 'جواب کا فارم بند کریں',
     fullName: 'پورا نام', namePh: 'اپنا نام لکھیں', optional: 'اختیاری',
     attendingQ: 'کیا آپ تشریف لائیں گے؟', accept: 'خوشی سے قبول', decline: 'معذرت، عدم شرکت',
@@ -422,7 +422,7 @@ export const strings = {
     baraatRoutesAlt: 'هڪ چٽيل منظر: ڪنري کان سفر شروع ٿئي ٿو؛ هڪ سونهري رستو مِٺي ڏانهن وڃي ٿو، ٻيو ڪراچيءَ ڏانهن.',
 
     rsvpEyebrow: 'جواب', rsvpTitle: 'پنهنجي شرڪت جي تصديق ڪريو',
-    rsvpIntro: 'توهان جي اچڻ سان اسان جي هيءَ خوشي اڃا به خاص ٿي ويندي. مهرباني ڪري 10 جنوري 2027 تائين پنهنجي شرڪت جي تصديق ڪريو.',
+    rsvpIntro: 'توهان جي اچڻ سان اسان جي هيءَ خوشي اڃا به خاص ٿي ويندي. مهرباني ڪري 14 جنوري 2027 تائين پنهنجي شرڪت جي تصديق ڪريو.',
     rsvpOpenForm: 'هاڻي جواب ڏيو', rsvpViewReply: 'منهنجو جواب ڏسو', rsvpCloseForm: 'جواب جو فارم بند ڪريو',
     fullName: 'پورو نالو', namePh: 'پنهنجو نالو لکو', optional: 'اختياري',
     attendingQ: 'ڇا توهان شريڪ ٿيندا؟', accept: 'خوشيءَ سان قبول', decline: 'معذرت، عدم شرڪت',

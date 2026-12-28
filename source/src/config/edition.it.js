@@ -100,7 +100,7 @@ const strings = {
   baraatRoutesAlt: 'Paesaggio illustrato: il viaggio comincia a Kunri; una strada dorata porta a Mithi, l’altra a Karachi.',
 
   rsvpEyebrow: 'Conferma di partecipazione', rsvpTitle: 'Sarete dei nostri?',
-  rsvpIntro: 'La vostra presenza renderebbe questa festa ancora più speciale. Vi preghiamo di confermare la partecipazione entro il 10 gennaio 2027.',
+  rsvpIntro: 'La vostra presenza renderebbe questa festa ancora più speciale. Vi preghiamo di confermare la partecipazione entro il 14 gennaio 2027.',
   rsvpOpenForm: 'Conferma ora', rsvpViewReply: 'Vedi la risposta', rsvpCloseForm: 'Nascondi il modulo',
   fullName: 'Nome e cognome', namePh: 'Nome e cognome', optional: 'Facoltativo',
   attendingQ: 'Parteciperete?', accept: 'Sì, con gioia', decline: 'Purtroppo no',
@@ -252,7 +252,7 @@ const wedding = {
     { id: 'vivah-karachi', tab: 'Karachi · Nozze' },
   ],
   rsvp: {
-    deadline: 'Vi preghiamo di rispondere entro il 10 gennaio 2027',
+    deadline: 'Vi preghiamo di rispondere entro il 14 gennaio 2027',
     contacts: [{ name: 'Dott. Gaurav' }, { name: 'Ing. Gulshan' }],
   },
   guide: {

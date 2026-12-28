@@ -127,7 +127,7 @@ export const weddingTranslations = {
       },
     ],
     rsvp: {
-      deadline: 'براہ کرم 10 جنوری 2027 تک جواب دیں',
+      deadline: 'براہ کرم 14 جنوری 2027 تک جواب دیں',
     },
     guide: {
       attire: {
@@ -270,7 +270,7 @@ export const weddingTranslations = {
       },
     ],
     rsvp: {
-      deadline: 'مهرباني ڪري 10 جنوري 2027 تائين جواب ڏيو',
+      deadline: 'مهرباني ڪري 14 جنوري 2027 تائين جواب ڏيو',
     },
     guide: {
       attire: {
