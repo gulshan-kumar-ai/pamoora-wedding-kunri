@@ -4,7 +4,8 @@
  * so after changing those run `npm run release:it` too. Text about an event that changes there (a new
  * event, another date written out in words) needs its Italian line here.
  *
- * Names of ceremonies (Haldi, Mehndi, Baraat…) are kept, and explained in the descriptions.
+ * Everything a guest reads is in Italian, ceremonies and venues included, for readers who know neither English
+ * nor the traditions. The venue's local name is given once, under "Come arrivare", for asking the way.
  */
 const strings = {
   languageLabel: 'Lingua',
@@ -42,7 +43,7 @@ const strings = {
   blessingsTitle: 'Con la benedizione dei nostri nonni',
   blessingsBody: 'Con l’eterna benedizione dei compianti nonni {paternal} e {maternal}.',
 
-  saatVachanEyebrow: 'Saat Vachan', saatVachanTitle: 'Le sette promesse nuziali',
+  saatVachanEyebrow: 'Il rito nuziale', saatVachanTitle: 'Le sette promesse nuziali',
   saatVachanIntro: 'Le sette promesse sacre che gli sposi si scambiano camminando intorno al fuoco sacro: un giro per ogni promessa.',
   vachan1Title: 'Nutrimento', vachan1Meaning: 'Insieme promettiamo di nutrire la nostra casa con cibo genuino, calore e premure reciproche.',
   vachan2Title: 'Forza', vachan2Meaning: 'Che ciascuno sia la forza dell’altro nel corpo, nella mente e nello spirito, restando uniti in ogni stagione della vita.',
@@ -92,8 +93,8 @@ const strings = {
 
   mainEvent: 'La festa principale', forAllGuests: 'Tutti i nostri ospiti sono calorosamente invitati',
   happeningNow: 'In corso', nextUp: 'Prossimo evento', in1Day: 'tra 1 giorno', inNDays: 'tra {n} giorni', dayN: 'Giorno {n}',
-  baraatRoutesTitle: 'I due Baraat', baraatRoutesSubtitle: 'Due viaggi, un solo inizio',
-  baraatRoutesIntro: 'Il Baraat è il corteo festoso che accompagna lo sposo dalla sposa. Da Kunri partono due cortei nuziali, verso Mithi e Karachi, ciascuno con la promessa di un nuovo inizio.',
+  baraatRoutesTitle: 'I due cortei nuziali', baraatRoutesSubtitle: 'Due viaggi, un solo inizio',
+  baraatRoutesIntro: 'Un corteo festoso accompagna ogni sposo dalla sua sposa. Da Kunri ne partono due, verso Mithi e Karachi, ciascuno con la promessa di un nuovo inizio.',
   baraatRoutesStart: 'Il viaggio comincia',
   baraatRoutesNote: 'Illustrazione simbolica dei due viaggi, non una mappa',
   baraatRoutesAlt: 'Paesaggio illustrato: il viaggio comincia a Kunri; una strada dorata porta a Mithi, l’altra a Karachi.',
@@ -105,8 +106,8 @@ const strings = {
   attendingQ: 'Parteciperete?', accept: 'Sì, con gioia', decline: 'Purtroppo no',
   weddingsQ: 'A quali festeggiamenti parteciperete?', weddingOf: 'Matrimonio di {couple} ({dates})',
   rsvpKunri: 'Festeggiamenti a Kunri (17–18 gen)',
-  rsvpMithi: 'Baraat a Mithi (19 gen · Grouve e Payal)',
-  rsvpKarachi: 'Baraat a Karachi (31 gen · Gulshan e Prena)',
+  rsvpMithi: 'Corteo nuziale a Mithi (19 gen · Grouve e Payal)',
+  rsvpKarachi: 'Corteo nuziale a Karachi (31 gen · Gulshan e Prena)',
   copyRsvpMessage: 'Copia la risposta', rsvpMessageCopied: 'Risposta copiata',
   guests: 'Numero di ospiti', fewer: 'Meno ospiti', more: 'Più ospiti',
   arrivalDate: 'Data di arrivo', arrivalChoose: 'Scegli una data (se in viaggio)',
@@ -168,7 +169,7 @@ const strings = {
 
 const gallery = [
   { caption: 'Dove tutto è iniziato' },
-  { caption: 'La cerimonia del Roka' },
+  { caption: 'La promessa di matrimonio' },
   { caption: 'Le feste insieme' },
   { caption: 'Il fidanzamento' },
   { caption: 'Servizio fotografico prenuziale' },
@@ -177,10 +178,12 @@ const gallery = [
 const wedding = {
   subtitle: 'Una doppia unione regale',
   tagline: 'Due fratelli gemelli. Due storie d’amore. Un’unica grande festa.',
+  invocation: 'Omaggio al dio Ganesha',
   gateFamily: 'Famiglia Pamoora',
   startLine: 'I festeggiamenti iniziano il 17 gennaio · Kunri, Sindh',
   family: { hosts: 'Sig. e Sig.ra Prem U. Pamoora' },
   invitation: {
+    mantra: 'Omaggio al dio Ganesha',
     request: 'Con la benedizione dei nostri avi e la grazia di Dio, vi invitiamo al matrimonio dei nostri figli.',
     closing: 'La vostra presenza sarà per noi la benedizione più grande.',
     quote: 'Venite vestiti a festa e portate con voi tanta gioia: al matrimonio dei miei fratelli gemelli non potete proprio mancare!',
@@ -192,55 +195,59 @@ const wedding = {
     'Nati e cresciuti insieme a Kunri, i gemelli hanno condiviso l’infanzia e innumerevoli sogni. Uno è diventato medico, l’altro ingegnere. Ora entrambi iniziano un nuovo, meraviglioso capitolo.',
   village: {
     eyebrow: 'Il nostro villaggio d’origine',
-    alt: 'Om Chowk a Chelhar: due grandi simboli Om rossi sotto archi bianchi, circondati da una ringhiera con punte dorate',
+    title: 'Piazza Om',
+    alt: 'Piazza Om a Chelhar: due grandi simboli Om rossi sotto archi bianchi, circondati da una ringhiera con punte dorate',
   },
   couples: [
     {
-      groomTitle: 'Dott.', brideTitle: 'Dott.ssa',
+      groomTitle: 'Dott.', brideTitle: 'Dott.ssa', brideParents: 'Sig. Kelash Harani',
       tagline: 'Il medico dei gemelli',
       story: 'Due medici, uniti dalla compassione, all’inizio di una vita di amore e complicità.',
       gallery,
     },
     {
-      groomTitle: 'Ing.', brideTitle: 'Dott.ssa',
+      groomTitle: 'Ing.', brideTitle: 'Dott.ssa', brideParents: 'Sig. Tarachand Dedha',
       tagline: 'L’ingegnere dei gemelli',
       story: 'Un ingegnere e una dottoressa che costruiscono insieme un futuro meraviglioso, con amore e dedizione.',
       gallery,
     },
   ],
   events: [
-    { id: 'lagan-sohan', dressCode: 'Tradizionale',
-      description: 'Il Lagan Sohan, rito di buon auspicio, segna l’inizio ufficiale dei festeggiamenti, con cerimonie sacre e la benedizione degli anziani della famiglia.' },
-    { id: 'lunch', title: 'Pranzo di Lagan', short: 'Pranzo di Lagan',
-      description: 'Un caloroso pranzo con la famiglia e gli ospiti dopo il Lagan Sohan.' },
-    { id: 'haldi-carnival', dressCode: 'Giallo e arancio calendula',
-      description: 'Curcuma, benedizioni e risate: una festa di colori in cui parenti e amici cospargono gli sposi di haldi, la pasta di curcuma di buon auspicio.',
-      image: { alt: 'Grouve e Gulshan alla cerimonia dell’Haldi' } },
-    { id: 'mehndi-sangeet', dressCode: 'Festivo e colorato',
+    { id: 'lagan-sohan', title: 'Cerimonia di apertura', short: 'Cerimonia di apertura', dressCode: 'Tradizionale',
+      description: 'Il rito di buon auspicio che segna l’inizio ufficiale dei festeggiamenti, con cerimonie sacre e la benedizione degli anziani della famiglia.' },
+    { id: 'lunch', title: 'Pranzo di festa', short: 'Pranzo di festa',
+      description: 'Un caloroso pranzo con la famiglia e gli ospiti dopo la cerimonia di apertura.' },
+    { id: 'haldi-carnival', title: 'Rito della curcuma', short: 'Rito della curcuma', dressCode: 'Giallo e arancio calendula',
+      description: 'Benedizioni, colori e risate: parenti e amici cospargono i due sposi di pasta di curcuma, simbolo di buon auspicio.',
+      image: { alt: 'Grouve e Gulshan durante il rito della curcuma' } },
+    { id: 'mehndi-sangeet', title: 'Serata dell’henné', short: 'Serata dell’henné', dressCode: 'Festivo e colorato',
       description: 'Decorazioni all’henné, tamburi e canti: una serata piena di colore con parenti e amici.' },
-    { id: 'vinayak-grouve', title: 'Binyak di Gaurav', short: 'Binyak di Gaurav', dressCode: 'Tradizionale',
-      description: 'Il sacro Binyak (Vinayak Puja) per il Dott. Grouve Kumar (Gaurav): la preghiera che invoca la benedizione del dio Ganesha prima del corteo nuziale.' },
+    { id: 'vinayak-grouve', title: 'Preghiera di benedizione per Gaurav', short: 'Preghiera per Gaurav', dressCode: 'Tradizionale',
+      description: 'La preghiera che invoca la benedizione del dio Ganesha sul Dott. Grouve Kumar (Gaurav) prima del corteo nuziale.' },
     { id: 'pre-wedding-party', title: 'Festa prenuziale', short: 'Festa prenuziale', dressCode: 'Festivo',
       description: 'Un banchetto di festa con musica, giochi e buona compagnia: un pomeriggio di gioia con parenti e amici prima dei matrimoni.' },
-    { id: 'rasam-ghori', dressCode: 'Tradizionale regale',
-      description: 'Gli sposi montano la cavalla decorata al ritmo del dhol, il tamburo tradizionale, mentre la famiglia si prepara al corteo nuziale.',
-      image: { alt: 'Grouve e Gulshan sui cavalli decorati per il Rasam Ghori' } },
-    { id: 'mehfil', dressCode: 'Festivo e colorato',
-      description: 'Canti, musica e danze: una serata di musica popolare sindhi con parenti e amici.' },
-    { id: 'baraat-grouve', title: 'Partenza del Baraat — Dott. Grouve Kumar', short: 'Baraat di Grouve', dressCode: 'Tradizionale regale',
-      description: 'Il corteo nuziale del Dott. Grouve Kumar parte da Pamoora House, a Kunri, diretto a Mithi, portando la gioia e le benedizioni della famiglia a casa della sposa.' },
-    { id: 'vinayak-gulshan', title: 'Binyak di Gulshan', short: 'Binyak di Gulshan', dressCode: 'Tradizionale',
-      description: 'Il sacro Binyak (Vinayak Puja) per l’Ing. Gulshan Kumar: la preghiera che invoca la benedizione del dio Ganesha prima del corteo nuziale.' },
-    { id: 'baraat-gulshan', title: 'Partenza del Baraat — Ing. Gulshan Kumar', short: 'Baraat di Gulshan', dressCode: 'Tradizionale regale',
-      description: 'Il corteo nuziale dell’Ing. Gulshan Kumar parte da Pamoora House, a Kunri, diretto a Karachi, portando l’affetto e le benedizioni della famiglia ai familiari della sposa.' },
+    { id: 'rasam-ghori', title: 'Cerimonia degli sposi a cavallo', short: 'Gli sposi a cavallo', dressCode: 'Tradizionale regale',
+      description: 'I due sposi montano a cavallo al ritmo dei tamburi, mentre la famiglia si prepara al corteo nuziale.',
+      image: { alt: 'Grouve e Gulshan sui cavalli decorati a festa' } },
+    { id: 'mehfil', title: 'Serata di musica e danze', short: 'Serata di musica e danze', dressCode: 'Festivo e colorato',
+      description: 'Canti, musica popolare del Sindh e danze: una serata con parenti e amici.' },
+    { id: 'baraat-grouve', title: 'Partenza del corteo nuziale — Dott. Grouve Kumar', short: 'Corteo nuziale di Grouve', dressCode: 'Tradizionale regale',
+      description: 'Il corteo nuziale del Dott. Grouve Kumar parte da Casa Pamoora, a Kunri, diretto a Mithi, portando la gioia e le benedizioni della famiglia a casa della sposa.' },
+    { id: 'vinayak-gulshan', title: 'Preghiera di benedizione per Gulshan', short: 'Preghiera per Gulshan', dressCode: 'Tradizionale',
+      description: 'La preghiera che invoca la benedizione del dio Ganesha sull’Ing. Gulshan Kumar prima del corteo nuziale.' },
+    { id: 'baraat-gulshan', title: 'Partenza del corteo nuziale — Ing. Gulshan Kumar', short: 'Corteo nuziale di Gulshan', dressCode: 'Tradizionale regale',
+      description: 'Il corteo nuziale dell’Ing. Gulshan Kumar parte da Casa Pamoora, a Kunri, diretto a Karachi, portando l’affetto e le benedizioni della famiglia ai familiari della sposa.' },
   ],
   venues: [
-    { id: 'residence', address: 'Kunri, distretto di Umerkot, Sindh',
+    { id: 'residence', tab: 'Casa Pamoora · Cortei nuziali', name: 'Casa Pamoora', address: 'Kunri, distretto di Umerkot, Sindh',
       landmarks: ['La residenza della famiglia Pamoora a Kunri'],
-      hosts: 'Binyak, Rasam Ghori e partenze dei Baraat' },
-    { id: 'hall', tab: 'Alfateh Marriage Hall · Festeggiamenti', address: 'Kunri, distretto di Umerkot, Sindh',
-      landmarks: ['Sede di Lagan Sohan, Pranzo di Lagan, Haldi, Mehndi, Festa prenuziale e Mehfil'],
-      hosts: 'Lagan Sohan, Pranzo di Lagan, Haldi, Mehndi, Festa prenuziale e Mehfil' },
+      hosts: 'Preghiere di benedizione, sposi a cavallo e partenze dei cortei nuziali' },
+    { id: 'hall', tab: 'Sala ricevimenti Alfateh · Festeggiamenti', name: 'Sala ricevimenti Alfateh', address: 'Kunri, distretto di Umerkot, Sindh',
+      landmarks: [
+        'Qui si svolgono la cerimonia di apertura, il pranzo, il rito della curcuma, la serata dell’henné, la festa prenuziale e la serata di musica',
+        'Per chiedere indicazioni sul posto, il nome locale è «Alfateh Marriage Hall»',
+      ],
+      hosts: 'Cerimonia di apertura, pranzo, rito della curcuma, serata dell’henné, festa prenuziale e serata di musica' },
     { id: 'vivah-mithi', tab: 'Mithi · Nozze' },
     { id: 'vivah-karachi', tab: 'Karachi · Nozze' },
   ],
@@ -254,8 +261,8 @@ const wedding = {
       points: [
         'A gennaio il Sindh offre giornate di sole e notti fredde, anche sotto i 10 °C.',
         'Portate uno scialle caldo o una giacca per le cerimonie serali.',
-        'Haldi: giallo e arancio calendula. Mehndi e Mehfil: festivo e colorato. Nozze: abito formale tradizionale.',
-        'Meglio scarpe comode: il Baraat attraversa le strade danzando.',
+        'Rito della curcuma: giallo e arancio calendula. Serate dell’henné e di musica: festivo e colorato. Nozze: abito formale tradizionale.',
+        'Meglio scarpe comode: il corteo nuziale attraversa le strade danzando.',
       ],
     },
     hospitality: {
@@ -272,11 +279,12 @@ const wedding = {
     regards: 'Con affetto e gratitudine,',
     family: 'Famiglie Pamoora e Ratnani',
   },
+  footer: { hashtag: '#NozzeDeiGemelli' },
   siteUrl: 'https://gulshan-kumar-ai.github.io/pamoora-wedding-kunri/it',
   linkPreview: {
     title: 'Invito di nozze | Dott. Gaurav e Ing. Gulshan',
     description: 'Festa prenuziale · 18 gennaio 2027 · ore 12:00 · Kunri, Sindh (Pakistan)',
-    image: 'anteprima-invito.jpg', // drawn by scripts/make-it-preview.mjs
+    image: 'anteprima-nozze.jpg', // drawn by scripts/make-it-preview.mjs
     imageAlt: 'Invito di nozze dei fratelli gemelli Dott. Gaurav e Ing. Gulshan: festa prenuziale, lunedì 18 gennaio 2027, ore 12:00, Kunri, Sindh',
   },
 };

@@ -1,5 +1,5 @@
 /**
- * Draws the Italian card's link-preview picture, it/anteprima-invito.jpg (1200 × 630): the main card's
+ * Draws the Italian card's link-preview picture, it/anteprima-nozze.jpg (1200 × 630): the main card's
  * picture with its English lettering replaced. Photo, garland and frame are left as they are.
  *
  *   node scripts/make-it-preview.mjs      (needs Chrome or Edge, and the internet for Google Fonts)
@@ -20,7 +20,9 @@ const html = `<!doctype html><html lang="it"><head><meta charset="utf-8">
   .serif { font-family: 'Source Serif 4', serif; font-weight: 800; letter-spacing: -.01em; }
   .sans { font-family: 'Figtree', sans-serif; font-weight: 700; }
   .gold { color: #F5CB45; }
-</style></head><body><div class="panel">
+</style></head><body><div style="position:absolute;left:112px;top:58px;width:600px;height:50px;background:#2F0410"></div>
+<p class="sans gold" style="left:120px;top:68px;font-size:31px;letter-spacing:.05em">OMAGGIO AL DIO GANESHA</p>
+<div class="panel">
   <p class="serif" style="top:9px;font-size:76px">Invito di nozze</p>
   <p class="sans gold" style="top:93px;font-size:33px;letter-spacing:.06em">FRATELLI GEMELLI</p>
   <p class="serif" style="top:131px;font-size:45px">Dott. Gaurav e Ing. Gulshan</p>
@@ -42,8 +44,8 @@ try {
   await page.setContent(html, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   mkdirSync(at('it'), { recursive: true });
-  await page.screenshot({ path: at('it/anteprima-invito.jpg'), type: 'jpeg', quality: 88 });
+  await page.screenshot({ path: at('it/anteprima-nozze.jpg'), type: 'jpeg', quality: 88 });
 } finally {
   await browser.close();
 }
-console.log('✓ Wrote it/anteprima-invito.jpg');
+console.log('✓ Wrote it/anteprima-nozze.jpg');

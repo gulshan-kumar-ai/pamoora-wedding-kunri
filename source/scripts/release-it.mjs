@@ -14,7 +14,7 @@ rmSync(to('assets'), { recursive: true, force: true });
 mkdirSync(to(''), { recursive: true });
 cpSync(from('dist-it/assets'), to('assets'), { recursive: true });
 copyFileSync(from('dist-it/index.html'), to('index.html'));
-copyFileSync(from('it/anteprima-invito.jpg'), to('anteprima-invito.jpg'));
+copyFileSync(from('it/anteprima-nozze.jpg'), to('anteprima-nozze.jpg'));
 
 const icon = (src, sizes, purpose = 'any') => ({ src: `../${src}`, sizes, type: 'image/png', purpose });
 writeFileSync(

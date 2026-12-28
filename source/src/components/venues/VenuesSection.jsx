@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../i18n';
 import SectionHeading from '../ui/SectionHeading';
 
-const embedUrl = (q) => `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed`;
+const embedUrl = (q, lang) => `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=15${lang === 'it' ? '&hl=it' : ''}&output=embed`;
 const directionsUrl = (q) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
 const directionsFor = (venue) => venue.mapUrl || (venue.mapQuery ? directionsUrl(venue.mapQuery) : null);
 
@@ -72,7 +72,7 @@ const VENUE_ORDER = ['hall', 'residence'];
  */
 export default function VenuesSection({ wedding }) {
   const { venues } = wedding;
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [kunriVenueId, setKunriVenueId] = useState(VENUE_ORDER[0]);
   const [mapLoadedFor, setMapLoadedFor] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -197,7 +197,7 @@ export default function VenuesSection({ wedding }) {
                 <iframe
                   key={venue.id}
                   title={t('mapOf', { name: displayName })}
-                  src={embedUrl(venue.mapQuery)}
+                  src={embedUrl(venue.mapQuery, language)}
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
