@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import ArtBoard from '../../layout/ArtBoard';
+import { BoardPiece, CAN_LIFT } from '../../layout/BoardPiece';
 import { seeded } from '../../layout/random';
 import { DiyaDefs, DiyaGlyph, useDiyaIds } from '../../hero/art/Diya';
 import { WATERLINE } from './PavilionPondArt';
@@ -49,8 +50,38 @@ export default function LotusForegroundArt({ animate = true }) {
     [894, 772], [380, 790], [1060, 800], [556, 840], [890, 860],
   ];
 
+  // Each burning lamp is a small picture of its own over the pond, so its flame never redraws the
+  // whole pond, on phones too
+  const lifted = animate && CAN_LIFT;
+  const lamp = ([x, y], i) => {
+    const s = depth(y) * 0.75;
+    return (
+      <>
+        <ellipse cx={x} cy={y + 8 * s} rx={44 * s} ry={10 * s} fill="#2F5A34" />
+        <DiyaGlyph ids={diya} x={x} y={y} scale={s} animate={lifted} seed={i} />
+      </>
+    );
+  };
+
   return (
-    <ArtBoard>
+    <ArtBoard
+      over={
+        lifted &&
+        diyas.map(([x, y], i) => {
+          const s = depth(y) * 0.75;
+          return (
+            <BoardPiece
+              key={i}
+              box={[x - 46 * s, y - 90 * s, 130 * s, 110 * s]}
+              className="amb amb-bob"
+              style={{ '--bob': `${-3 * s - 1}px`, '--dur': `${3 + (i % 4) * 0.6}s`, '--delay': `${i * 0.3}s` }}
+            >
+              {lamp([x, y], i)}
+            </BoardPiece>
+          );
+        })
+      }
+    >
       <defs>
         <DiyaDefs ids={diya} />
         <radialGradient id="diya-reflect" cx="0.5" cy="0.5" r="0.5">
@@ -69,13 +100,7 @@ export default function LotusForegroundArt({ animate = true }) {
         return (
           <g key={i}>
             <ellipse cx={x + 20 * s} cy={y + 14 * s} rx={60 * s} ry={22 * s} fill="url(#diya-reflect)" />
-            <g
-              className={animate ? 'amb amb-bob' : undefined}
-              style={animate ? { '--bob': `${-3 * s - 1}px`, '--dur': `${3 + (i % 4) * 0.6}s`, '--delay': `${i * 0.3}s` } : undefined}
-            >
-              <ellipse cx={x} cy={y + 8 * s} rx={44 * s} ry={10 * s} fill="#2F5A34" />
-              <DiyaGlyph ids={diya} x={x} y={y} scale={s} animate={animate} seed={i} />
-            </g>
+            {!lifted && lamp([x, y], i)}
           </g>
         );
       })}

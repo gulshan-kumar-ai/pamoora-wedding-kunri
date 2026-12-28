@@ -112,8 +112,8 @@ export default function HeroScene({ wedding, onReady }) {
   }, [upperVisibility]);
 
   useEffect(() => {
-    if (opened && !reduceMotion) triggerBellEntrance();
-  }, [opened, reduceMotion]);
+    if (opened) triggerBellEntrance();
+  }, [opened]);
 
   const animateBells = animate && upperVisible;
 

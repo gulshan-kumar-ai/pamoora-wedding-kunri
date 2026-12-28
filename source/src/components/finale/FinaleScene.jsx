@@ -49,7 +49,6 @@ export default function FinaleScene({ wedding }) {
   const ref = useRef(null);
   const animate = useAmbient(ref);
   const small = useIsSmallScreen();
-  const animateBig = animate && !small;
   const f = artwork.finale;
   const { finale, couples, footer, timeZone } = wedding;
   const { t } = useLanguage();
@@ -78,11 +77,11 @@ export default function FinaleScene({ wedding }) {
       aria-labelledby="finale-heading"
     >
       <ArtLayer image={f.sky} style={{ y: skyY }}>
-        <DuskSkyArt animate={animateBig} />
+        <DuskSkyArt animate={animate} small={small} />
       </ArtLayer>
       <div className="absolute inset-x-0 bottom-0 top-[20%]">
         <ArtLayer image={f.pavilion} style={{ y: pondY }}>
-          <PavilionPondArt animate={animateBig} />
+          <PavilionPondArt animate={animate} small={small} />
           {animate && small && (
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 top-[73%] overflow-hidden">
               <div
@@ -93,7 +92,7 @@ export default function FinaleScene({ wedding }) {
           )}
         </ArtLayer>
         <ArtLayer image={f.foreground} style={{ y: lotusY }}>
-          <LotusForegroundArt animate={animateBig} />
+          <LotusForegroundArt animate={animate} />
         </ArtLayer>
       </div>
 

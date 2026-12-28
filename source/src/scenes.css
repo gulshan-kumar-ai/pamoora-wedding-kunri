@@ -222,12 +222,6 @@ html.lenis body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .royal-foil-gleam {
-    animation: none;
-  }
-}
-
 /* The ceremony cards (EventsSection) */
 .event-card {
   isolation: isolate;
@@ -399,6 +393,7 @@ html.tab-hidden .pf {
   top: calc(100cqh - var(--by) * var(--u));
   width: calc(var(--bw) * var(--u));
   height: calc(var(--bh) * var(--u));
+  max-width: none; /* a piece may be wider than a phone's screen */
   overflow: visible;
   pointer-events: none;
 }
@@ -498,11 +493,7 @@ html.tab-hidden .pf {
 /* "Tap to Light the Diyas": a warm halo that breathes, so the eye finds the button */
 .diya-cta {
   box-shadow: 0 0 0 5px rgba(240, 196, 92, 0.22), 0 6px 24px rgba(240, 180, 70, 0.45);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .diya-cta {
-    animation: diya-cta-halo 2.2s ease-in-out infinite;
-  }
+  animation: diya-cta-halo 2.2s ease-in-out infinite;
 }
 @keyframes diya-cta-halo {
   50% {
@@ -922,14 +913,8 @@ html.tab-hidden .pf {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-}
+/* Reduced motion (which Android's battery savers also turn on): the small loops (flames, bells, lights,
+   petals) play on, as useAmbient explains; the gate's and the tabs' own rules still hold those still */
 
 /* ── The Two Baraats: the miniature landscape (components/baraat_routes) ──
    A board in CSS 3D: --pitch tilts it back, the standing pieces turn by the
@@ -1327,22 +1312,6 @@ html[dir='rtl'] .dio-plaque-kunri .dio-plaque-town {
 .dio-root[data-focus='kunri'] .dio-pool-kunri > span {
   animation: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  .dio-root .dio-pool-kunri > span,
-  .dio-root .dio-gait,
-  .dio-root .dio-shimmer {
-    animation: none !important;
-  }
-  .dio-root .dio-shimmer {
-    opacity: 0 !important;
-  }
-  .dio-plaque-in,
-  .dio-pool > span,
-  .dio-route,
-  .dio-glow {
-    transition: none;
-  }
-}
 
 /* ── Meet the Couples: the royal wedding album (components/couples) ─────────
    The twins' photograph in an antique-gold frame, then an album page per couple under two tabs. */
@@ -1584,12 +1553,6 @@ html[dir='rtl'] .album-label {
   font-size: 0.95rem;
   line-height: 1.6;
 }
-@media (prefers-reduced-motion: reduce) {
-  .twins-frame.is-lit .twins-sheen,
-  .pf-glint {
-    animation: none;
-  }
-}
 
 /* ── The invitation card ──────────────────────────────────────────────────
    Fluid clamp typography handles readability cleanly across phones, tablets, and desktops;
@@ -1677,10 +1640,5 @@ html[dir='rtl'] .album-label {
   }
   50% {
     transform: translateX(2px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .village-nudge {
-    animation: none;
   }
 }

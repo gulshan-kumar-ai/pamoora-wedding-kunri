@@ -24,8 +24,8 @@ import { byLength } from './layout';
  * piece, so the standing pieces never need turning again) and one on the board (the slow orbit).
  * Each other piece is written only while its own phase changes, and only if its value changed:
  * no CSS variable is changed above the scene, so the browser never restyles the whole landscape.
- * On desktop the pointer tilts the camera a few degrees. With reduced motion the finished overview
- * is shown at once and nothing moves.
+ * On desktop the pointer tilts the camera a few degrees. It plays with reduced motion on
+ * too, like the flight round Om Chowk: only the guest's own scroll moves it, inside its own frame.
  */
 
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -34,7 +34,7 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const easeOut = (t) => 1 - (1 - t) ** 3;
 const KEYS = ['mithi', 'karachi'];
 
-export function useJourney({ sectionRef, rootRef, rigRef, L, reduce }) {
+export function useJourney({ sectionRef, rootRef, rigRef, L }) {
   useLayoutEffect(() => {
     const section = sectionRef.current;
     const root = rootRef.current;
@@ -225,7 +225,7 @@ export function useJourney({ sectionRef, rootRef, rigRef, L, reduce }) {
       if (moving) raf = requestAnimationFrame(tick);
     };
     function kick() {
-      if (raf || reduce) return;
+      if (raf) return;
       last = performance.now();
       raf = requestAnimationFrame(tick);
     }
@@ -235,15 +235,9 @@ export function useJourney({ sectionRef, rootRef, rigRef, L, reduce }) {
     const ro = new ResizeObserver(() => {
       fit();
       measure();
-      if (reduce) apply(1, 1, 0, 0);
-      else kick();
+      kick();
     });
     ro.observe(root);
-
-    if (reduce) {
-      apply(1, 1, 0, 0);
-      return () => ro.disconnect();
-    }
 
     [trise, tp] = target();
     rise = trise;
@@ -288,7 +282,7 @@ export function useJourney({ sectionRef, rootRef, rigRef, L, reduce }) {
       }
       if (on) onScroll();
     };
-    const io = new IntersectionObserver(([e]) => listen(e.isIntersecting), { rootMargin: '60% 0px' });
+    const io = new IntersectionObserver((es) => listen(es[es.length - 1].isIntersecting), { rootMargin: '60% 0px' });
     io.observe(section);
 
     return () => {
@@ -297,5 +291,5 @@ export function useJourney({ sectionRef, rootRef, rigRef, L, reduce }) {
       listen(false);
       cancelAnimationFrame(raf);
     };
-  }, [sectionRef, rootRef, rigRef, L, reduce]);
+  }, [sectionRef, rootRef, rigRef, L]);
 }

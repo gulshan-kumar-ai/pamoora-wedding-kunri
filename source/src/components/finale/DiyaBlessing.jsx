@@ -199,7 +199,7 @@ function BrassDiya({ lit, justLit, reduce, animateFlame, seed, coupleLabel }) {
           >
             <LivingDiyaFlame
               className="h-full w-full"
-              animate={animateFlame && !reduce}
+              animate={animateFlame}
               seed={seed}
               scaleX={1.1}
               scaleY={1.14}

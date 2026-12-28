@@ -297,7 +297,7 @@ export default function ArchPortrait({ name, title, role, photo, alt, initial, s
             {photo ? <Photo uid={uid} src={photo} /> : letter && <Monogram uid={uid} letter={letter} />}
           </motion.div>
           <motion.div className="pf-frame absolute inset-0" variants={L_FRAME} initial={false} animate={state}>
-            <Frame uid={uid} glint={!reduce && shown} />
+            <Frame uid={uid} glint={shown} />
           </motion.div>
         </motion.div>
       </div>

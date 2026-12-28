@@ -7,8 +7,9 @@
  *   1. Slow sway (1.2–3.0s cycles) + occasional gentle air breeze bends
  *   2. Medium combustion flicker (250–700ms cycles)
  *   3. Fine upper flame-tip flutter (80–180ms cycles)
- * - Auto-pauses only when 0 flames are subscribed (sections off-screen), when `document.hidden`,
- *   or when `prefers-reduced-motion: reduce` is active.
+ * - Auto-pauses only when 0 flames are subscribed (sections off-screen) or when `document.hidden`.
+ * - Plays with the phone's "Reduce Motion" / "Remove animations" on too (Android's battery savers turn
+ *   it on by themselves): it is small and stays in its place. See useAmbient.
  * - Throttles smoothly to ~30fps on constrained devices while targeting 60fps elsewhere.
  */
 
@@ -28,10 +29,9 @@ const isBudgetDevice = () => {
   return coarse || cores <= 4 || mem <= 4;
 };
 
-const MIN_FRAME_MS = isBudgetDevice() ? 33 : 16;
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+// Just under two (or four) screen refreshes: at exactly 33 a refresh that comes a hair early is
+// skipped, and an iPhone saving battery (30 refreshes a second) drops to 15
+const MIN_FRAME_MS = isBudgetDevice() ? 28 : 15;
 
 function sampleScrollBreeze(dt) {
   if (typeof window === 'undefined') return 0;
@@ -46,7 +46,7 @@ function sampleScrollBreeze(dt) {
 
 function tick(now) {
   rafId = 0;
-  if (listeners.size === 0 || (typeof document !== 'undefined' && document.hidden) || prefersReducedMotion()) {
+  if (listeners.size === 0 || (typeof document !== 'undefined' && document.hidden)) {
     lastPerf = 0;
     return;
   }
@@ -90,7 +90,7 @@ function ensureRunning() {
         }
         lastPerf = 0;
         lastFrameSent = 0;
-      } else if (listeners.size > 0 && !rafId && !prefersReducedMotion()) {
+      } else if (listeners.size > 0 && !rafId) {
         lastScrollY = window.scrollY;
         lastPerf = performance.now();
         lastFrameSent = 0;
@@ -98,7 +98,7 @@ function ensureRunning() {
       }
     });
   }
-  if (!rafId && listeners.size > 0 && !document.hidden && !prefersReducedMotion()) {
+  if (!rafId && listeners.size > 0 && !document.hidden) {
     lastScrollY = window.scrollY;
     lastPerf = performance.now();
     lastFrameSent = 0;
@@ -112,7 +112,7 @@ function ensureRunning() {
  */
 export function subscribeFlame(fn) {
   listeners.add(fn);
-  if (typeof window !== 'undefined' && !prefersReducedMotion()) {
+  if (typeof window !== 'undefined') {
     try {
       fn(performance.now() * 0.001, 0);
     } catch {

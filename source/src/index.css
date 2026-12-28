@@ -705,11 +705,5 @@ html.tab-hidden .pf {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-}
+/* Reduced motion (which Android's battery savers also turn on): the small loops (flames, bells, lights,
+   petals) play on, as useAmbient explains; the gate's and the tabs' own rules still hold those still */

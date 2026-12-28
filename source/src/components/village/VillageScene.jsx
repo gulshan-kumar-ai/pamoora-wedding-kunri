@@ -104,7 +104,7 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail }) {
           chowk.warm?.();
           resizer = new ResizeObserver(() => chowk.resize());
           resizer.observe(canvas);
-          watcher = new IntersectionObserver(([e]) => chowk.setVisible(e.isIntersecting), { rootMargin: '10% 0px' });
+          watcher = new IntersectionObserver((es) => chowk.setVisible(es[es.length - 1].isIntersecting), { rootMargin: '10% 0px' });
           watcher.observe(section);
         })
         .catch((e) => {
@@ -114,7 +114,7 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail }) {
 
     // Built only as the guest approaches the village section so 513 KB Three.js + WebGL shaders
     // never spike CPU or network while reading the hero or invitation card
-    const near = new IntersectionObserver(([e]) => e.isIntersecting && start(), { rootMargin: '140% 0px' });
+    const near = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && start(), { rootMargin: '140% 0px' });
     near.observe(section);
     startRef.current = start;
 

@@ -8,8 +8,9 @@
  * - Entrance kick on gate open (~±6.6°) decaying smoothly into calm ambient sway.
  * - Subtle bounded scroll-draft boost when walking toward the temple or returning to top.
  * - Secondary damped pendulum per inner clapper & red pendant (independent inertia & lag).
- * - Auto-pauses when unsubscribed (off-screen / past arch crown), `document.hidden`, or
- *   `prefers-reduced-motion: reduce`.
+ * - Auto-pauses when unsubscribed (off-screen / past arch crown) or `document.hidden`.
+ * - Plays with the phone's "Reduce Motion" / "Remove animations" on too (Android's battery savers turn
+ *   it on by themselves): it is small and stays in its place. See useAmbient.
  */
 
 const listeners = new Set();
@@ -30,10 +31,9 @@ const isBudgetDevice = () => {
   return coarse || cores <= 4 || mem <= 4;
 };
 
-const MIN_FRAME_MS = isBudgetDevice() ? 33 : 16;
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+// Just under two (or four) screen refreshes: at exactly 33 a refresh that comes a hair early is
+// skipped, and an iPhone saving battery (30 refreshes a second) drops to 15
+const MIN_FRAME_MS = isBudgetDevice() ? 28 : 15;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -160,7 +160,7 @@ function notifyAll() {
 
 function tick(now) {
   rafId = 0;
-  if (listeners.size === 0 || (typeof document !== 'undefined' && document.hidden) || prefersReducedMotion()) {
+  if (listeners.size === 0 || (typeof document !== 'undefined' && document.hidden)) {
     lastPerf = 0;
     return;
   }
@@ -190,7 +190,7 @@ function ensureRunning() {
         }
         lastPerf = 0;
         lastFrameSent = 0;
-      } else if (listeners.size > 0 && !rafId && !prefersReducedMotion()) {
+      } else if (listeners.size > 0 && !rafId) {
         lastScrollY = window.scrollY;
         lastPerf = performance.now();
         lastFrameSent = 0;
@@ -198,7 +198,7 @@ function ensureRunning() {
       }
     });
   }
-  if (!rafId && listeners.size > 0 && !document.hidden && !prefersReducedMotion()) {
+  if (!rafId && listeners.size > 0 && !document.hidden) {
     lastScrollY = window.scrollY;
     lastPerf = performance.now();
     lastFrameSent = 0;
@@ -216,7 +216,7 @@ export function subscribeBell(side, fn) {
     const b = BELLS[side];
     if (b) {
       try {
-        fn(prefersReducedMotion() ? 0 : b.theta, prefersReducedMotion() ? 0 : b.clapRel, 0);
+        fn(b.theta, b.clapRel, 0);
       } catch {
         /* noop */
       }

@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import ArtBoard from '../../layout/ArtBoard';
+import { BoardPiece, CAN_LIFT } from '../../layout/BoardPiece';
 import { mehrabPath } from '../../layout/mehrab';
 
 export const WATERLINE = 660;
@@ -49,12 +50,14 @@ function Chhatri({ cx, baseY, w }) {
   );
 }
 
+// Fairy lights along the cornice and the ghat
+const LIGHTS = [];
+for (let x = 508; x <= 932; x += 14) LIGHTS.push([x, 418]);
+for (let x = 330; x <= 1110; x += 18) LIGHTS.push([x, 558]);
+
 /** The lit pavilion, drawn once upright and once mirrored as its reflection. */
-function Pavilion({ twinkle }) {
+function Pavilion({ twinkle, lights = LIGHTS }) {
   const openings = [560, 640, 720, 800, 880];
-  const lights = [];
-  for (let x = 508; x <= 932; x += 14) lights.push([x, 418]);
-  for (let x = 330; x <= 1110; x += 18) lights.push([x, 558]);
 
   return (
     <g transform={`translate(0 ${SHIFT})`}>
@@ -101,9 +104,25 @@ function Pavilion({ twinkle }) {
 }
 
 /** Placeholder: temple pavilion on a ghat, lit at dusk, mirrored in a still lotus pond. */
-export default function PavilionPondArt({ animate = true }) {
+export default function PavilionPondArt({ animate = true, small = false }) {
+  // Phones: the lights twinkle in three small pictures over the board, so it is never redrawn for them
+  const grouped = small && animate && CAN_LIFT;
   return (
-    <ArtBoard>
+    <ArtBoard
+      over={
+        grouped &&
+        [0, 1, 2].map((g) => (
+          <BoardPiece
+            key={g}
+            box={[320, 410 + SHIFT, 800, 156]}
+            className="animate-twinkle"
+            style={{ animationDuration: `${2.2 + g * 0.7}s`, animationDelay: `${g * 0.6}s` }}
+          >
+            {LIGHTS.map(([x, y], i) => i % 3 === g && <circle key={i} cx={x} cy={y + SHIFT} r="2.2" fill="#FFE29A" />)}
+          </BoardPiece>
+        ))
+      }
+    >
       <defs>
         <linearGradient id="pv-stone" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#56355F" />
@@ -156,7 +175,7 @@ export default function PavilionPondArt({ animate = true }) {
 
       {/* Shimmer lines across the water */}
       <g
-        className={animate ? 'amb amb-shimmer' : undefined}
+        className={animate && !small ? 'amb amb-shimmer' : undefined}
         style={{ '--dur': '7s' }}
         stroke="#FFD9A0"
         strokeLinecap="round"
@@ -170,7 +189,7 @@ export default function PavilionPondArt({ animate = true }) {
         })}
       </g>
 
-      <Pavilion twinkle={animate} />
+      <Pavilion twinkle={animate && !small} lights={grouped ? [] : LIGHTS} />
       <rect x="0" y={WATERLINE - 1} width="1440" height="2" fill="#F0985C" opacity="0.35" />
     </ArtBoard>
   );

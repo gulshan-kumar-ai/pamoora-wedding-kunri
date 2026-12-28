@@ -89,7 +89,7 @@ function Face({ phase, target, couples, milestones = [], timeZone = 'Asia/Karach
       setNear(true);
       return undefined;
     }
-    const io = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: '50% 0px 50% 0px' });
+    const io = new IntersectionObserver((entries) => setNear(entries[entries.length - 1].isIntersecting), { rootMargin: '50% 0px 50% 0px' });
     io.observe(el);
     return () => io.disconnect();
   }, []);

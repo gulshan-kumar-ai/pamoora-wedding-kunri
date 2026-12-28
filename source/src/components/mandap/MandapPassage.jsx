@@ -188,7 +188,7 @@ export default function MandapPassage({ eyebrow, title, story }) {
           className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[clamp(56px,11vw,160px)]"
           aria-hidden="true"
         >
-          <HallMarigolds animate={animate && !small} compact={small} />
+          <HallMarigolds animate={animate} compact={small} />
         </motion.div>
 
         {/* Hanging glowing brass lanterns flanking the crown */}

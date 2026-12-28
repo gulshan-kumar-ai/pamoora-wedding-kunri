@@ -1,5 +1,4 @@
 import { useEffect, useId, useMemo, useRef } from 'react';
-import { useReducedMotion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { weddingDays } from '../../config/weddingDays';
@@ -53,7 +52,6 @@ function FrameCorner({ className }) {
 
 export default function BaraatRoutes({ wedding }) {
   const { t, language, rtl } = useLanguage();
-  const reduce = useReducedMotion();
   const tall = useMediaQuery('(max-width: 699px)');
   const L = tall ? LAYOUTS.tall : LAYOUTS.wide;
   const uid = `br-${useId().replace(/:/g, '')}`;
@@ -69,7 +67,7 @@ export default function BaraatRoutes({ wedding }) {
     return { kunri: baraat?.route?.from ?? home?.town ?? '', start: t('baraatRoutesStart'), days };
   }, [wedding, language, t]);
 
-  useJourney({ sectionRef, rootRef, rigRef, L, reduce });
+  useJourney({ sectionRef, rootRef, rigRef, L });
 
   // Highlights are set on the diorama's root as data-focus (CSS does the rest), without a render
   useEffect(() => {
@@ -127,8 +125,8 @@ export default function BaraatRoutes({ wedding }) {
   useEffect(() => {
     const root = rootRef.current;
     if (!root || !('IntersectionObserver' in window)) return undefined;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) root.dataset.live = '';
+    const io = new IntersectionObserver((entries) => {
+      if (entries[entries.length - 1].isIntersecting) root.dataset.live = '';
       else delete root.dataset.live;
     });
     io.observe(root);
