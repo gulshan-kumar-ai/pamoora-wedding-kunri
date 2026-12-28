@@ -130,11 +130,11 @@ function Couples({ couples, days, t, dir }) {
               </div>
 
               {/* Row 8 · Wedding Date */}
-              <div dir={dir} className={`${colClass} row-start-8 mt-1.5 flex items-end justify-center text-center sm:mt-2`}>
+              {day.day && <div dir={dir} className={`${colClass} row-start-8 mt-1.5 flex items-end justify-center text-center sm:mt-2`}>
                 <span className="font-display text-[clamp(13px,3.4vw,14.5px)] font-semibold leading-snug text-[#FCE5A2]">
                   {day.day || ''}
                 </span>
-              </div>
+              </div>}
 
               {/* Row 9 · Wedding City */}
               <div dir={dir} className={`${colClass} row-start-9 flex items-start justify-center text-center`}>
@@ -258,14 +258,20 @@ export default function InvitationCard({ wedding, open }) {
 
             {/* Celebrations Begin, Closing Blessing, Personal Quote & Signature */}
             <motion.div variants={reveal} className="inv-close flex flex-col items-center">
-              <div className="flex flex-col items-center">
+              {invitation.occasion ? (
+                <div className="flex flex-col items-center">
+                  <p className="font-display text-[clamp(22px,6.4vw,32px)] font-semibold leading-[1.15] text-[#FCE5A2] rtl:leading-[1.6]">{invitation.occasion.title}</p>
+                  <p className="mt-1 font-display text-[clamp(14.5px,3.9vw,18px)] font-semibold leading-snug text-[#FBF3E4]">{invitation.occasion.day}</p>
+                  <p className="font-display text-[clamp(14px,3.7vw,17px)] leading-snug text-[#FBF3E4]">{invitation.occasion.place}</p>
+                </div>
+              ) : <div className="flex flex-col items-center">
                 <p className="font-caps text-[clamp(10.5px,2.7vw,12px)] font-bold uppercase tracking-[0.14em] text-[#E8C66F] rtl:font-display rtl:text-[clamp(12px,3vw,13.5px)] rtl:tracking-normal">
                   {t('heroBeginHeading')}
                 </p>
                 <p className="mt-0.5 font-display text-[clamp(13px,3.4vw,14.5px)] font-semibold text-[#FBF3E4]/95">
                   {t('heroBeginDetail')}
                 </p>
-              </div>
+              </div>}
 
               <p className="mt-2 max-w-[34ch] font-display text-[clamp(13.5px,3.5vw,15px)] italic leading-snug text-[#FBF3E4] sm:mt-2.5">
                 {invitation.closing}

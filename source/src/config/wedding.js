@@ -408,9 +408,9 @@ export const wedding = {
     maxGuests: 10,
     // "Which celebrations?": simple choices for Kunri, Mithi Baraat, Karachi Baraat.
     weddings: [
-      { id: 'kunri', labelKey: 'rsvpKunri', from: '2027-01-17', to: '2027-01-18' },
-      { id: 'mithi', couple: 0, labelKey: 'rsvpMithi', from: '2027-01-19', to: '2027-01-19' },
-      { id: 'karachi', couple: 1, labelKey: 'rsvpKarachi', from: '2027-01-31', to: '2027-01-31' },
+      { id: 'kunri', labelKey: 'rsvpKunri', sheet: 'Kunri Celebrations', from: '2027-01-17', to: '2027-01-18' },
+      { id: 'mithi', couple: 0, labelKey: 'rsvpMithi', sheet: 'Mithi Baraat', from: '2027-01-19', to: '2027-01-19' },
+      { id: 'karachi', couple: 1, labelKey: 'rsvpKarachi', sheet: 'Karachi Baraat', from: '2027-01-31', to: '2027-01-31' },
     ],
     // Travel questions for guests coming from outside Kunri
     arrivalDates: ['2027-01-16', '2027-01-17', '2027-01-18', '2027-01-19'],

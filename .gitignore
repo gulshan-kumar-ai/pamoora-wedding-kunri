@@ -3,5 +3,6 @@ source/dist/
 source/dist-standalone/
 source/dist-rk/
 source/dist-it/
+source/dist-party/
 *.log
 .DS_Store

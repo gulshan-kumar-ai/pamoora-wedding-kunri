@@ -1,0 +1,32 @@
+{
+  "id": "/pamoora-wedding-kunri/party/",
+  "name": "Pre-Wedding Party Invitation",
+  "short_name": "Pamoora Party",
+  "description": "Pre-Wedding Party of Dr. Gaurav and Engr. Gulshan, 18 January 2027",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FDF8F0",
+  "theme_color": "#E67E22",
+  "icons": [
+    {
+      "src": "../apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

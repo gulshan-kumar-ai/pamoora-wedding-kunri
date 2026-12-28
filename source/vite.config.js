@@ -6,12 +6,13 @@ import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { wedding as mainWedding } from './src/config/wedding.js';
 import { edition as italian } from './src/config/edition.it.js';
+import { partyModule, partyWedding } from './src/config/edition.party.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 function socialMeta(mode) {
   const it = mode === 'it';
-  const wedding = it ? { ...mainWedding, ...italian.wedding.it } : mainWedding;
+  const wedding = it ? { ...mainWedding, ...italian.wedding.it } : mode === 'party' ? partyWedding : mainWedding;
   const env = loadEnv(mode, process.cwd(), '');
   const site = (env.VITE_SITE_URL || wedding.siteUrl || '').replace(/\/+$/, '');
   const { title, description, image: file, imageAlt } = wedding.linkPreview;
@@ -156,7 +157,7 @@ function extractCriticalGateCss(fullCss, gateHtml) {
  * without tearing it down or rendering it twice. For code-split builds, extracts critical gate CSS
  * inline and defers the full stylesheet so 0 bytes of external CSS block first paint.
  */
-function staticGate({ it = false } = {}) {
+function staticGate({ it = false, party = false } = {}) {
   return {
     name: 'static-gate',
     apply: 'build',
@@ -175,7 +176,11 @@ function staticGate({ it = false } = {}) {
         format: 'esm',
         jsx: 'automatic',
         packages: 'external',
-        plugins: it ? [{ name: 'italian-edition', setup: (b) => b.onResolve({ filter: /\/edition$/ }, () => ({ path: here('./src/config/edition.it.js') })) }] : [],
+        plugins: it ? [{ name: 'italian-edition', setup: (b) => b.onResolve({ filter: /\/edition$/ }, () => ({ path: here('./src/config/edition.it.js') })) }]
+          : party ? [{ name: 'party-edition', setup: (b) => b.onLoad({ filter: /[\\/](?:strings|wedding|wedding\.i18n)\.js$/ }, ({ path }) => {
+            const contents = partyModule(path, readFileSync(path, 'utf8').replace(/\r\n/g, '\n'));
+            return contents ? { contents, loader: 'js' } : null;
+          }) }] : [],
         logLevel: 'warning',
       });
       const { renderStaticGate, getGateI18n } = await import(`${pathToFileURL(outfile).href}?t=${Date.now()}`);
@@ -216,6 +221,7 @@ function staticGate({ it = false } = {}) {
         if (!js.includes(codes)) throw new Error('italian edition: language list not found in gate-boot.js');
         js = js.replace(codes, "var codes = ['it'];");
       }
+      if (party) js = js.replace("'./fonts/rtl-fonts.css'", "'../fonts/rtl-fonts.css'");
       html = html.replace('</head>', () => `${mandalaPreload}${criticalCssBlock}${fullCssScript}<style>\n${css}</style>\n<script>\n${js}</script>\n</head>`);
 
       // Move module script tag(s) to the end of <body> so they never hold up the first paint of the envelope
@@ -227,7 +233,7 @@ function staticGate({ it = false } = {}) {
       }
 
       page.source = html;
-      if (it) return; // no service worker of its own
+      if (it || party) return; // no service worker of their own
 
       // Stamp sw.js in dist with a unique build ID so new releases replace old caches cleanly
       try {
@@ -249,15 +255,16 @@ function staticGate({ it = false } = {}) {
  * The Italian card is served from /it/ and shares the main card's pictures, photos, fonts and music, one
  * folder up. Its wording comes from src/config/edition.it.js, which takes the place of edition.js.
  */
+const SHARED_FILES = /(?<=['"`(,\s])((?:art\/(?:hero|events|logo|village)|photos|audio)\/[\w-]+\.(?:webp|png|jpe?g|svg|js|mp3))/g;
+
 function italianEdition() {
-  const FILES = /(?<=['"`(,\s])((?:art\/(?:hero|events|logo|village)|photos|audio)\/[\w-]+\.(?:webp|png|jpe?g|svg|js|mp3))/g;
   return {
     name: 'italian-edition',
     enforce: 'pre',
     resolveId: (id) => (/\/edition$/.test(id) ? here('./src/config/edition.it.js') : null),
     transform(code, id) {
       const file = id.replace(/\\/g, '/').split('?')[0];
-      return /\/src\/.*\.jsx?$/.test(file) ? { code: code.replace(FILES, '../$1'), map: null } : null;
+      return /\/src\/.*\.jsx?$/.test(file) ? { code: code.replace(SHARED_FILES, '../$1'), map: null } : null;
     },
     transformIndexHtml: {
       order: 'pre',
@@ -267,6 +274,24 @@ function italianEdition() {
           .replace('content="Pamoora Wedding"', 'content="Matrimonio Pamoora"')
           .replace(/\.\/(fonts\/|favicon\.svg|apple-touch-icon\.png)/g, '../$1'),
     },
+  };
+}
+
+/**
+ * The Pre-Wedding Party card, served from /party/: the main card in its three languages with the other
+ * celebrations taken out of its details and texts (src/config/edition.party.js). Shares the same files.
+ */
+function partyEdition() {
+  return {
+    name: 'party-edition',
+    enforce: 'pre',
+    transform(code, id) {
+      const file = id.replace(/\\/g, '/').split('?')[0];
+      if (!/\/src\/.*\.jsx?$/.test(file)) return null;
+      const own = partyModule(file, code.replace(/\r\n/g, '\n')) ?? code;
+      return { code: own.replace(SHARED_FILES, '../$1').replace("'./fonts/rtl-fonts.css'", "'../fonts/rtl-fonts.css'"), map: null };
+    },
+    transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/\.\/(fonts\/|favicon\.svg|apple-touch-icon\.png)/g, '../$1') },
   };
 }
 
@@ -302,12 +327,13 @@ export default defineConfig(({ mode }) => {
     };
   }
   const it = mode === 'it';
+  const party = mode === 'party';
   return {
     base: './',
-    publicDir: it ? false : 'public',
-    plugins: [it && italianEdition(), react(), socialMeta(mode), staticGate({ it })],
+    publicDir: it || party ? false : 'public',
+    plugins: [it && italianEdition(), party && partyEdition(), react(), socialMeta(mode), staticGate({ it, party })],
     build: {
-      outDir: it ? 'dist-it' : 'dist',
+      outDir: it ? 'dist-it' : party ? 'dist-party' : 'dist',
       modulePreload: {
         resolveDependencies: (_filename, deps) => deps.filter((d) => !d.includes('motion') && !d.includes('lenis')),
       },

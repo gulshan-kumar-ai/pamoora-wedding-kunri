@@ -14,10 +14,13 @@ import { formatShortDay } from './components/events/calendar';
 export const newId = () =>
   globalThis.crypto?.randomUUID?.() ?? `r-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
+/** With a single celebration (the party card) there is nothing to choose: accepting means that one. */
+const onlyOne = () => (english.rsvp.weddings.length === 1 ? [english.rsvp.weddings[0].id] : null);
+
 export const emptyValues = (guest) => ({
   name: guest?.to ?? '',
   attending: null, // 'yes' | 'no'
-  weddings: [], // rsvp.weddings ids
+  weddings: onlyOne() ?? [], // rsvp.weddings ids
   guests: guest?.n ?? 1,
   arrivalDate: '', // one of rsvp.arrivalDates, or '' (not travelling, or not sure yet)
   note: '',
@@ -59,9 +62,7 @@ export function normalizeSaved(saved, guest) {
   const values = {
     name: typeof old.name === 'string' ? old.name : base.name,
     attending: old.attending === 'no' ? 'no' : 'yes',
-    weddings: Array.isArray(old.weddings)
-      ? mapLegacyWeddings(old.weddings)
-      : weddingsOfEvents(old.events),
+    weddings: onlyOne() ?? (Array.isArray(old.weddings) ? mapLegacyWeddings(old.weddings) : weddingsOfEvents(old.events)),
     guests: Number.isFinite(guests) ? Math.max(1, Math.min(rsvp.maxGuests, Math.round(guests))) : base.guests,
     arrivalDate: rsvp.arrivalDates.includes(old.arrivalDate) ? old.arrivalDate : '',
     note: typeof old.note === 'string' ? old.note : '',
@@ -94,17 +95,13 @@ export const weddingNames = (ids, wedding, t) =>
 /** One row for the Google Sheet, always in English so the sheet stays consistent. */
 export function sheetPayload({ id, values: v, guest, language, honeypot = '' }) {
   const yes = v.attending === 'yes';
-  const enLabels = {
-    kunri: 'Kunri Celebrations',
-    mithi: 'Mithi Baraat',
-    karachi: 'Karachi Baraat',
-  };
+  const label = (id) => english.rsvp.weddings.find((w) => w.id === id)?.sheet ?? id;
   return {
     id,
     submittedAt: new Date().toISOString(),
     attending: yes ? 'Yes' : 'No',
     name: v.name.trim(),
-    weddings: yes ? v.weddings.map((id) => enLabels[id] || id).join(', ') : '',
+    weddings: yes ? v.weddings.map(label).join(', ') : '',
     guests: yes ? v.guests : 0,
     arrivalDate: yes && v.arrivalDate ? formatShortDay(v.arrivalDate, 'en') : '',
     note: v.note.trim(),

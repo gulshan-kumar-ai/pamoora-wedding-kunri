@@ -11,6 +11,7 @@
     "og": "vite build && node scripts/make-og-image.mjs && vite build",
     "standalone": "vite build --mode standalone",
     "release:it": "vite build --mode it && node scripts/release-it.mjs",
+    "release:party": "vite build --mode party && node scripts/release-party.mjs",
     "release": "vite build && vite build --mode standalone && vite build --mode chowk3d && node scripts/release.mjs"
   },
   "dependencies": {

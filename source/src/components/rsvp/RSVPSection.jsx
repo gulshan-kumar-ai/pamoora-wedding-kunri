@@ -477,7 +477,7 @@ export default function RSVPSection({ wedding, guest }) {
                 {/* Conditional celebrations, guest count & optional arrival when attending */}
                 {yes && (
                   <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="space-y-3 sm:space-y-4">
-                    <fieldset aria-describedby={describedBy('weddings')}>
+                    {rsvp.weddings.length > 1 && <fieldset aria-describedby={describedBy('weddings')}>
                       <legend className={labelCls}>{t('weddingsQ')}</legend>
                       <div id={`${uid}-weddings`} tabIndex={-1} className="mt-1.5 grid gap-2 focus:outline-none">
                         {rsvp.weddings.map((w) => (
@@ -492,7 +492,7 @@ export default function RSVPSection({ wedding, guest }) {
                         ))}
                       </div>
                       <FieldError id={`${uid}-weddings-error`}>{errors.weddings}</FieldError>
-                    </fieldset>
+                    </fieldset>}
 
                     <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
                       <div>
@@ -524,7 +524,7 @@ export default function RSVPSection({ wedding, guest }) {
                         </div>
                       </div>
 
-                      <div>
+                      {rsvp.arrivalDates.length > 0 && <div>
                         <label htmlFor={`${uid}-arrivalDate`} className={labelCls}>
                           {t('arrivalDate')}
                           <Optional />
@@ -547,7 +547,7 @@ export default function RSVPSection({ wedding, guest }) {
                             <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
                         </div>
-                      </div>
+                      </div>}
                     </div>
                   </motion.div>
                 )}

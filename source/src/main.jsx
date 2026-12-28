@@ -24,8 +24,8 @@ if (hasStaticGate) {
 }
 
 // Never let a service worker cache stale modules on localhost / dev; register versioned SW in production HTTP builds.
-// The Italian card has none of its own: two workers on one site would clear each other's caches.
-if (import.meta.env.MODE !== 'it' && typeof window !== 'undefined' && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+// The Italian and party cards have none of their own: two workers on one site would clear each other's caches.
+if (!['it', 'party'].includes(import.meta.env.MODE) && typeof window !== 'undefined' && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
   const isLocalHost = import.meta.env.DEV || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
   window.addEventListener('load', () => {
     if (isLocalHost) {

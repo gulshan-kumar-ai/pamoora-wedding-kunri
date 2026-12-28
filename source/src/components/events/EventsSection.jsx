@@ -101,7 +101,7 @@ const Star = ({ className }) => (
 );
 
 /** The main event for all guests (`featured` in the config): one large gold card above the days. */
-function FeaturedEvent({ event, venue, calEvent, timeZone, confirmed, calendarName }) {
+function FeaturedEvent({ id, event, venue, calEvent, timeZone, confirmed, calendarName }) {
   const { t, language, rtl } = useLanguage();
   const d = eventDateParts(dayOf(event), timeZone, language);
   const directions = directionsFor(venue);
@@ -110,8 +110,9 @@ function FeaturedEvent({ event, venue, calEvent, timeZone, confirmed, calendarNa
     'inline-flex min-h-[42px] items-center justify-center rounded-full border px-3 py-1.5 font-sans text-[12.5px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2 sm:min-h-[50px] sm:px-6 sm:py-2.5 sm:text-[15px]';
   return (
     <article
+      id={id}
       aria-labelledby="featured-event-title"
-      className="relative mx-auto mt-3.5 max-w-5xl rounded-[1.35rem] bg-[linear-gradient(135deg,#F6E6A6,#C9A24B_30%,#FBF0C4_52%,#B8913A_76%,#EED79A)] p-[3px] shadow-[0_24px_48px_-20px_rgba(110,40,15,0.55),0_0_0_5px_rgba(212,175,55,0.14)] sm:mt-5 sm:rounded-[1.75rem] sm:p-[5px] sm:shadow-[0_30px_60px_-22px_rgba(110,40,15,0.6),0_0_0_7px_rgba(212,175,55,0.16)]"
+      className="relative scroll-mt-24 mx-auto mt-3.5 max-w-5xl rounded-[1.35rem] bg-[linear-gradient(135deg,#F6E6A6,#C9A24B_30%,#FBF0C4_52%,#B8913A_76%,#EED79A)] p-[3px] shadow-[0_24px_48px_-20px_rgba(110,40,15,0.55),0_0_0_5px_rgba(212,175,55,0.14)] sm:mt-5 sm:rounded-[1.75rem] sm:p-[5px] sm:shadow-[0_30px_60px_-22px_rgba(110,40,15,0.6),0_0_0_7px_rgba(212,175,55,0.16)]"
     >
       <div className="relative overflow-hidden rounded-[1.18rem] bg-[radial-gradient(90%_130%_at_50%_0%,#FFFDF4_0%,#FBEFCB_60%,#F1D995_100%)] px-4 pb-4 pt-4 sm:rounded-[1.5rem] sm:px-9 sm:pb-7 sm:pt-7">
         <span aria-hidden="true" className="pointer-events-none absolute inset-1.5 rounded-[0.95rem] border border-crimson/25 sm:inset-2 sm:rounded-[1.15rem]" />
@@ -313,6 +314,8 @@ export default function EventsSection({ wedding }) {
   const { t, language, rtl } = useLanguage();
   const pointer = useTodayPointer(events, timeZone, t);
   const featured = events.find((e) => e.featured);
+  // With the featured event alone (the party card) there are no days to list, and one calendar button is enough
+  const single = events.length === 1 && !!featured;
   const venueById = useMemo(() => Object.fromEntries(venues.map((v) => [v.id, v])), [venues]);
   const confirmed = !!timingsConfirmed;
   const inAppBrowser = typeof navigator !== 'undefined' && /; wv\)|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
@@ -376,6 +379,7 @@ export default function EventsSection({ wedding }) {
 
         {featured && (
           <FeaturedEvent
+            id={single ? `event-${featured.id}` : undefined}
             event={featured}
             venue={venueById[featured.venueId]}
             calEvent={calById[featured.id]}
@@ -385,7 +389,7 @@ export default function EventsSection({ wedding }) {
           />
         )}
 
-        <div className="mx-auto mt-5 grid max-w-5xl gap-3.5 md:grid-cols-2 md:gap-5 md:[&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:mx-auto md:[&>*:last-child:nth-child(odd)]:w-full md:[&>*:last-child:nth-child(odd)]:max-w-[calc(50%-0.75rem)]">
+        {!single && <div className="mx-auto mt-5 grid max-w-5xl gap-3.5 md:grid-cols-2 md:gap-5 md:[&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:mx-auto md:[&>*:last-child:nth-child(odd)]:w-full md:[&>*:last-child:nth-child(odd)]:max-w-[calc(50%-0.75rem)]">
           {days.map((d) => (
             <div key={d.day}>
               <DayPanel
@@ -397,15 +401,15 @@ export default function EventsSection({ wedding }) {
               />
             </div>
           ))}
-        </div>
+        </div>}
 
         <div className="mt-6 flex flex-col items-center gap-3 text-center">
-          <CalendarMenu
+          {!single && <CalendarMenu
             events={calendarEvents}
             label={t('allToCalendar', { n: calendarEvents.length })}
             fileName="pamoora-wedding.ics"
             calendarName={wedding.subtitle}
-          />
+          />}
           {inAppBrowser && (
             <p className="max-w-md rounded-xl bg-saffron/10 px-4 py-2 font-sans text-sm leading-relaxed text-charcoal">{t('inAppCalendarHint')}</p>
           )}

@@ -10,7 +10,9 @@
  * bar so a link copied from the browser does not carry someone else's name.
  */
 
-export const RSVP_KEY = 'double-royal-union-rsvp';
+import { wedding } from './config/wedding';
+
+export const RSVP_KEY = wedding.rsvp.storageKey ?? 'double-royal-union-rsvp';
 export const RSVP_EVENT = 'rsvp:change';
 /** Sent by the dock's RSVP button: the RSVP section opens its form. */
 export const RSVP_OPEN = 'rsvp:open';

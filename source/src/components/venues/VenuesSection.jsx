@@ -142,7 +142,7 @@ export default function VenuesSection({ wedding }) {
         <SectionHeading id="venues-heading" eyebrow={t('kunri')} title={t('venuesTitle')} intro={t('venuesIntro')} />
 
         {/* Confirmed Kunri Venues selector */}
-        <div role="tablist" aria-label={t('locationsAria')} className="mx-auto mt-3 grid w-full max-w-[24rem] grid-cols-2 gap-2 sm:mt-4 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-3">
+        {kunriVenues.length > 1 && <div role="tablist" aria-label={t('locationsAria')} className="mx-auto mt-3 grid w-full max-w-[24rem] grid-cols-2 gap-2 sm:mt-4 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-3">
           {kunriVenues.map((kv) => {
             const active = kunriVenueId === kv.id;
             return (
@@ -162,7 +162,7 @@ export default function VenuesSection({ wedding }) {
               </button>
             );
           })}
-        </div>
+        </div>}
 
         {/* Selected Venue Card (single panel, single map) */}
         <div className="venue-grid mt-3.5 w-full overflow-hidden rounded-[1.25rem] border border-gold/70 bg-ivory shadow-[0_20px_50px_rgba(80,30,10,0.12)] sm:mt-4 sm:rounded-[1.5rem]">

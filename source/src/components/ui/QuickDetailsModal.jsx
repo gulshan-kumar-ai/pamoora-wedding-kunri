@@ -105,6 +105,8 @@ export default function QuickDetailsModal({ open, onClose, wedding, onGoRsvp, on
   const { t, language } = useLanguage();
   const days = weddingDays(wedding, language);
   const [c1, c2] = wedding.couples;
+  const towns = [...new Set(wedding.venues.map((v) => v.town))];
+  const pendingTowns = wedding.venues.filter((v) => !v.name).map((v) => v.town);
   const confirmedVenues = wedding.venues.filter((v) => v.name).sort((a, b) => venueRank(a) - venueRank(b));
   const coordinators = wedding.guide?.hospitality?.coordinators?.filter((c) => isRealNumber(c.phone)) ?? [];
   const mainEvent = wedding.events.find((e) => e.featured && e.start);
@@ -184,7 +186,7 @@ export default function QuickDetailsModal({ open, onClose, wedding, onGoRsvp, on
                         <span className="my-0.5 block text-[1.1rem] italic leading-none text-gold-dark">&amp;</span>
                         <span className="block">{brideFormal(c)}</span>
                       </p>
-                      <p className="mt-3 rounded-full border border-gold/60 bg-gold-pale/60 px-4 py-1.5 font-sans text-[15px] font-semibold text-crimson">{dayAndTown(days[i])}</p>
+                      {dayAndTown(days[i]) && <p className="mt-3 rounded-full border border-gold/60 bg-gold-pale/60 px-4 py-1.5 font-sans text-[15px] font-semibold text-crimson">{dayAndTown(days[i])}</p>}
                     </li>
                   ))}
                 </ul>
@@ -194,7 +196,7 @@ export default function QuickDetailsModal({ open, onClose, wedding, onGoRsvp, on
               <section className={`grid rounded-2xl px-4 sm:grid-cols-2 sm:px-0 ${GILT_FRAME}`}>
                 {[
                   ['calendar', t('quickDates'), t('datesRangeFull'), wedding.startLine],
-                  ['pin', t('quickCities'), `${t('cityKunri')} · ${t('cityMithi')} · ${t('cityKarachi')}`, wedding.location],
+                  ['pin', t('quickCities'), towns.join(' · '), wedding.location],
                 ].map(([icon, label, main, sub], i) => (
                   <div key={icon} className={`flex items-start gap-3.5 py-4 sm:px-5 ${i ? 'border-t border-gold/40 sm:border-s sm:border-t-0' : ''}`}>
                     <Medallion name={icon} />
@@ -233,12 +235,12 @@ export default function QuickDetailsModal({ open, onClose, wedding, onGoRsvp, on
                       );
                     })}
                   </ul>
-                  <p className="border-t border-gold/40 bg-gold-pale/40 px-4 py-3 text-center font-sans text-[14.5px] leading-snug text-charcoal-soft">
+                  {pendingTowns.length > 0 && <p className="border-t border-gold/40 bg-gold-pale/40 px-4 py-3 text-center font-sans text-[14.5px] leading-snug text-charcoal-soft">
                     <span className="font-semibold text-charcoal">
-                      {t('cityMithi')} · {t('cityKarachi')}:
+                      {pendingTowns.join(' · ')}:
                     </span>{' '}
                     {t('awaitingConfirmation')}
-                  </p>
+                  </p>}
                 </div>
               </section>
 
