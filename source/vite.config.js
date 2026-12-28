@@ -4,11 +4,14 @@ import { build as esbuild } from 'esbuild';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
-import { wedding } from './src/config/wedding.js';
+import { wedding as mainWedding } from './src/config/wedding.js';
+import { edition as italian } from './src/config/edition.it.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 function socialMeta(mode) {
+  const it = mode === 'it';
+  const wedding = it ? { ...mainWedding, ...italian.wedding.it } : mainWedding;
   const env = loadEnv(mode, process.cwd(), '');
   const site = (env.VITE_SITE_URL || wedding.siteUrl || '').replace(/\/+$/, '');
   const { title, description, image: file, imageAlt } = wedding.linkPreview;
@@ -19,7 +22,8 @@ function socialMeta(mode) {
     site && `<link rel="canonical" href="${esc(site)}/" />`,
     `<meta name="description" content="${esc(description)}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="Pamoora Wedding" />`,
+    `<meta property="og:site_name" content="${it ? 'Matrimonio Pamoora' : 'Pamoora Wedding'}" />`,
+    it && `<meta property="og:locale" content="it_IT" />`,
     `<meta property="og:title" content="${esc(title)}" />`,
     `<meta property="og:description" content="${esc(description)}" />`,
     site && `<meta property="og:url" content="${esc(site)}/" />`,
@@ -152,7 +156,7 @@ function extractCriticalGateCss(fullCss, gateHtml) {
  * without tearing it down or rendering it twice. For code-split builds, extracts critical gate CSS
  * inline and defers the full stylesheet so 0 bytes of external CSS block first paint.
  */
-function staticGate() {
+function staticGate({ it = false } = {}) {
   return {
     name: 'static-gate',
     apply: 'build',
@@ -171,6 +175,7 @@ function staticGate() {
         format: 'esm',
         jsx: 'automatic',
         packages: 'external',
+        plugins: it ? [{ name: 'italian-edition', setup: (b) => b.onResolve({ filter: /\/edition$/ }, () => ({ path: here('./src/config/edition.it.js') })) }] : [],
         logLevel: 'warning',
       });
       const { renderStaticGate, getGateI18n } = await import(`${pathToFileURL(outfile).href}?t=${Date.now()}`);
@@ -205,7 +210,12 @@ function staticGate() {
       const mandalaPreload = mandalaAsset ? `<link rel="preload" as="image" href="./${mandalaAsset}" />\n` : '';
 
       const css = readFileSync(here('./src/boot/gate-boot.css'), 'utf8');
-      const js = readFileSync(here('./src/boot/gate-boot.js'), 'utf8');
+      let js = readFileSync(here('./src/boot/gate-boot.js'), 'utf8');
+      if (it) {
+        const codes = "var codes = ['en', 'ur', 'sd'];";
+        if (!js.includes(codes)) throw new Error('italian edition: language list not found in gate-boot.js');
+        js = js.replace(codes, "var codes = ['it'];");
+      }
       html = html.replace('</head>', () => `${mandalaPreload}${criticalCssBlock}${fullCssScript}<style>\n${css}</style>\n<script>\n${js}</script>\n</head>`);
 
       // Move module script tag(s) to the end of <body> so they never hold up the first paint of the envelope
@@ -217,6 +227,7 @@ function staticGate() {
       }
 
       page.source = html;
+      if (it) return; // no service worker of its own
 
       // Stamp sw.js in dist with a unique build ID so new releases replace old caches cleanly
       try {
@@ -230,6 +241,31 @@ function staticGate() {
       } catch {
         /* sw.js optional in non-web builds */
       }
+    },
+  };
+}
+
+/**
+ * The Italian card is served from /it/ and shares the main card's pictures, photos, fonts and music, one
+ * folder up. Its wording comes from src/config/edition.it.js, which takes the place of edition.js.
+ */
+function italianEdition() {
+  const FILES = /(?<=['"`(,\s])((?:art\/(?:hero|events|logo|village)|photos|audio)\/[\w-]+\.(?:webp|png|jpe?g|svg|js|mp3))/g;
+  return {
+    name: 'italian-edition',
+    enforce: 'pre',
+    resolveId: (id) => (/\/edition$/.test(id) ? here('./src/config/edition.it.js') : null),
+    transform(code, id) {
+      const file = id.replace(/\\/g, '/').split('?')[0];
+      return /\/src\/.*\.jsx?$/.test(file) ? { code: code.replace(FILES, '../$1'), map: null } : null;
+    },
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) =>
+        html
+          .replace('<html lang="en">', '<html lang="it">')
+          .replace('content="Pamoora Wedding"', 'content="Matrimonio Pamoora"')
+          .replace(/\.\/(fonts\/|favicon\.svg|apple-touch-icon\.png)/g, '../$1'),
     },
   };
 }
@@ -265,11 +301,13 @@ export default defineConfig(({ mode }) => {
       },
     };
   }
+  const it = mode === 'it';
   return {
     base: './',
-    plugins: [react(), socialMeta(mode), staticGate()],
+    publicDir: it ? false : 'public',
+    plugins: [it && italianEdition(), react(), socialMeta(mode), staticGate({ it })],
     build: {
-      outDir: 'dist',
+      outDir: it ? 'dist-it' : 'dist',
       modulePreload: {
         resolveDependencies: (_filename, deps) => deps.filter((d) => !d.includes('motion') && !d.includes('lenis')),
       },

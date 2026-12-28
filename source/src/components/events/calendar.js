@@ -19,6 +19,11 @@ const NAMES = {
 
 const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+/* Languages in Latin letters: English, and Italian (the Italian card; 24-hour times) */
+const localeOf = (lang) => (lang === 'it' ? 'it-IT' : 'en-GB');
+const shortWeekday = (d, lang) => (lang === 'it' ? ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'] : WEEKDAYS_EN)[d.weekday];
+const nightWord = (lang) => (lang === 'it' ? 'notte' : 'night');
+
 /** Calendar fields of an instant as seen in `timeZone`, or of a bare YYYY-MM-DD date. */
 function parts(iso, timeZone) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
@@ -50,7 +55,7 @@ function parts(iso, timeZone) {
 export function formatDay(iso, timeZone, lang = 'en') {
   const n = NAMES[lang];
   if (!n) {
-    return new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone }).format(new Date(iso));
+    return new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone }).format(new Date(iso));
   }
   const d = parts(iso, timeZone);
   return `${n.weekdays[d.weekday]}، ${d.day} ${n.months[d.month]} ${d.year}`;
@@ -60,7 +65,7 @@ export function formatDay(iso, timeZone, lang = 'en') {
 export function formatDate(iso, timeZone, lang = 'en') {
   const d = parts(iso, timeZone);
   const n = NAMES[lang];
-  const month = n ? n.months[d.month] : new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1)));
+  const month = n ? n.months[d.month] : new Intl.DateTimeFormat(localeOf(lang), { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1)));
   return `${d.day} ${month} ${d.year}`;
 }
 
@@ -68,7 +73,7 @@ export function formatDate(iso, timeZone, lang = 'en') {
 export function formatMonthDay(iso, timeZone, lang = 'en') {
   const d = parts(iso, timeZone);
   const n = NAMES[lang];
-  const month = n ? n.months[d.month] : new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1)));
+  const month = n ? n.months[d.month] : new Intl.DateTimeFormat(localeOf(lang), { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1)));
   return `${d.day} ${month}`;
 }
 
@@ -88,8 +93,8 @@ export function formatShortDay(isoDate, lang = 'en') {
   const d = parts(isoDate);
   const n = NAMES[lang];
   if (!n) {
-    const month = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1)));
-    return `${WEEKDAYS_EN[d.weekday]} ${d.day} ${month}`;
+    const month = new Intl.DateTimeFormat(localeOf(lang), { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1)));
+    return `${shortWeekday(d, lang)} ${d.day} ${month}`;
   }
   return `${n.weekdays[d.weekday]} ${d.day} ${n.months[d.month]}`;
 }
@@ -104,7 +109,7 @@ function dayRange(from, to, lang) {
   const b = parts(to);
   const n = NAMES[lang];
   const month = (d) =>
-    n ? n.months[d.month] : new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1)));
+    n ? n.months[d.month] : new Intl.DateTimeFormat(localeOf(lang), { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1)));
   const sameMonth = a.month === b.month && a.year === b.year;
   if (n) return sameMonth ? `${a.day} ${n.to} ${b.day} ${month(b)}` : `${a.day} ${month(a)} ${n.to} ${b.day} ${month(b)}`;
   return sameMonth ? `${a.day}–${b.day} ${month(b)}` : `${a.day} ${month(a)} – ${b.day} ${month(b)}`;
@@ -133,9 +138,9 @@ export function formatEventDay(iso, timeZone, lang = 'en') {
   const d = parts(guestDate(iso, timeZone));
   const n = NAMES[lang];
   if (!n) {
-    const month = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1)));
-    const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, d.day)));
-    return `${weekday} night, ${d.day} ${month} ${d.year}`;
+    const month = new Intl.DateTimeFormat(localeOf(lang), { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1)));
+    const weekday = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, d.day)));
+    return `${weekday} ${nightWord(lang)}, ${d.day} ${month} ${d.year}`;
   }
   return `${NIGHT_OF[lang](n.weekdays[d.weekday])}، ${d.day} ${n.months[d.month]} ${d.year}`;
 }
@@ -144,7 +149,7 @@ export function formatEventDay(iso, timeZone, lang = 'en') {
 export function formatEventShortDay(iso, timeZone, lang = 'en') {
   const day = formatShortDay(guestDate(iso, timeZone), lang);
   if (!startsAfterMidnight(iso, timeZone)) return day;
-  return NAMES[lang] ? `${day}، ${NAMES[lang].periods.night}` : `${day}, night`;
+  return NAMES[lang] ? `${day}، ${NAMES[lang].periods.night}` : `${day}, ${nightWord(lang)}`;
 }
 
 /** An event's day in pieces, for the date badge on its card: { weekday: 'Sat', day: 16, month: 'Jan',
@@ -153,11 +158,11 @@ export function eventDateParts(iso, timeZone, lang = 'en') {
   const d = parts(guestDate(iso, timeZone));
   const n = NAMES[lang];
   return {
-    weekday: n ? n.weekdays[d.weekday] : WEEKDAYS_EN[d.weekday],
+    weekday: n ? n.weekdays[d.weekday] : shortWeekday(d, lang),
     day: d.day,
-    month: n ? n.months[d.month] : new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1))),
+    month: n ? n.months[d.month] : new Intl.DateTimeFormat(localeOf(lang), { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1))),
     year: d.year,
-    night: startsAfterMidnight(iso, timeZone) ? (n ? n.periods.night : 'night') : '',
+    night: startsAfterMidnight(iso, timeZone) ? (n ? n.periods.night : nightWord(lang)) : '',
   };
 }
 
@@ -166,6 +171,7 @@ export function formatTime(iso, timeZone, lang = 'en') {
   const n = NAMES[lang];
   if (!n) {
     const { hour, minute } = parts(iso, timeZone);
+    if (lang === 'it') return `${hour}:${String(minute).padStart(2, '0')}`;
     if (hour === 0 && minute === 0) return 'Midnight';
     return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone }).format(new Date(iso));
   }

@@ -3,8 +3,11 @@ import { LANGUAGES, strings } from './strings';
 
 const STORAGE_KEY = 'wedding-language';
 const CODES = LANGUAGES.map((l) => l.code);
+/** An edition with a single language (the Italian card) is fixed to it: no switcher, nothing remembered. */
+const FIXED = CODES.length === 1;
 
 function initialLanguage() {
+  if (FIXED) return CODES[0];
   if (typeof window === 'undefined') return 'en';
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -64,7 +67,7 @@ export function LanguageProvider({ children, initial }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, language);
+      if (!FIXED) localStorage.setItem(STORAGE_KEY, language);
     } catch {
       /* storage unavailable */
     }
@@ -96,6 +99,7 @@ export function useLanguage() {
 export function LanguageSwitcher({ tone = 'light', className = '' }) {
   const { language, setLanguage, t } = useLanguage();
   const dark = tone === 'dark';
+  if (FIXED) return null;
 
   return (
     <div

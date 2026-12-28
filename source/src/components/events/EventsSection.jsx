@@ -102,7 +102,7 @@ const Star = ({ className }) => (
 
 /** The main event for all guests (`featured` in the config): one large gold card above the days. */
 function FeaturedEvent({ event, venue, calEvent, timeZone, confirmed, calendarName }) {
-  const { t, language } = useLanguage();
+  const { t, language, rtl } = useLanguage();
   const d = eventDateParts(dayOf(event), timeZone, language);
   const directions = directionsFor(venue);
   const time = event.start ? formatTime(event.start, timeZone, language) : t('timeTba');
@@ -158,7 +158,7 @@ function FeaturedEvent({ event, venue, calEvent, timeZone, confirmed, calendarNa
 }
 
 function EventRow({ event, venue, timeZone, confirmed, flag, last }) {
-  const { t, language } = useLanguage();
+  const { t, language, rtl } = useLanguage();
   const time = event.start
     ? isTimed(event) && !event.route
       ? formatTimeRange(event.start, event.end, timeZone, language)
@@ -217,7 +217,7 @@ function EventRow({ event, venue, timeZone, confirmed, flag, last }) {
           {event.route ? (
             <span className="inline-flex items-center gap-1.5">
               <DetailIcon kind="venue" />
-              {t('departs', { place: venue?.name ?? event.route.from })} {language === 'en' ? '→' : '←'} {event.route.to}
+              {t('departs', { place: venue?.name ?? event.route.from })} {rtl ? '←' : '→'} {event.route.to}
             </span>
           ) : (
             place && (
@@ -239,8 +239,8 @@ function EventRow({ event, venue, timeZone, confirmed, flag, last }) {
 }
 
 function DayPanel({ day, venueById, timeZone, confirmed, pointer }) {
-  const { t, language } = useLanguage();
-  const arrow = language === 'en' ? '→' : '←';
+  const { t, language, rtl } = useLanguage();
+  const arrow = rtl ? '←' : '→';
   const routes = day.items.filter(({ event }) => event.route).map(({ event }) => event.route);
   const towns = [
     ...new Set(
@@ -308,7 +308,7 @@ function useTodayPointer(events, timeZone, t) {
 
 export default function EventsSection({ wedding }) {
   const { events, venues, timeZone, timingsConfirmed } = wedding;
-  const { t, language } = useLanguage();
+  const { t, language, rtl } = useLanguage();
   const pointer = useTodayPointer(events, timeZone, t);
   const featured = events.find((e) => e.featured);
   const venueById = useMemo(() => Object.fromEntries(venues.map((v) => [v.id, v])), [venues]);

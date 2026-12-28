@@ -14,7 +14,7 @@
     lang = localStorage.getItem('wedding-language');
   } catch (e) {}
   if (codes.indexOf(lang) < 0) {
-    lang = 'en';
+    lang = codes[0];
     var preferred = navigator.languages || [navigator.language || 'en'];
     for (var i = 0; i < preferred.length; i += 1) {
       var code = String(preferred[i]).slice(0, 2).toLowerCase();
@@ -36,7 +36,7 @@
 
   ensureRtlFonts(lang);
   root.lang = lang;
-  root.dir = lang === 'en' ? 'ltr' : 'rtl';
+  root.dir = lang === 'ur' || lang === 'sd' ? 'rtl' : 'ltr';
 
   var params;
   try {
@@ -69,7 +69,7 @@
     lang = code;
     ensureRtlFonts(code);
     root.lang = code;
-    root.dir = code === 'en' ? 'ltr' : 'rtl';
+    root.dir = code === 'ur' || code === 'sd' ? 'rtl' : 'ltr';
     var gate = document.querySelector('[data-static-gate]');
     if (!gate) return;
     var dict = window.__GATE_I18N && window.__GATE_I18N[code];
@@ -106,7 +106,7 @@
       if (fam) fam.hidden = true;
       if (gBox) gBox.hidden = false;
     }
-    if (lang !== 'en') applyGateText(lang);
+    if (lang !== codes[0]) applyGateText(lang);
   };
 
   document.addEventListener('click', function (event) {

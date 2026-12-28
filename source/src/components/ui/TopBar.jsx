@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 import LanguageMenu from './LanguageMenu';
+import { LANGUAGES } from '../../strings';
 import MusicToggle from './MusicToggle';
 import { useEffect, useRef, useState } from 'react';
 
@@ -105,8 +106,12 @@ export default function TopBar({ onQuickDetails, onReplay }) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
-        <LanguageMenu />
-        <span aria-hidden="true" className="h-3.5 w-px bg-[#C9A24B]/35 xl:h-4" />
+        {LANGUAGES.length > 1 && (
+          <>
+            <LanguageMenu />
+            <span aria-hidden="true" className="h-3.5 w-px bg-[#C9A24B]/35 xl:h-4" />
+          </>
+        )}
         <MusicToggle />
         <span aria-hidden="true" className="h-3.5 w-px bg-[#C9A24B]/35 xl:h-4" />
         <SecondaryMenu onQuickDetails={onQuickDetails} onReplay={onReplay} />

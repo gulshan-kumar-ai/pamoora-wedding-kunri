@@ -3,6 +3,8 @@
  * `{name}` style placeholders are filled in by t(key, { name: … }).
  * Wedding content (names, stories, events, venues…) is translated in config/wedding.i18n.js.
  */
+import { edition } from './config/edition';
+
 export const strings = {
   en: {
     languageLabel: 'Language',
@@ -487,7 +489,9 @@ export const strings = {
   },
 };
 
-export const LANGUAGES = [
+Object.assign(strings, edition.strings);
+
+export const LANGUAGES = edition.languages ?? [
   { code: 'en', label: 'English', short: 'EN', dir: 'ltr' },
   { code: 'ur', label: 'اردو', short: 'اردو', dir: 'rtl' },
   { code: 'sd', label: 'سنڌي', short: 'سنڌي', dir: 'rtl' },

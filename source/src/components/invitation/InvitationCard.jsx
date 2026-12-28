@@ -153,7 +153,7 @@ function Couples({ couples, days, t, dir }) {
 /** Formal invitation card styled as a hanging royal-red scroll; `open` (0 → 1) unrolls it. */
 export default function InvitationCard({ wedding, open }) {
   const { family, invitation, couples } = wedding;
-  const { t, language } = useLanguage();
+  const { t, language, dir } = useLanguage();
   const reduce = useReducedMotion();
   const isCoarse = useMediaQuery('(pointer: coarse)');
   const days = useMemo(() => weddingDays(wedding, language), [wedding, language]);
@@ -177,7 +177,6 @@ export default function InvitationCard({ wedding, open }) {
   };
   const handlePointerLeave = () => { mouseX.set(0); mouseY.set(0); };
 
-  const dir = language === 'en' ? 'ltr' : 'rtl';
   const signOffPrefix = invitation.complimentsPrefix;
   const signOffFamily = invitation.complimentsFamily;
 

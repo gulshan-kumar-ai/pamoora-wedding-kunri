@@ -13,6 +13,8 @@
  *  wording before the invitation goes out.
  * ─────────────────────────────────────────────────────────────
  */
+import { edition } from './edition';
+
 export const weddingTranslations = {
   ur: {
     subtitle: 'دوہرا شاہی ملن',
@@ -300,6 +302,8 @@ export const weddingTranslations = {
     },
   },
 };
+
+Object.assign(weddingTranslations, edition.wedding);
 
 const isObject = (v) => v && typeof v === 'object' && !Array.isArray(v);
 

@@ -14,11 +14,12 @@ import { localizeWedding } from '../config/wedding.i18n';
 const noop = () => {};
 
 export function renderStaticGate() {
-  const en = localizeWedding(wedding, 'en');
+  const first = LANGUAGES[0].code;
+  const w = localizeWedding(wedding, first);
   return renderToString(
-    <LanguageProvider initial="en">
+    <LanguageProvider initial={first}>
       <AudioProvider src={wedding.music.src} volume={wedding.music.volume} title={wedding.music.credit?.title} artist={wedding.music.credit?.artist}>
-        <OpeningGate wedding={en} guest={{ to: '' }} onOpen={noop} onEnter={noop} onDone={noop} onQuickDetails={noop} />
+        <OpeningGate wedding={w} guest={{ to: '' }} onOpen={noop} onEnter={noop} onDone={noop} onQuickDetails={noop} />
       </AudioProvider>
     </LanguageProvider>,
   );

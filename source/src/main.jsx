@@ -4,12 +4,13 @@ import App from './App.jsx';
 import './index.css';
 import { getBoot } from './guest';
 import { wedding } from './config/wedding';
+import { LANGUAGES } from './strings';
 
 const rootEl = document.getElementById('root');
 const boot = getBoot(wedding.rsvp.maxGuests);
 const hasStaticGate =
   boot.showGate &&
-  document.documentElement.lang === 'en' &&
+  document.documentElement.lang === LANGUAGES[0].code &&
   !!rootEl?.querySelector('[data-static-gate]');
 
 if (hasStaticGate) {
@@ -23,7 +24,8 @@ if (hasStaticGate) {
 }
 
 // Never let a service worker cache stale modules on localhost / dev; register versioned SW in production HTTP builds.
-if (typeof window !== 'undefined' && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+// The Italian card has none of its own: two workers on one site would clear each other's caches.
+if (import.meta.env.MODE !== 'it' && typeof window !== 'undefined' && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
   const isLocalHost = import.meta.env.DEV || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
   window.addEventListener('load', () => {
     if (isLocalHost) {

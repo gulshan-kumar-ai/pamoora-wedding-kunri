@@ -6,4 +6,5 @@ dist
 !.env.example
 dist-standalone
 dist-rk
+dist-it
 dist-chowk3d

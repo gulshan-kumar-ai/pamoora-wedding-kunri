@@ -52,7 +52,7 @@ function FrameCorner({ className }) {
 }
 
 export default function BaraatRoutes({ wedding }) {
-  const { t, language } = useLanguage();
+  const { t, language, rtl } = useLanguage();
   const reduce = useReducedMotion();
   const tall = useMediaQuery('(max-width: 699px)');
   const L = tall ? LAYOUTS.tall : LAYOUTS.wide;
@@ -60,7 +60,7 @@ export default function BaraatRoutes({ wedding }) {
   const sectionRef = useRef(null);
   const rootRef = useRef(null);
   const rigRef = useRef(null);
-  const latin = language === 'en';
+  const latin = !rtl;
 
   const text = useMemo(() => {
     const days = weddingDays(wedding, language);
