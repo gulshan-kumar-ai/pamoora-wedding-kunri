@@ -62,7 +62,8 @@ function SecondaryMenu({ onQuickDetails, onReplay }) {
                   onQuickDetails();
                 }}
               >
-                <span className="w-5 text-center text-crimson" aria-hidden="true">ℹ</span>
+                {/* Drawn, not typed: iPhones turn the ℹ character into a blue emoji */}
+                <svg viewBox="0 0 24 24" className="h-[18px] w-5 shrink-0 text-crimson" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.8v.1" /></svg>
                 {t('quickDetails')}
               </button>
             )}
@@ -75,7 +76,7 @@ function SecondaryMenu({ onQuickDetails, onReplay }) {
                   onReplay();
                 }}
               >
-                <span className="w-5 text-center text-crimson" aria-hidden="true">↺</span>
+                <svg viewBox="0 0 24 24" className="h-[18px] w-5 shrink-0 text-crimson" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5" /></svg>
                 {t('replayInvitation')}
               </button>
             )}

@@ -313,7 +313,7 @@ export default function OpeningGate({ wedding, guest, heroReadyRef, onOpen, onEn
                     <div className="relative flex w-full flex-col items-center">
                       <GateSeal className="gate-seal relative z-10 -mb-[calc(var(--seal)*0.48)] h-[var(--seal)] w-[var(--seal)] drop-shadow-[0_7px_9px_rgba(16,0,5,0.62)]" />
                       <div className="gate-band w-full px-4 pb-[clamp(1.05rem,2.2svh,1.45rem)] pt-[calc(var(--seal)*0.48+0.5rem)] sm:px-8">
-                        <p className="flex items-center justify-center gap-1.5 whitespace-nowrap font-caps text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-[#7a5814] rtl:font-display rtl:text-[1.05rem] rtl:font-semibold rtl:tracking-normal min-[360px]:gap-2 min-[360px]:text-[0.72rem] min-[360px]:tracking-[0.24em] sm:gap-2.5 sm:text-[0.8rem] sm:tracking-[0.28em]">
+                        <p className="flex items-center justify-center gap-1.5 whitespace-nowrap font-caps text-[0.69rem] font-semibold uppercase tracking-[0.2em] text-[#7a5814] rtl:font-display rtl:text-[1.05rem] rtl:font-semibold rtl:tracking-normal min-[360px]:gap-2 min-[360px]:text-[0.72rem] min-[360px]:tracking-[0.24em] sm:gap-2.5 sm:text-[0.8rem] sm:tracking-[0.28em]">
                           <span aria-hidden="true" className="flex items-center gap-1.5">
                             <span className="h-px w-4 bg-gradient-to-r from-transparent to-[#a9842e] min-[360px]:w-6 sm:w-10" />
                             <span className="h-1.5 w-1.5 rotate-45 bg-[#b08a32]" />

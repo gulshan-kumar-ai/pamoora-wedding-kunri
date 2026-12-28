@@ -19,10 +19,11 @@ const reveal = {
 function Lineage({ template, names, dir }) {
   const [before, after = ''] = template.split('{name}');
   return (
-    <p dir={dir} className="whitespace-nowrap font-display text-[clamp(8.9px,2.72vw,13.5px)] leading-snug text-[#FBF3E4]/90">
-      {before}
-      <bdi className="font-semibold text-[#F6D68A]">{names}</bdi>
-      {after}
+    // The father's name has a line of its own: on one line the longest ran into the scroll's frame
+    <p dir={dir} className="font-display text-[clamp(11.5px,3.2vw,14px)] leading-[1.25] text-[#FBF3E4]/90">
+      {before.trim() && <span className="block">{before.trim()}</span>}
+      <bdi className="block whitespace-nowrap font-semibold text-[#F6D68A]">{names}</bdi>
+      {after.trim() && <span className="block">{after.trim()}</span>}
     </p>
   );
 }
@@ -265,7 +266,7 @@ export default function InvitationCard({ wedding, open }) {
                   <p className="font-display text-[clamp(14px,3.7vw,17px)] leading-snug text-[#FBF3E4]">{invitation.occasion.place}</p>
                 </div>
               ) : <div className="flex flex-col items-center">
-                <p className="font-caps text-[clamp(10.5px,2.7vw,12px)] font-bold uppercase tracking-[0.14em] text-[#E8C66F] rtl:font-display rtl:text-[clamp(12px,3vw,13.5px)] rtl:tracking-normal">
+                <p className="font-caps text-[clamp(11px,2.9vw,12px)] font-bold uppercase tracking-[0.14em] text-[#E8C66F] rtl:font-display rtl:text-[clamp(12px,3vw,13.5px)] rtl:tracking-normal">
                   {t('heroBeginHeading')}
                 </p>
                 <p className="mt-0.5 font-display text-[clamp(13px,3.4vw,14.5px)] font-semibold text-[#FBF3E4]/95">
@@ -283,7 +284,7 @@ export default function InvitationCard({ wedding, open }) {
                     “{invitation.quote}”
                   </p>
                   {invitation.quoteBy && (
-                    <cite dir="ltr" className="mt-1 block font-caps text-[clamp(10.5px,2.7vw,12px)] font-bold not-italic tracking-[0.12em] text-[#F4CA7B] sm:tracking-[0.16em]">
+                    <cite dir="ltr" className="mt-1 block font-caps text-[clamp(11px,2.9vw,12px)] font-bold not-italic tracking-[0.12em] text-[#F4CA7B] sm:tracking-[0.16em]">
                       — {invitation.quoteBy}
                     </cite>
                   )}

@@ -146,7 +146,7 @@ function Confirmation({ values, delivered, justSent, popupBlocked, contacts, waT
   const [copiedMsg, setCopiedMsg] = useState(false);
   const yes = values.attending === 'yes';
   const full = values.name.trim().replace(/\s+/g, ' ');
-  const name = `\u2068${full.length <= 24 ? full : full.split(' ')[0]}\u2069`; // kept whole inside Urdu and Sindhi
+  const name = `\u2068${full.length <= 48 ? full : `${full.slice(0, 48).replace(/\s+\S*$/, '')}…`}\u2069`; // kept whole inside Urdu and Sindhi
   const rows = yes
     ? [
         [t('sumWeddings'), weddingNames(values.weddings, wedding, t).join(t('comma'))],
@@ -186,7 +186,7 @@ function Confirmation({ values, delivered, justSent, popupBlocked, contacts, waT
       {yes && justSent && <PetalBurst />}
       <OmMedallion className="h-20 w-20" />
       {yes && <p className="mt-5 font-sans text-xs font-semibold uppercase tracking-[0.3em] text-saffron-dark sm:text-[13px]">{t('swagatam')}</p>}
-      <h3 className="mt-3 font-display text-[clamp(2rem,5vw,2.8rem)] font-semibold leading-tight text-crimson">
+      <h3 className="mt-3 font-display text-balance text-[clamp(1.75rem,5vw,2.8rem)] font-semibold leading-tight text-crimson [overflow-wrap:anywhere]">
         {yes ? t('thanks', { name }) : t('declineTitle', { name })}
       </h3>
       <p className="mt-4 max-w-md font-display text-xl leading-relaxed text-charcoal">{yes ? t('acceptBody') : t('declineBody')}</p>

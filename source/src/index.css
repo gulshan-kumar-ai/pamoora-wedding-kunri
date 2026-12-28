@@ -368,7 +368,19 @@
     var(--gilt) border-box;
 }
 
+/* Closed, only the cover is drawn, as a plain flat face: nothing seen first depends on how a phone
+   handles two-sided 3D. The lining joins in as the card opens */
+[data-static-gate]:not([data-open]) .gate-cover {
+  -webkit-backface-visibility: visible;
+  backface-visibility: visible;
+}
+
+[data-static-gate]:not([data-open]) .gate-lining {
+  visibility: hidden;
+}
+
 /* The lining, printed in gold */
+
 .gate-lining {
   transform: rotateY(180deg);
   background:

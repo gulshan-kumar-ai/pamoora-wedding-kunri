@@ -178,7 +178,7 @@ function EventRow({ event, venue, timeZone, confirmed, flag, last }) {
       <p className="whitespace-nowrap pt-[0.16rem] text-end font-sans text-[11.5px] font-semibold leading-tight tabular-nums text-gold-light sm:pt-[0.18rem] sm:text-[13.5px]">
         <span className="sr-only">{t('time')}: </span>
         {time}
-        {event.start && t('localTime') && <span className="mt-0.5 block text-[10px] font-medium tracking-tight sm:text-[11.5px]">{t('localTime')}</span>}
+        {event.start && t('localTime') && <span className="mt-0.5 block text-[11px] font-medium tracking-tight sm:text-[11.5px]">{t('localTime')}</span>}
       </p>
 
       <span aria-hidden="true" className="relative flex justify-center">
@@ -202,7 +202,7 @@ function EventRow({ event, venue, timeZone, confirmed, flag, last }) {
           </span>
         )}
         {flag && (
-          <span className="mb-1 inline-flex items-center gap-1 rounded-full border border-gold-light bg-gradient-to-b from-gold-pale to-gold-light px-2 py-0.5 font-sans text-[10.5px] font-semibold uppercase tracking-[0.1em] text-crimson-dark rtl:tracking-normal sm:gap-1.5 sm:px-2.5 sm:text-[12px] sm:tracking-[0.12em]">
+          <span className="mb-1 inline-flex items-center gap-1 rounded-full border border-gold-light bg-gradient-to-b from-gold-pale to-gold-light px-2 py-0.5 font-sans text-[11px] font-semibold uppercase tracking-[0.1em] text-crimson-dark rtl:tracking-normal sm:gap-1.5 sm:px-2.5 sm:text-[12px] sm:tracking-[0.12em]">
             <span className="h-1.5 w-1.5 rounded-full bg-sindoor" aria-hidden="true" />
             {flag}
           </span>

@@ -15,7 +15,8 @@ import { calendarDateInZone } from '../events/calendar';
 import { artwork } from '../../config/artwork';
 
 const elephantBox = {
-  '--ew': 'min(calc(var(--u) * 380), 29vw)',
+  // the last bound keeps the trunks clear of the Share button on narrow phones
+  '--ew': 'min(calc(var(--u) * 380), 29vw, calc(54vw - 100px))',
   width: 'var(--ew)',
   bottom: '-1%',
 };
@@ -117,7 +118,7 @@ export default function FinaleScene({ wedding }) {
         {/* Top Area · Countdown */}
         <div className="relative flex w-full flex-col items-center text-center">
           {eyebrow && (
-            <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.16em] text-gold-pale [text-shadow:0_1px_10px_rgba(16,4,10,0.85)] rtl:text-[13px] rtl:tracking-normal sm:text-[13px] sm:tracking-[0.2em]">
+            <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-pale [text-shadow:0_1px_10px_rgba(16,4,10,0.85)] rtl:text-[13px] rtl:tracking-normal sm:text-[13px] sm:tracking-[0.2em]">
               {eyebrow}
             </p>
           )}

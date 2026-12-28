@@ -283,7 +283,7 @@ export default function MandapPassage({ eyebrow, title, story }) {
                   className="flex flex-col items-center"
                 >
                   <RoyalElephants className="h-[21px] min-[420px]:h-7 sm:h-10 md:h-11" />
-                  <p className="mt-1 font-sans text-[clamp(9.5px,2.5vw,11px)] font-semibold uppercase tracking-[0.18em] text-[#8B5E22] rtl:tracking-normal sm:mt-1.5 sm:text-[11.5px] sm:tracking-[0.22em]">
+                  <p className="mt-1 font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8B5E22] rtl:tracking-normal sm:mt-1.5 sm:text-[11.5px] sm:tracking-[0.22em]">
                     {eyebrow}
                   </p>
                   <Ornament className="mt-1 h-[7px] w-24 sm:mt-1.5 sm:h-2 sm:w-36" />

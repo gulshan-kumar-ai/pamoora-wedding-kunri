@@ -43,7 +43,7 @@ function Unit({ value, name, pad = 2 }) {
           </motion.span>
         </AnimatePresence>
       </span>
-      <span className="countdown-label mt-0.5 max-w-full font-sans text-[10px] font-medium uppercase tracking-[0.06em] text-ivory rtl:tracking-normal sm:mt-1.5 sm:text-[13px] sm:tracking-[0.18em]">
+      <span className="countdown-label mt-0.5 max-w-full font-sans text-[11px] font-medium uppercase tracking-[0.06em] text-ivory rtl:tracking-normal sm:mt-1.5 sm:text-[13px] sm:tracking-[0.18em]">
         <span className="min-[380px]:hidden">{short}</span>
         <span className="hidden min-[380px]:inline">{label}</span>
       </span>

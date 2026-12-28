@@ -247,7 +247,7 @@ const Caption = ({ title, name, role }) => (
       )}
       <span className="min-[360px]:whitespace-nowrap">{name}</span>
     </p>
-    <span className="album-label mt-1 block font-sans text-[clamp(10px,2.7vw,11px)] font-semibold uppercase tracking-[0.18em] text-[#7A551C] sm:mt-1.5 sm:text-[11.5px] sm:tracking-[0.22em]">
+    <span className="album-label mt-1 block font-sans text-[clamp(11px,2.9vw,11.5px)] font-semibold uppercase tracking-[0.18em] text-[#7A551C] sm:mt-1.5 sm:text-[11.5px] sm:tracking-[0.22em]">
       {role}
     </span>
   </figcaption>

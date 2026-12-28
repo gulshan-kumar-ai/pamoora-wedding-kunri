@@ -152,7 +152,7 @@ export default function ShareButton({ wedding, variant = 'footer' }) {
           >
             {canShare && (
               <button type="button" className={item} onClick={nativeShare}>
-                <span className="w-5 text-center text-lg" aria-hidden="true">↗</span>
+                <svg viewBox="0 0 24 24" className="h-[18px] w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
                 {t('shareNative')}
               </button>
             )}
