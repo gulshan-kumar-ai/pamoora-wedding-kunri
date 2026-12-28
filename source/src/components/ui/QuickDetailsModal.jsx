@@ -76,7 +76,7 @@ function MainEvent({ event, venue, wedding }) {
           {event.title}
         </h3>
         <p className="mt-1 font-sans text-[16.5px] font-semibold leading-snug text-charcoal">{formatDay(event.start, timeZone, language)}</p>
-        <p className="font-sans text-[16.5px] font-semibold leading-snug text-charcoal">{formatTime(event.start, timeZone, language)}</p>
+        <p className="font-sans text-[16.5px] font-semibold leading-snug text-charcoal">{formatTime(event.start, timeZone, language)}{t('localTime') && ` (${t('localTime')})`}</p>
         {venue && (
           <p className="mt-1.5 font-sans text-[15px] leading-snug text-charcoal">
             <span className="block font-display text-[1.3rem] font-semibold leading-tight text-crimson">{venue.name}</span>

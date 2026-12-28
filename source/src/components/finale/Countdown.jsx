@@ -103,7 +103,7 @@ function Face({ phase, target, couples, milestones = [], timeZone = 'Asia/Karach
 
   // Phase 1: Before celebrations start on 17 January 2027 10:00 PKT
   if (phase === 'before') {
-    const when = `${formatDay(target, timeZone, language)}${t('comma')}${formatTime(target, timeZone, language)}`;
+    const when = `${formatDay(target, timeZone, language)}${t('comma')}${formatTime(target, timeZone, language)}${t('localTime') && ` ${t('localTime')}`}`;
     return (
       <div ref={ref} role="timer" aria-label={t('countdownTo', { date: when })} className="w-full">
         <div

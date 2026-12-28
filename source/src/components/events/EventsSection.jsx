@@ -123,6 +123,7 @@ function FeaturedEvent({ event, venue, calEvent, timeZone, confirmed, calendarNa
               {d.month} {d.year}
             </span>
             <span className="mt-1.5 rounded-full bg-gold-pale px-2.5 py-0.5 font-sans text-[12px] font-bold text-crimson-dark sm:mt-2 sm:px-3.5 sm:py-1 sm:text-[15px]">{time}</span>
+            {event.start && t('localTime') && <span className="mt-1 whitespace-nowrap font-sans text-[11px] font-medium sm:text-[13px]">{t('localTime')}</span>}
           </div>
           <div className="order-1 min-w-0 flex-1 md:order-2">
             <p className="inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(180deg,#B3253D,#8A1A2C)] px-3 py-1 font-sans text-[11.5px] font-semibold text-white shadow-md sm:gap-2 sm:px-4 sm:py-1.5 sm:text-[13.5px]">
@@ -176,6 +177,7 @@ function EventRow({ event, venue, timeZone, confirmed, flag, last }) {
       <p className="whitespace-nowrap pt-[0.16rem] text-end font-sans text-[11.5px] font-semibold leading-tight tabular-nums text-gold-light sm:pt-[0.18rem] sm:text-[13.5px]">
         <span className="sr-only">{t('time')}: </span>
         {time}
+        {event.start && t('localTime') && <span className="mt-0.5 block text-[10px] font-medium tracking-tight sm:text-[11.5px]">{t('localTime')}</span>}
       </p>
 
       <span aria-hidden="true" className="relative flex justify-center">

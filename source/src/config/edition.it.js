@@ -70,7 +70,7 @@ const strings = {
   ceremony: 'Cerimonia', date: 'Data', time: 'Ora', route: 'Percorso', venue: 'Luogo', muhurat: 'Ora propizia', phere: 'Giri intorno al fuoco sacro',
   dressCode: 'Abbigliamento', kunri: 'Kunri', hostedBy: 'Offerto da',
   departs: 'Partenza da {place}', arrives: 'Arrivo a {place}',
-  timeTba: 'Orario da comunicare', venueTba: 'Luogo da comunicare',
+  localTime: 'ora locale', timeTba: 'Orario da comunicare', venueTba: 'Luogo da comunicare',
   calDress: 'Abbigliamento: {v}', calMuhurat: 'Ora propizia del rito: {v}', calHosted: 'Offerto da {v}',
   calTimeTba: 'Orario da comunicare. Gli aggiornamenti saranno pubblicati nell’invito.',
   calProvisional: 'Orario provvisorio. Gli aggiornamenti saranno pubblicati nell’invito.',

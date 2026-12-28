@@ -72,6 +72,7 @@ export const strings = {
     ceremony: 'Ceremony', date: 'Date', time: 'Time', route: 'Route', venue: 'Venue', muhurat: 'Muhurat', phere: 'Phere',
     dressCode: 'Dress code', kunri: 'Kunri', hostedBy: 'Hosted by',
     departs: 'Departs {place}', arrives: 'Arrives {place}',
+    localTime: '', // a note beside event times (the Italian card: 'ora locale'); '' shows none
     timeTba: 'Time to be announced', venueTba: 'Venue to be announced',
     calDress: 'Dress code: {v}', calMuhurat: 'Phere muhurat: {v}', calHosted: 'Hosted by {v}',
     calTimeTba: 'Time to be announced. Please check the invitation for updates.',
