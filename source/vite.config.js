@@ -270,7 +270,9 @@ function italianEdition() {
       order: 'pre',
       handler: (html) =>
         html
-          .replace('<html lang="en">', '<html lang="it">')
+          // Phones set to English would otherwise offer to translate the page, or do it unasked.
+          .replace('<html lang="en">', '<html lang="it" translate="no">')
+          .replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />\n    <meta name="google" content="notranslate" />')
           .replace('content="Pamoora Wedding"', 'content="Matrimonio Pamoora"')
           .replace(/\.\/(fonts\/|favicon\.svg|apple-touch-icon\.png)/g, '../$1'),
     },
